@@ -1,0 +1,32 @@
+# Local review notes and device configuration
+/.local/
+/Grove-*.md
+/.env
+/.env.*
+!/.env.example
+.DS_Store
+
+# A public engine checkout must never contain a personal library.
+/grove-library/
+/grove-personal/
+/knowledge.config.json
+/drop-off/
+/drafts/
+/archive/
+/records/
+/sharing/
+/active/
+/withdrawn/
+/favorites/
+/note-drafts/
+/isolated/
+/operations/
+/skills/*
+!/skills/ui-verification/
+
+# Generated artifacts
+/node_modules/
+/dist/
+/.astro/
+/test-results/
+/playwright-report/
