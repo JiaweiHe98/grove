@@ -1,28 +1,28 @@
-# 06 · 树、索引与知识关联
+# 06 · Tree, indexes and knowledge relationships
 
-| 入口 | 维护者 | 读者要解决的问题 |
+| Entry | Maintainer | Reader question |
 |---|---|---|
-| 文件树 | Agent 按主题归属维护 | 这篇文章在哪里 |
-| 分类 index.md | Agent 按阅读目标编排 | 从哪学，有哪些分支 |
-| 正文相对链接 | 作者在术语或论证处加入 | 当前这句话依赖什么 |
-| 显式关系 | Agent 逐条判断 | 还能读什么，为什么 |
-| Backlinks | 引擎反算范围内正文引用 | 哪里实际引用了本文 |
+| File tree | Agent by topic | Where is this article? |
+| Category index.md | Agent by learning goal | Where do I start and what branches exist? |
+| Relative body links | Author at terms or arguments | What does this statement depend on? |
+| Explicit relationships | Agent judgment per link | What else should I read and why? |
+| Backlinks | Engine from in-scope body citations | What actually cites this article? |
 
-## 维护一次新增或移动
+## Adding or moving an article
 
-1. 全库清单包括 ID、标题、摘要、关键词、分类、版本、更新时间、先修和关联。关键词优先取标签，结合标题和摘要找候选。区分当前正式基线与拟提交视图，后者标明未提交新增、移动和删除。过期先重建。知识草稿另列，不把隔离副本写入共享清单。
-2. 先按问题找候选，再看相关正文。能用一段应用说明加原文链接解决时，避免新增原理副本。跨领域文章只选一个物理归属。例如摄影的景深可被光学索引收录。
-3. 每个大类检查入口、学习路线、跨类链接与回到上级的路径。每组最多 15 个入口。新文章必须有可发现入口，不能只依赖搜索或推荐。
-4. 关系枚举为 prerequisites、related、further-reading、applications、next-steps、see-also。理由写清对读者的具体益处。允许零条。related 不自动互推。自指、重复和失效目标报错。先修环需复核，普通交叉引用可以成环。
-5. Backlinks 只按可见正式文章正文实际引用的目标 ID 聚合。去除同页、自引用及重复。手写专题与分类入口、自动导航和推荐均分开处理，不生成反链。译文各自维护。
-6. 移动或改名先列入链、出链与资源，保留 ID，双向重算路径，核实目标身份并修复章节链接。旧片段只有唯一明确映射才跳转，否则说明并回文章顶部。合并或退役须先确认，列出旧网址、可获准的影响汇总和替代建议。无过滤入口不查私人记录。完整库旧网址显示停用及经确认的手动替代链接，无替代就只提示。保留旧身份，不转移收藏、进度或批注，不展示旧正文。
+1. Include ID, title, summary, keywords, category, version, update time, prerequisites and relationships in the inventory. Prefer tags for keywords and use titles and summaries to find candidates. Distinguish published baseline from proposed commit, marking uncommitted additions, moves and deletions. Rebuild stale inventories first. List drafts separately and exclude isolated copies from shared inventories.
+2. Find candidates by question and read relevant bodies. Prefer a short application and link when sufficient. Give cross-disciplinary articles one physical home. An optics index can link to depth of field under photography.
+3. Check category entry points, learning paths, cross-category links and parent navigation. Limit groups to 15 entries. New articles need discoverable routes beyond search or recommendations.
+4. Use prerequisites, related, further-reading, applications, next-steps and see-also. Explain specific benefits when giving reasons. Zero links are acceptable. No automatic reciprocity for related. Reject self-links, duplicates and invalid targets. Review prerequisite cycles. Ordinary cross-links may form cycles.
+5. Aggregate backlinks by target ID only from visible published article bodies. Drop same-page references, self-citations and duplicates. Separate authored home and category entries, generated navigation and recommendations from backlinks. Maintain translations independently.
+6. Before moving or renaming list incoming links, outgoing links and assets. Preserve IDs, recalculate paths both ways, verify targets and repair section links. Follow old fragments only with a unique explicit mapping. Otherwise explain and return to the top. Confirm merges and retirement first. List former URLs, allowed impact summaries and suggested replacements. Never check personal records without a filtered entry. In complete libraries show retirement and approved manual replacements if any. Retain old identity without old body or transfer of favorites, progress or annotations.
 
-提交前复核入口、正文、推荐、反链和局部导出。输出变更的 ID、路径、原因及未解决的孤立项。清单只用于候选发现，禁止按关键词命中数自动生成推荐。
+Review entry points, bodies, recommendations, backlinks and partial exports before commit. Report changed IDs, paths, reasons and unresolved orphans. Use the inventory for candidate discovery only. Never generate recommendations from keyword counts.
 
-## 范围、版本与发现
+## Scope, versions and discovery
 
-- 同组译文必须同分类，目录合并为一行，跨类用索引引用。作者标明唯一主版本，新增跨类译文先给出调整建议，不擅自移动旧文。源文或图改变后记录待复核的其他版本与上次复核的源版本，不强制同步。各版本独立 URL、历史、搜索、推荐、进度与批注。
-- 仅在完整正式库校验主版本唯一性，再取当前可见成员。组入口依次选组内上次阅读、主版本、规范语言标签按升序的第一项。只有一个版本时隐藏切换器。显式链接、收藏、搜索、Recent、Continue reading 固定到实际版本，不能被组偏好替代。
-- 目录、知识总数与随机池按组去重，未建组文章各算一组，另列实际版本数。随机在候选组间等概率，再按组入口选择。首页专题和分类索引不进入文章计数与随机池。空库不提供随机跳转。根专题可缺省，缺省显示分类导览。局部包缺上级索引时仅按可见成员生成入口，不复制原索引。
-- 首页新增与更新各按组取当前范围内最近符合条件的事件，链接到实际变化的版本。新增取首次 Added，阅读端更新时间仅取内容、图示或实质纠错变化。纯搬迁、索引与推荐维护仍记事件，不推到首页。未提交预览须标明状态，不伪造事件日期。
-- 局部包不从索引、译文、推荐或别名扩集。按 [02](02-system-architecture.md) 用实际获审输入重算各入口与反链。对手写提及、历史和图中线索做人工核对，不带出范围外名称或其他可识别信息。
+- Keep translations together in one category and tree row. Cross-reference through indexes. Authors select one primary. Suggest corrections for cross-category additions without moving existing material independently. After source or image changes record versions needing review and the last reviewed source version. Do not force synchronization. Each version has its own URL, history, search, recommendations, progress and annotations.
+- Validate primary uniqueness in the full published library before filtering. Choose last read visible version, primary, then first canonical language tag ascending. Hide the switcher for a single version. Explicit links, favorites, search, Recent and Continue reading keep their actual version.
+- Deduplicate tree, knowledge count and random pool by group. Ungrouped articles count as individual groups. Report version count separately. Sample groups uniformly and apply group entry rules. Exclude home feature and category indexes from article counts and random selection. Empty libraries offer no random jump. Without a root feature show category navigation. Generate missing parent entries from visible members only in partial packages.
+- For each home list select the latest qualifying event per visible group and link to the changed version. Added uses first publication. Reader updates count content, figures or substantive corrections only. Log moves, index and recommendation maintenance without promoting them. Mark uncommitted previews without inventing event dates.
+- Never expand partial membership through indexes, translations, recommendations or aliases. Recompute entries and backlinks from reviewed inputs under [02](02-system-architecture.md). Manually check authored mentions, history and image clues. Exclude names and other identifying details outside scope.

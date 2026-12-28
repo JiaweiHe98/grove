@@ -1,49 +1,49 @@
-# 12 · 施工顺序与交接
+# 12 · Implementation order and handoff
 
-仅为施工交接计划，不是开工授权。收到明确施工任务后按 [AGENTS.md](../AGENTS.md) 阅读 01 → 02 → 03，再读本路线、[13 验收](13-acceptance-criteria.md) 和相应契约。首次施工从 M0 开始，续作先核上阶段证据。设计材料不包含运行结果。
+This roadmap grants no implementation authority. After explicit authorization follow [AGENTS.md](../AGENTS.md), read 01 → 02 → 03, then this roadmap, [13](13-acceptance-criteria.md) and applicable contracts. Start at M0. On resumption verify earlier evidence. See [task status](../plans/README.md) for execution details. Design material supplies no product runtime results.
 
-| 阶段 | 前置与任务 | 可核验交付 |
+| Phase | Prerequisites and work | Verifiable delivery |
 |---|---|---|
-| M0 测试准备 | 先按 04、05、09、10 固定身份、文本坐标、权限与预期结果。合成两库不同 libraryId 但相同 articleId、混排译文、保护模拟、重复选文、长短页和缺图。固定环境和位移反例，准备 1,000 和 10,000 篇负载 | F01/F03/F06 小样和 D15/D16/D23/D24、D38/D39 的测试计划。英文首页中英法检索能区分重音层且逐段命中。记录版本与选型证据。不满足停在 M0。真实个人库不参与 |
-| M1 阅读骨架 | M0 检索选型和样本就绪，打通首页、分类、文章。先做共享布局、正文坐标、范围过滤和导航意图 | V01/V04/V06 含无专题、子路径、选集与首帧。亮暗和宽窄候选只按实际实现范围批准，不能预批 Notes。原型不作像素基准 |
-| M2 内容与检索 | M1 后完善解析、校验、图表、译文、入口与历史，完整库和选集共用成员约束 | F01–F03，覆盖扩展、例外、章节改名、共享图、事件覆盖、段落定位、慢加载及返回位置。新增页面各自确认首批基准 |
-| M3 个人模式 | M1 与身份契约稳定后可启动，最终定位依赖 M2 完整渲染。接入服务、阅读、草稿、三态批注、隔离提交和快照 | F03/F05/F06/F08/F10/F11，逐阶段中断、并发保护、离线、绑定和恢复，窄屏键盘与浮层。使用合成副本，受保护模拟仅程序判断 |
-| M4 导出与使用流程 | M2 后验证三种导出，与 M3 汇合验证隔离。验证分享副本、审批、CLI、切库、增量预览、归档 | F04/F07/F09–F11，旧会话与全新环境，同址缩小范围、失败保留、原件和副本恢复。演练完整模拟入库与批注处理 |
-| M5 发布前复核 | 执行 V01–V08、F01–F12、D01–D39。执行 1,000 与 10,000 篇两档合成负载实测，记录环境、依赖与限制 | 汇总功能、视觉批准、性能、证据缺失、未测及修复项。热搜索 P95 300 ms、单条保存 P95 500 ms 为初始排查线，超出须说明并复测，不是发布硬门槛。证据与核准齐全后才能宣布验收通过 |
+| M0 · Test preparation | Under 04, 05, 09 and 10 freeze identities, text coordinates, permissions and expected outcomes. Synthesize two libraries with different libraryId and matching articleId, multilingual translations, protection simulations, repeated selections, long and short pages and missing images. Fix environment and movement counterexample. Prepare 1,000 and 10,000 article loads | F01/F03/F06 samples and D15/D16/D23/D24/D38/D39 plans. English home search must distinguish accent tiers and reach Chinese, English and French paragraphs. Record versions and selection evidence. Stay at M0 on failure. Exclude real personal libraries |
+| M1 · Reading skeleton | After M0 search decision and samples connect home, category and article. Start with shared layout, text coordinates, scope filters and navigation intent | V01/V04/V06 including no feature, base path, selected set and first frame. Approve light, dark, wide and narrow candidates only for delivered functionality. No advance Notes approval. No prototype pixel baseline |
+| M2 · Content and search | After M1 complete parsing, validation, diagrams, translations, entry points and history. Apply shared membership rules to full and selected sets | F01–F03 including extensions, exceptions, section renames, shared images, event coverage, paragraph targets, slow loads and return position. Confirm first baselines per new page |
+| M3 · Personal mode | May begin after M1 and stable identity contracts. Final anchoring depends on full M2 rendering. Connect service, reading, drafts, three note states, isolated commits and snapshots | F03/F05/F06/F08/F10/F11 with interruptions at each stage, concurrent protection, offline, binding, recovery, narrow keyboards and popovers. Synthetic copies only. Program-only evaluation of protected simulations |
+| M4 · Exports and workflows | After M2 verify three export modes. Join M3 for isolation checks. Verify variants, approvals, CLI, switching, incremental preview and archival | F04/F07/F09–F11 with old sessions and fresh environments, same-target scope reduction, failure retention and original and copy recovery. Rehearse synthetic ingestion and note processing end to end |
+| M5 · Release review | Run V01–V08, F01–F12 and D01–D39. Measure 1,000 and 10,000 article loads with environment, dependencies and limitations | Summarize features, visual approvals, performance, missing evidence, untested paths and fixes. Investigate and retest warm search P95 above 300 ms and single-save P95 above 500 ms. These are initial investigation thresholds only. Require complete evidence and approvals before claiming acceptance |
 
-每阶段可独立回退到上一可用产物。内容及批注格式升级另做副本恢复演练，不用回退源码代替恢复数据。等待视觉确认时只继续不依赖该选择的工作。新增公共组件或布局变化需更新 [08](08-ui-ux-design.md) 及受影响的验收场景。
+Each phase must allow independent rollback to the preceding usable output. Rehearse format recovery for knowledge and notes on copies separately. Source rollback cannot restore data. While awaiting visual approval continue independent work only. Update [08](08-ui-ux-design.md) and affected scenarios for new shared components or layout changes.
 
-## 设计审查交接索引
+## Design review index
 
-下表将 28 条发现映射到当前规范和验证场景。逐项决策与预期见 [13 的决策回归表](13-acceptance-criteria.md)。D01–D18 为用户裁决，D19–D39 为授权代选。无需从历史报告拼接规则。
+The 28 findings below map to the current specifications and verification scenarios. [13](13-acceptance-criteria.md) contains individual decisions and expectations. D01–D18 are user decisions. D19–D39 are delegated choices. Historical reports are unnecessary.
 
-| 发现 | 施工依据 | 主验证 |
+| Finding | Contracts | Primary checks |
 |---|---|---|
-| P01 局部保密 | 02、03、06、10、11 | F04、D01–D03、D26–D27 |
-| P02 旧浏览器状态 | 03、08、09、10 | F04、F08、D28 |
-| P03 渲染与服务边界 | 02、04、10 | F10 |
-| N01 保护生效顺序 | 05、10、11 | F06、D04–D05、D13 |
-| N02 跨仓中断 | 05、10、11 | F05、F06 |
-| N03 并发归档和快照 | 03、05、10 | F05、F06、D32 |
-| N04 重试去重 | 05、10 | F05 |
-| N05 状态和权限 | 05、08、10 | D11–D14、D29、D32 |
-| I01 身份与版本 | 02、03、04、10 | F01、F02、F09 |
-| I02 文本坐标 | 05、09、10 | F05、D30 |
-| I03 退役与章节 | 02、06、09、10 | D07、D25、D31 |
-| I04 目录多语言 | 03、04、06、08 | D18–D22 |
-| R01 静态控件 | 01、08、10 | V08、D35 |
-| R02 阅读状态 | 08、09、10 | D08–D10、D34 |
-| R03 列表与浮层 | 05、08、09 | V01、V03、D35 |
-| R04 搜索定位 | 02、09 | F03、D15–D16、D23–D24 |
-| K01 散放待归档 | 03、07、10 | F07、D06 |
-| K02 原件字节 | 03、07 | F07、D33 |
-| K03 本批事件 | 02、06、10、11 | F02、D36 |
-| K04 Markdown 和计时 | 01、02、04 | F02、D17、D37 |
-| K05 清单与预览 | 04、06、11 | F02、D36 |
-| U01 对比度 | 08、13 | V07、D38 |
-| U02 首屏关联 | 08、13 | V04、V07、D35 |
-| U03 采样边界 | 08、13 | V01–V07、D38 |
-| T01 入口契约 | 02、05、10 | F05、F06、F10、F11 |
-| T02 整体切换 | 02、03、10 | F04、F09 |
-| T03 重绑定 | 03、09、10 | F08、F10 |
-| T04 共同前置 | 12、13 | M0–M5、F12、D39 |
+| P01 Partial confidentiality | 02, 03, 06, 10, 11 | F04, D01–D03, D26–D27 |
+| P02 Old browser state | 03, 08, 09, 10 | F04, F08, D28 |
+| P03 Rendering and service boundaries | 02, 04, 10 | F10 |
+| N01 Protection ordering | 05, 10, 11 | F06, D04–D05, D13 |
+| N02 Cross-repository interruption | 05, 10, 11 | F05, F06 |
+| N03 Concurrent archive and snapshot | 03, 05, 10 | F05, F06, D32 |
+| N04 Retry deduplication | 05, 10 | F05 |
+| N05 States and permissions | 05, 08, 10 | D11–D14, D29, D32 |
+| I01 Identity and version | 02, 03, 04, 10 | F01, F02, F09 |
+| I02 Text coordinates | 05, 09, 10 | F05, D30 |
+| I03 Retirement and sections | 02, 06, 09, 10 | D07, D25, D31 |
+| I04 Multilingual tree | 03, 04, 06, 08 | D18–D22 |
+| R01 Static controls | 01, 08, 10 | V08, D35 |
+| R02 Reading state | 08, 09, 10 | D08–D10, D34 |
+| R03 Lists and overlays | 05, 08, 09 | V01, V03, D35 |
+| R04 Search targeting | 02, 09 | F03, D15–D16, D23–D24 |
+| K01 Loose sources pending archive | 03, 07, 10 | F07, D06 |
+| K02 Original bytes | 03, 07 | F07, D33 |
+| K03 Current batch events | 02, 06, 10, 11 | F02, D36 |
+| K04 Markdown and timing | 01, 02, 04 | F02, D17, D37 |
+| K05 Inventory and preview | 04, 06, 11 | F02, D36 |
+| U01 Contrast | 08, 13 | V07, D38 |
+| U02 First-screen related access | 08, 13 | V04, V07, D35 |
+| U03 Sampling boundaries | 08, 13 | V01–V07, D38 |
+| T01 Entry contracts | 02, 05, 10 | F05, F06, F10, F11 |
+| T02 Whole-output switching | 02, 03, 10 | F04, F09 |
+| T03 Rebinding | 03, 09, 10 | F08, F10 |
+| T04 Shared prerequisites | 12, 13 | M0–M5, F12, D39 |

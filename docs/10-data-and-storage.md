@@ -1,93 +1,93 @@
-# 10 · 数据所有权与接口契约
+# 10 · Data ownership and interface contracts
 
-本文件定义未来实现的验收行为。引擎管理的结构化记录采用 UTF-8 和 schemaVersion，时间点带时区、按设备显示。文章格式版本由库配置声明，原件按原始字节保存。路径归属见 [03](03-repository-structure.md)，状态机见 [05](05-annotation-system.md)。
+These are acceptance requirements for future implementation. Use UTF-8 and schemaVersion for structured engine records. Include time zones in timestamps and display in device time. Declare article format version in library configuration and preserve original bytes. See [03](03-repository-structure.md) for paths and [05](05-annotation-system.md) for states.
 
-## 身份和版本
+## Identity and versions
 
-- Grove 分配的实体 ID 用小写 ASCII 字母或数字开头，后续仅小写字母、数字、短横线和下划线。非法值报错，不自动改写。libraryId 标识独立库，其他实体按库和类型唯一，articleId 涵盖索引、版本与退役文章，永不复用。跨库引用须带库身份。文件名、标题、目录和数组下标不作实体 ID。
-- 正式相对路径用 / 和 NFC。检查解码后规范路径、大小写折叠碰撞、真实根目录和符号链接，拒绝越界、重复身份和输出覆盖输入。原件只校验，不改名或规范化字节。构建器独立解析知识 ID，个人服务独立解析个人记录路径。
+- Grove entity IDs start with a lowercase ASCII letter or digit and continue with lowercase ASCII letters, digits, hyphens or underscores. Reject invalid values without rewriting. libraryId identifies an independent library. Other IDs are unique per library and type. articleId covers indexes, versions and retired articles and is never reused. Include library identity in cross-library references. Filenames, titles, directories and array indexes cannot serve as entity IDs.
+- Use / and NFC for published relative paths. Check decoded canonical paths, case-folded collisions, real roots and symlinks. Reject escapes, duplicate identities and outputs overwriting inputs. Validate originals without renaming or byte normalization. The builder resolves knowledge IDs independently. The personal service resolves personal record paths separately.
 
-| 对象 | 必要字段与约束 |
+| Object | Required fields and constraints |
 |---|---|
-| Library | libraryId、name、schemaVersion、阅读参数。设备另持真实路径、绑定会话 bindingId |
-| Article | [04](04-content-specification.md) 元数据、派生路径、categoryId、contentVersion。分类用实际所属分类索引的 articleId，根专题无上级。翻译组记录上次复核所对应的源版本。旧路由与章节映射记录原 ID、目标和确认依据 |
-| Asset | assetId、相对路径、字节摘要、resourceVersion、引用文章集合。替换同名图必须可识别 |
-| Source / Batch | sourceId、batchId、原始及当前相对位置、字节数、摘要、依赖、关联文章 ID 和提交状态。批次另记整包归档状态、目标、核验和提交引用 |
-| Change | eventId、batchId、subjectType、subjectId、受影响文章、kind、time、summary、可选 reason、可见范围。每对象一条。Git 引用由历史解析 |
-| Exception | 对象、规则、实际值、内容与资源版本、估算参数版本、理由、用户确认及日期。未校准语言另记人工时长和复核依据 |
-| ShareVariant / Approval | 源 ID、适用范围、独立副本修订或正式版引用、源文与配图变更序列、依赖版本、范围清单、配置、交付路径与字节摘要清单、审核人确认及时间。仅包外保存 |
-| Note | noteId、libraryId、articleId、revision、category、agentKeepOut、body、initialAnchor、anchor、处理和定位状态、创建与更新时间，可选 parentNoteId。新建修订为 1 |
-| Anchor | scope、contentVersion、textVersion、章节路径和证据、起止块与偏移、选文和上下文。整篇只需身份，块级不用虚构字符位置。初始证据不可覆盖 |
-| NoteDraft | draftId、库与文章、可选 noteId 和基线修订、原始定位与版本、输入、草稿修订、最近写入操作。仅设备私有 |
-| Resolution | noteId、处理批次和时间、结果摘要、适用时知识提交引用。归档必有，不存 IDE 会话副本 |
-| Operation | operationId、库、目标、预期修订、请求指纹、阶段、结果引用及必要的批次关联。程序私有，不能包含原话或供 Agent 检索 |
-| ReadingState | libraryId、模式、scopeId、articleId、最近显示时间、最近主动点、最远主动点、动作顺序。两点各存内容与坐标版本、锚点和可验证上下文，百分比为派生值 |
-| Favorite / ViewPreferences | 数据均按库、模式和发布范围隔离。收藏按文章 ID、收藏时间与修订保存。主题、字号、行距、宽度、侧栏存浏览器。组内上次阅读版本单独记录，不能由最近 100 篇反推 |
+| Library | libraryId, name, schemaVersion and reading parameters. Device separately stores real paths and bindingId |
+| Article | [04](04-content-specification.md) metadata, derived path, categoryId, contentVersion. Category uses the actual category index articleId. Root feature has no parent. Translation groups retain last reviewed source version. Legacy route and section mappings record original ID, target and confirmation basis |
+| Asset | assetId, relative path, byte digest, resourceVersion and referring articles. Detect same-name replacements |
+| Source / Batch | sourceId, batchId, original and current relative positions, byte count, digest, dependencies, article IDs and commit status. Batch also tracks whole-package archive state, destination, verification and commit references |
+| Change | eventId, batchId, subjectType, subjectId, affected articles, kind, time, summary, optional reason and visibility. One per object. Resolve Git reference from history |
+| Exception | Object, rule, actual value, content and resource versions, estimation parameter version, reason, user confirmation and date. Add manual duration and review basis for uncalibrated languages |
+| ShareVariant / Approval | Source ID, applicable scope, separate variant revision or published reference, source and image change sequences, dependency versions, scope manifest, configuration, delivered paths and byte digests, reviewer confirmation and time. Store outside package only |
+| Note | noteId, libraryId, articleId, revision, category, agentKeepOut, body, initialAnchor, anchor, processing and attachment states, creation and update times, optional parentNoteId. Start revision at 1 |
+| Anchor | scope, contentVersion, textVersion, heading path and evidence, boundary blocks and offsets, selection and context. Article scope only needs identity. Never fabricate character offsets for block anchors. Initial evidence is immutable |
+| NoteDraft | draftId, library and article, optional noteId and base revision, original anchor and version, input, draft revision and most recent write operation. Device-private only |
+| Resolution | noteId, processing batch and time, result summary and applicable knowledge commit reference. Required for archival. No IDE conversation copies |
+| Operation | operationId, library, target, expected revision, request fingerprint, stage, result reference and necessary batch links. Program-private. No quotations or agent search |
+| ReadingState | libraryId, mode, scopeId, articleId, last display time, last active point, farthest active point and action order. Each point retains content and coordinate versions, anchor and verifiable context. Derive percentages |
+| Favorite / ViewPreferences | Partition by library, mode and publication scope. Store favorites by article ID, time and revision. Keep theme, size, spacing, width and sidebar in browser. Record last group version independently of the recent 100 |
 
-### 变动影响
+### Effects of changes
 
-contentVersion 按正文与有意义元数据派生，纯路径迁移和等价链接改写不改变内容身份。resourceVersion 依据资源字节和依赖。textVersion 表示正文提取和映射规则。buildId 标识输入、渲染配置、范围、解析及索引版本组成的一致产物。不同构建不能混用块 ID。scopeId 在全库代表该库的完整范围，在局部按选择方式、根及最终成员集合确定，不能使用输出目录作为身份。
+Derive contentVersion from body and meaningful metadata. Pure moves and equivalent link rewrites preserve content identity. Derive resourceVersion from bytes and dependencies. textVersion represents extraction and mapping rules. buildId identifies one coherent combination of inputs, rendering configuration, scope, parser and index versions. Never mix block IDs across builds. For complete libraries scopeId represents the full library. For partial packages use selection method, roots and final member set. Output directory is never identity.
 
-| 变动 | 网址、定位和搜索 | 复核 |
+| Change | URL, anchoring and search | Review |
 |---|---|---|
-| 仅移动 | 文章网址保留，更新相对路径、分类、筛选与入口 | 不凭移动判译文滞后。重新核对审批输入和交付清单 |
-| 改正文 | ID 不变，重建命中并按证据重定位 | 标记译文待复核，重验例外，分享重审 |
-| 替换同名图 | 保留 ID，重算依赖、图文与受影响索引，检查图块证据 | 复核相关译文、时长例外和分享 |
-| 渲染器或坐标规则升级 | 重建页面与索引，坐标规则变化时重新映射，失效不猜 | 计时规则变则重验例外。复核交付差异，不能沿用变化产物的批准 |
+| Move only | Preserve URL. Update relative paths, category, filters and entries | A move alone cannot stale a translation. Recheck approval inputs and delivery manifest |
+| Body change | Preserve ID. Reindex and relocate by evidence | Flag translations, revalidate exceptions and review sharing again |
+| Same-name image replacement | Preserve ID, recompute dependencies, figure content and affected indexes. Check figure block evidence | Review corresponding translations, duration exceptions and sharing |
+| Renderer or coordinate upgrade | Rebuild pages and indexes. Remap changed coordinates without guessing | Recheck exceptions when timing changes. Review output differences. Approval never transfers to changed output |
 
-源文和配图另维护单调变更序列，保存、提交、监听或导出核对发现改动就使旧批准失效，恢复旧字节也不回退序列。复用前验证从上次批准至今的变更记录连续、范围与版本相符、所有实际交付文件路径和字节完全一致。无法证明连续性时要求重审。批准只适用于被审核的待验产物，切换前再次比对输入及产物，变化即停止。
+Maintain separate monotonic source and image change sequences. Changes detected on save, commit, watch or export invalidate old approval. Restoring previous bytes cannot rewind a sequence. Before reuse prove continuous history since approval, matching scope and versions and identical paths and bytes for every delivered file. Require review again if continuity is uncertain. Approval covers only the reviewed candidate. Compare inputs and output again before switching and stop on change.
 
-### 文本坐标
+### Text coordinates
 
-解析树产生按阅读顺序排列的块、规范文本和渲染节点双向映射，供检索、阅读点及批注共用。段落、标题、代码、表格单元、图注、折叠正文和脚注分别标块，折叠内容命中先展开。普通行内空白按渲染折叠为一个空格，硬换行保留 LF，代码只统一换行。块间一个 LF。排除导航、行号、高亮、重复的辅助公式和脚注回跳。无稳定文本的图形或公式作为不可分块。保留原文及组合字符，搜索归一化另建反向映射。
+From the parse tree derive ordered blocks, canonical text and bidirectional rendered-node mappings shared by search, reading positions and annotations. Mark paragraphs, headings, code, table cells, captions, disclosure bodies and footnotes separately. Expand collapsed hits first. Collapse ordinary inline whitespace to a rendered space, preserve hard breaks as LF and normalize only line endings in code. Separate blocks by one LF. Exclude navigation, line numbers, highlighting markup, duplicate assistive math and footnote return links. Treat figures and formulas without stable text as indivisible blocks. Preserve original text and combining characters. Maintain a separate reverse mapping for search normalization.
 
-以零起点 Unicode 码点、左闭右开区间记录首尾块内偏移，跨块按顺序拼合。浏览器文本节点的 UTF-16 偏移和元素子节点位置需转换，不能切断字符组合。例「甲😀乙」的「乙」为 [2,3)。当前构建的块 ID 不能单独充当长期锚点。
+Use zero-based Unicode code point offsets in half-open ranges within start and end blocks. Join across blocks in order. Convert browser UTF-16 text offsets and element child positions without splitting character clusters. In “甲😀乙”, “乙” occupies [2,3). A current build block ID alone is never a durable anchor.
 
-## 本机 Web 接口
+## Local web interface
 
-前缀 /api/libraries/{libraryId}。只监听回环地址，核对允许的 Host、端口、会话凭据、当前 bindingId、库、请求类型与字段。只允许本机同源页面，写入另验来源及会话防伪令牌，来源缺失或不符拒绝。读请求也须绑定当前会话，不向其他来源开放。每次重绑撤销旧会话，包括 A → B → A。响应带绑定和版本，页面丢弃迟到结果。仅受控 ID 解析，禁止任意文件、正文写入、Git、批次处理与 Agent 回复端点。Static Mode 不装载或调用这些接口。
+Prefix /api/libraries/{libraryId}. Listen only on loopback. Validate allowed Host, port, session credentials, current bindingId, library, request type and fields. Accept local same-origin pages only. For writes also require matching origin and session anti-forgery token. Reject missing or mismatched origins on writes. Bind reads to the current session without cross-origin access. Revoke previous sessions on every rebind, including A → B → A. Include binding and version in responses. Discard late results. Resolve controlled IDs only. Never offer arbitrary file, article write, Git, batch processing or agent reply endpoints. Static Mode never loads or calls these APIs.
 
-| 接口 | 输入、结果与限制 |
+| Interface | Inputs, results and constraints |
 |---|---|
-| GET /notes | 文章、类别、定位、处理状态和游标。默认 Active，Withdrawn 与 Archived 显式查询。仅用户本人可见受保护项，不供 Agent 发现任务 |
-| POST /notes | articleId、分类、正文、保护、锚点、可选追问关联。服务生成 noteId，返回落盘记录。受保护父条的追问默认保护，关联不得绕过权限 |
-| PATCH /notes/{id} | 仅 Active 的分类、正文或手动重绑。禁改身份、初始证据、保护、状态、时间与处理结果 |
-| PUT /notes/{id}/protection | 独立设置布尔值，解除须单独确认。三态均可用，返回实际标记和新修订 |
-| POST /notes/{id}/withdraw、/notes/{id}/restore | 仅 Active → Withdrawn 或逆向，保留保护与证据，作废旧授权 |
-| GET、PUT、DELETE /note-drafts/{draftId} | 限当前用户本库，按草稿修订恢复或自动保存，仅明确放弃或正式落盘后清理对应版本。GET /note-drafts 按文章列可恢复草稿 |
-| GET、PUT /favorites/{articleId} | 查询或显式设定收藏，不用反转。已退役显示停用，原身份保留 |
-| GET、PUT /reading/{articleId} | 返回两处锚点和最近显示时间。写入区分前台显示与主动阅读，按 [09](09-search-and-navigation.md) 合并，禁止用程序定位覆盖 |
-| GET /recent、GET /favorites | 当前范围内按最近显示或收藏时间倒序。最近按文章去重最多 100，淘汰不删收藏和阅读点 |
+| GET /notes | Article, category, attachment, processing state and cursor. Default Active. Request Withdrawn and Archived explicitly. Only the user can see protected records. No agent task discovery |
+| POST /notes | articleId, category, body, protection, anchor and optional follow-up. Generate noteId and return the durable record. Default follow-ups to protected for protected parents. Links never bypass permission |
+| PATCH /notes/{id} | Active category, body or manual reattachment only. Forbid identity, initial evidence, protection, state, time and outcome changes |
+| PUT /notes/{id}/protection | Set boolean independently in all three states. Confirm removal separately. Return actual flag and new revision |
+| POST /notes/{id}/withdraw, /notes/{id}/restore | Only Active → Withdrawn or reverse. Preserve protection and evidence. Invalidate old grants |
+| GET, PUT, DELETE /note-drafts/{draftId} | Current user and library only. Restore or autosave by draft revision. Clear matching version after explicit discard or durable official save only. GET /note-drafts lists recoverable drafts by article |
+| GET, PUT /favorites/{articleId} | Query or set explicitly without toggling. Show retirement and preserve original identity |
+| GET, PUT /reading/{articleId} | Return both anchors and last display time. Distinguish foreground display from active reading. Merge under [09](09-search-and-navigation.md). Programmatic positioning cannot overwrite |
+| GET /recent, GET /favorites | Descending display or favorite time within scope. Deduplicate Recent by article and cap at 100. Eviction preserves favorites and reading points |
 
-批注与草稿按更新时间、收藏按收藏时间、最近按前台显示时间倒序，同时间按稳定 ID 升序。游标绑定查询、范围和快照，失效时刷新。空列表返回空数组和空游标。新增与写入带 operationId，记录更新带预期修订，阅读事件使用动作序号而非记录修订。先验证当前权限，再查去重记录。同操作同请求重放返回既有结果，不重新执行或覆盖新修订。同号不同请求拒绝。旧结果不得把 UI 回退到旧保护状态。处理端的每次重试仍须校验现时可见性，不能从缓存重放已失去权限的内容。
+Sort notes and drafts by update time, favorites by favorite time and Recent by foreground display time, descending with stable ID ascending on ties. Bind cursors to query, scope and snapshot. Refresh invalid cursors. Empty lists return an empty array and empty cursor. Include operationId for creates and writes, expected revision for record updates and action sequence instead of revision for reading events. Validate current permissions before deduplication. Replay the same operation and request by returning its existing result without execution or overwrite. Reject different requests under the same ID. Old results cannot revert protection in the UI. Recheck visibility on every processing retry. Never replay revoked content from cache.
 
-格式错误 400，来源或授权无效 403，本库目标不存在 404，绑定、修订、操作冲突 409，落盘失败 5xx。冲突只向有权用户提供核对信息。写失败保留输入，重试原操作前复核实际状态。例：保存修订 3 已落盘为 4，应答丢失后用同一操作重试仍为该次结果。另一操作拿修订 3 写则冲突。错误与日志不输出私人正文、原始请求或绝对路径。
+Return 400 for invalid format, 403 for invalid origin or authorization, 404 for missing in-library targets, 409 for binding, revision or operation conflicts and 5xx for persistence failure. Provide conflict details only to authorized users. Preserve failed input and check actual state before retry. For a revision 3 save persisted as 4 with a lost response, the same operation returns that result. Another operation writing revision 3 conflicts. Exclude private bodies, raw requests and absolute paths from errors and logs.
 
-## CLI 和受限 IDE 操作
+## CLI and restricted IDE operations
 
-均为设计接口。普通命令只接受显式库或已校验绑定。未知格式仅报告、只读，不自动降级重写。拒绝、冲突、中断和 I/O 失败返回不同错误类别，标明可否重试，不得报成功。
+Planned interfaces only. Ordinary commands accept explicit libraries or validated bindings. Report unknown formats read-only without automatic downgrade or rewrite. Distinguish denial, conflict, interruption and I/O failures with retry guidance. Never report failure as success.
 
-| 入口 | 输入与允许的写入 | 返回与重试 |
+| Entry | Input and allowed writes | Response and retry |
 |---|---|---|
-| grove bind / grove start | 指定库根和可选个人根，核验真实路径及库身份。bind 只更新设备映射，start 创建本机会话、缓存及监听 | 返回库和模式。绑定错误拒绝个人访问，不阻塞独立静态构建 |
-| grove check | 显式正式、拟提交或知识草稿范围。只读检查，可重建派生缓存 | 返回对象、规则、位置、警告与阻断项。修复后重查 |
-| grove build / grove export | build 取完整库，export 指定 full、category 或 selected 及受控目标。仅生成候选和通过 [02](02-system-architecture.md) 核验的产物 | 缺审批只返回本机待审状态。用户审核指定候选并记录包外批准后重验。失败保留旧版与原范围 |
-| grove migrate | 已授权的指定库和目标格式，在隔离副本升级，核对数量、关系、身份与原文后才切换 | 失败保留原库及备份。个人内容仅由程序比对，返回无正文摘要 |
-| IDE 过滤清单 / 单条 | 限用户发起批次、库、状态、授权类别和修订。清单仅含允许项的 ID、类别、修订及定位状态，点名单条另核用户指令 | 单条重查才返回允许内容。禁止先枚举再过滤。保护、未知或变更均中止，不泄露不可见目标 |
-| IDE 复核 / 提交 / 归档 / 恢复 | 操作编号、库、预期修订、阶段和授权。由程序持久化阶段、裁定隔离提交、结果及状态变更 | 仅返回仍有权取得的结果。先复核才续办，无法证明完成状态则停，不能靠重跑消除疑问 |
-| grove notes snapshot | 用户发起，固定截止点，程序隔离暂存，仅纳入允许的三态批注、收藏及批次变更，含受保护数据 | 仅新增、更新、归档计数及提交 ID。撤回、恢复算更新。无变化零计数、空 ID，不造提交。错误仅有无正文状态码 |
+| grove bind / grove start | Library root and optional personal root. Validate real paths and identities. bind updates only device mappings. start creates local session, cache and watcher | Return library and mode. Binding errors deny personal access while allowing independent static builds |
+| grove check | Explicit published, proposed commit or knowledge draft scope. Read-only validation may rebuild derived caches | Report object, rule, location, warnings and blockers. Recheck after repairs |
+| grove build / grove export | build uses full library. export specifies full, category or selected and controlled destination. Generate only candidates and verified [02](02-system-architecture.md) outputs | Missing approval returns local pending review only. Recheck after user review of that candidate and external approval record. Preserve previous version and scope on failure |
+| grove migrate | Authorized library and target format. Upgrade an isolated copy. Switch only after verifying counts, relationships, identity and original content | Keep original and backup on failure. Compare personal content by program only with text-free summary |
+| IDE filtered list / single item | Restrict to user-initiated batch, library, state, permitted categories and revisions. List only allowed IDs, categories, revisions and attachment states. Check explicit individual instructions separately | Recheck each item before returning permitted content. Never enumerate then filter. Abort on protection, unknown status or change without revealing inaccessible targets |
+| IDE recheck / commit / archive / resume | Operation ID, library, expected revision, stage and grant. Program persists phases and arbitrates isolated commit, results and state changes | Return only currently authorized results. Verify before resuming. Stop on uncertain completion without speculative retry |
+| grove notes snapshot | User initiated with fixed cutoff and program-isolated staging. Include only eligible notes across all three states, favorites and batch changes, including protected data | Only added, updated, archived counts and commit ID. Withdrawal and restoration count as updates. No changes return zeros and empty ID without commit. Errors contain only text-free status codes |
 
-### 事务和恢复
+### Transactions and recovery
 
-- 服务和 IDE 共用按库与批注 ID 的跨进程序列。进入关键操作后再读当前修订和保护，检查与写入不可被另一入口穿插。原子替换前同目录写临时文件并确保持久。跨分区迁移记录唯一有效位置、目标年份和阶段。中断恢复前不对外呈现两条。冲突版本均保全，禁止以最新文件覆盖。
-- 改知识前在设备记录「已登记 → 准备答复或隔离修改 → 已答复或知识已提交 → 结果已记 → 已归档 → 已快照」。依实际任务分别记答复和提交，不需要的阶段明确跳过。知识事件只用无私人信息的批次编号关联，不写批注 ID 或原话。日志与提交间隙按批次核实，答复送达、提交或恢复记录不明则停。[05](05-annotation-system.md) 约束各断点。
-- 快照排除草稿、隔离副本、恢复日志和无关暂存。保留用户暂存区，截止点后新写入留待下次。失败只补缺失阶段。不得自动 Push。
+- Share cross-process serialization by library and note ID between service and IDE. Reread current revision and protection inside the critical section. Prevent interleaving checks and writes. Durably write same-directory temporary files before atomic replacement. For partition moves record the single authoritative location, destination year and stage. Never expose two entries during interrupted recovery. Preserve conflicting versions without latest-file overwrite.
+- Before knowledge edits start a device journal tracking registered → preparing reply or isolated edit → replied or knowledge committed → result recorded → archived → snapshotted. Track replies and commits independently as applicable and mark skipped steps explicitly. Link knowledge events only by nonprivate batch number. Exclude note IDs and quotes. Reconcile journal and commit gaps by batch. Stop on uncertain delivery, commit or recovery evidence. Apply [05](05-annotation-system.md) at every interruption.
+- Exclude drafts, isolated copies, journals and unrelated staging from snapshots. Preserve user staging. Defer post-cutoff writes to the next snapshot. Retry missing stages only. Never auto-push.
 
-### 交接示例
+### Handoff examples
 
-| 操作 | 输入与可观察结果 |
+| Operation | Input and observable result |
 |---|---|
-| 共享范围 | selected 仅含 a。a 的图注出现未选 b 的名称，返回本机阻断报告，旧目标不变。选择 a 的独立副本后生成待验清单，绑定用户批准并重验实际字节，成功才替换目标。改为 a、b 两项须重新核对范围 |
-| 批注权限 | 过滤队列给出允许项 n1、修订 4。用户先开启保护，确认修订 5。旧修订单条读取、提交和归档均停止，不返回保护内容。取消编辑不退回 4 |
-| 提交中断 | 程序记下操作和批次后完成知识提交，未写处理结果即中断。仍有授权且批次唯一对应已提交变更时只补结果和归档，失去授权则仅向用户提示，批次不明则停止 |
-| 阅读事件 | 同一绑定中序号 8 的 30% 主动点先于序号 7 的 80% 到达。若同版且均有效，最近主动点为 30%，最远为 80%。新绑定不接受任一旧会话事件 |
+| Share scope | selected contains only a. A caption names excluded b. Report a local block and preserve target. Choose a separate variant of a, generate a candidate manifest, bind approval and recheck actual bytes before replacement. Adding b requires scope review |
+| Note permission | Filtered queue offers n1 revision 4. User enables protection at revision 5 first. Stop stale reads, commits and archival without returning protected text. Cancellation cannot revert to 4 |
+| Interrupted commit | Program records operation and batch and commits knowledge before interruption prior to outcome recording. If still authorized with unique batch proof, complete only result and archive. If revoked notify user only. Stop on ambiguous batch |
+| Reading event | In one binding action 8 at 30% arrives before action 7 at 80%. With both valid in the same version, latest active point is 30% and farthest is 80%. A new binding rejects both prior-session events |

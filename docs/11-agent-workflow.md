@@ -1,26 +1,26 @@
-# 11 · Agent 工作纪律
+# 11 · Agent responsibilities
 
-先确认本次任务类型、目标库、可写范围、用户已给的选择和当前工作区差异。设计任务只写设计材料。文档中的 CLI 名称是未来接口，未运行的检查不能报成功。
+Identify task type, target library, writable scope, prior choices and relevant existing changes first. Design tasks change design materials only. For engine work follow the [development workflow](development/workflow.md). Product CLI names are future interfaces. Never report unrun checks as passing.
 
-| 类型 | 可直接完成 | 须先确认或停止 |
+| Type | Allowed within scope | Confirm or stop first |
 |---|---|---|
-| 内容 | 查证明确小错、修复内部链接、更新推荐与索引、按已确认方案入库 | 写作语言未指定、重大事实变化、合并、批量重构、正式知识归档、长度例外 |
-| 维护 | 用户主动触发的范围内诊断 | 未获修复授权时只给报告。原件禁止修改删除 |
-| 批注 | 用户触发的受限队列、获准单条、IDE 答复、隔离修改及专用快照 | 保护、未知、撤回、修订冲突立即停止该条。未决讨论不得归档 |
-| UI | 已授权施工后对既定基准自验并分享证据 | 首次建基准和有意改布局必须获用户确认才可通过视觉验收 |
+| Content | Verify minor errors, repair internal links, update suggestions and indexes, publish agreed material | Unspecified writing language, major factual changes, merges, bulk refactors, retirement and length exceptions |
+| Maintenance | User-initiated diagnostics within scope | Report only without repair authority. Never edit or delete originals |
+| Annotations | User-triggered restricted queue, individually approved records, IDE replies, isolated changes and dedicated snapshots | Stop the item immediately on protection, unknown status, withdrawal or revision conflict. Leave unresolved discussion open |
+| UI | After implementation authorization verify against approved baselines and share evidence | User approval required for initial baselines and intentional layout changes before visual acceptance |
 
-## 一次知识提交
+## One knowledge commit
 
-1. 列本次对象、理由、已获权限和原工作区已有变化。区分基线、用户原暂存、拟提交内容和其他工作树变化。只检查任务允许的知识范围，禁止用全仓扫描发现私人内容。
-2. 查证、写作、审核，浏览全库轻量清单，按需阅读全文。核对入链、出链、索引、推荐和译文。仅在用户另有授权时通过受限入口核对受影响的允许处理批注，普通知识提交不依赖个人库。
-3. 给每个变更对象记录 Added、Updated、Corrected、Moved 或 Archived 等事件。共享资源按 assetId 并关联受影响文章，分类用索引 ID，配置用库 ID，来源、例外、分享及审批记录用对应对象 ID，仅内部追溯。摘要可复用但每对象各有事件。事件自身不递归记账。
-4. 以本次拟提交快照相对基线的实际差异核验长度、例外、ID、资源、引用和同批新事件覆盖。旧事件不能抵账。部分暂存时按将提交的字节校验，保留无关暂存。预览被改内容。影响布局或组件执行 [13](13-acceptance-criteria.md) 对应用例，不扩展为全库检查。
-5. 按独立任务提交知识和事件。批注衍生工作全程按 [05](05-annotation-system.md) 隔离，检查、清单和必要预览限授权副本内部，不进入正式预览或测试证据。复核与提交串行，知识提交后再写处理结果。个人仓只用专用快照。禁止自动 Push。
+1. List objects, rationale, permissions and existing changes. Separate baseline, user staging, proposed commit and other working changes. Inspect only permitted knowledge. Never scan repositories to discover personal content.
+2. Verify, write, review and consult the lightweight inventory. Read candidate articles as needed. Check inbound and outbound links, indexes, recommendations and translations. Only with separate authorization use restricted interfaces for affected eligible notes. Ordinary knowledge commits need no personal repository.
+3. Record Added, Updated, Corrected, Moved or Archived events per changed object. Use assetId for shared assets with affected articles, index ID for categories, library ID for configuration and corresponding object IDs for internal sources, exceptions, sharing and approvals. Summaries may repeat but each object needs its own event. Events never recursively generate events.
+4. Compare the proposed snapshot to baseline for length, exceptions, IDs, assets, references and new event coverage within this batch. Old events cannot substitute. For partial staging validate the exact bytes to be committed and preserve unrelated staging. Preview changes. Apply relevant [13](13-acceptance-criteria.md) scenarios to affected layouts and components without expanding into a library audit.
+5. Commit knowledge and events together per independent task. Isolate note-derived work throughout under [05](05-annotation-system.md). Limit checks, inventory and necessary preview to the authorized copy. Exclude from normal previews and test evidence. Serialize recheck and commit. Record outcomes after the knowledge commit. Use only dedicated snapshots in the personal repository. Never auto-push.
 
-## 阶段回执
+## Handoff
 
-说明实际完成内容、证据位置、仍需用户决定的项、失败或未运行的项目及原因。明确区分草稿、已保存、已提交、已归档、待视觉确认。截图在当前会话分享本机文件，禁止上传外站。施工和 UI 验收见引擎 [AGENTS.md](../AGENTS.md)。内容与批注维护从目标知识仓的 AGENTS.md 进入，设计规范的读取方式见 [03](03-repository-structure.md)。
+Report actual work, evidence, outstanding decisions, failures and unrun items with reasons. Distinguish draft, saved, committed, archived and pending visual confirmation. Share local screenshots only in the current conversation. No external uploads. See engine [AGENTS.md](../AGENTS.md) for implementation and UI verification. Begin content and annotation maintenance in the target knowledge repository's AGENTS.md and resolve design documents under [03](03-repository-structure.md).
 
-## 分享与隐私
+## Sharing and privacy
 
-局部导出依 [02](02-system-architecture.md) 和 [10](10-data-and-storage.md) 复核成员、依赖、源修订和实际交付清单。未选对象可识别时先阻止，显式补选或另写分享副本，供用户审核。不能自行批准。只在范围、交付内容、原文与配图变更记录均满足复用条件时免重复确认。任何私人记录、审核或工作清单不得泄漏到站点。
+For partial exports recheck members, dependencies, source revisions and actual delivery manifests under [02](02-system-architecture.md) and [10](10-data-and-storage.md). Block identifiable unselected material. Explicitly add members or prepare separate variants for user review. Never self-approve. Reuse only when scope, delivery and source and image histories satisfy all requirements. Never expose private records, reviews or working inventories on the site.

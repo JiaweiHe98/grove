@@ -23,6 +23,8 @@
 /operations/
 /skills/*
 !/skills/ui-verification/
+!/skills/development/
+!/skills/code-review/
 
 # Generated artifacts
 /node_modules/
@@ -30,3 +32,6 @@
 /.astro/
 /test-results/
 /playwright-report/
+/coverage/
+/.pnpm-store/
+/.pnpm-debug.log

@@ -1,33 +1,33 @@
 ---
 name: ui-verification
-description: Grove 施工或修复后做 E2E、跨页一致性、点击跳动、截图对照与视觉验收交付。适用于建立基准、布局修改和常规 UI 回归。
+description: Verify Grove UI changes with E2E paths, cross-page comparisons, motion sampling, screenshot review and visual acceptance.
 ---
 
-# 以读者实际看到的界面验收
+# Verify what readers see
 
-先读 [界面契约](../../docs/08-ui-ux-design.md)、[导航意图](../../docs/09-search-and-navigation.md)、[验收矩阵与交付模板](../../docs/13-acceptance-criteria.md)。只做设计时不运行施工任务。没有可运行构建时明确标为未测。
+Read [interface contracts](../../docs/08-ui-ux-design.md), [navigation intent](../../docs/09-search-and-navigation.md) and [acceptance and delivery](../../docs/13-acceptance-criteria.md). Skip implementation on design-only work. Mark unavailable builds as untested.
 
-## 选场景
+## Choose scenarios
 
-列受影响的页面、共享组件、模式、断点和操作。首批用 M0 合成库。既有产品查对应已批准基准和环境记录，禁止用本次产物同时充当期望和实际。没有基准的场景走首次确认。不要用真实私人库、个人路径、受保护内容或生产快照作为样本。
+List affected pages, shared controls, modes, breakpoints and actions. Use M0 synthetic libraries initially. For existing views locate the approved baseline and environment. Never use current output as both expectation and actual. Request first approval for missing references. Exclude private libraries, personal paths, protected content and production snapshots.
 
-按 [施工路线](../../docs/12-implementation-roadmap.md) 选择 V、F 和 D 用例。三主视口 1440×900、900×1024、390×844 均验明暗，Chromium 与 WebKit 互验主路径。另查 320 px、断点两侧、200% 缩放、长标题和专注首屏关联。保护模拟只允许程序返回是否泄漏，禁止查看或分享受保护截图、跟踪或样本文本。
+Select V, F and D cases under the [roadmap](../../docs/12-implementation-roadmap.md). Test 1440×900, 900×1024 and 390×844 in both themes. Cross-check primary paths in Chromium and WebKit. Include 320 px, both sides of breakpoints, 200% zoom, long titles and first-screen related access in focus mode. Protection simulations may return only a programmatic leak verdict. Never inspect or share protected images, traces or sample text.
 
-## 执行并自己看图
+## Execute and inspect
 
-1. 在真实浏览器走用户路径。验证可点击之外的结果，包括命中目标、焦点、返回位置、错误恢复与重启后数据。共享外壳改动连测首页、文章和列表。
-2. 从非零滚动位置开始。记录输入前、按下、首帧、请求返回与稳定后锚点坐标。取全过程最大偏移和最终偏移。普通打开、继续阅读、显式定位、前进后退分别断言。对同一锚点先跳后归位也报错。
-3. 同一环境截基准、当前、差异。观察首屏和组件局部，检查边距、图标占位、字重、截断、正文高亮、推荐可见性和对比度。实际打开看图，不能只引用自动通过结果。遇瞬时跳动给连续帧或录屏并配位置记录。
-4. 给出复现路径和预期。修复在授权内时保持测试数据不变重测，否则报告。禁止以更新基准、裁掉故障区域、放宽容差或只等动画结束来消除失败。
+1. Walk real browser paths and verify targets, focus, return position, recovery and data after restart. For shell changes include home, article and list.
+2. Start at nonzero scroll. Record anchor coordinates before input, on press, first paint, request completion and settlement. Measure peak and final displacement throughout. Assert regular opens, continue, explicit targets and history independently. Fail transient shifts even if the anchor returns.
+3. Capture reference, current and difference in the same environment. Open the images and inspect first screens and component details for margins, icon space, font weight, clipping, highlights, visible recommendations and contrast. Automated results alone are insufficient. For jumps supply consecutive frames or a recording with coordinates.
+4. Give reproduction steps and expectations. Retest authorized repairs with unchanged data. Otherwise report findings. Never hide failures by changing baselines, cropping defects, relaxing thresholds or waiting only for animation completion.
 
-## 分享与确认
+## Share and confirm
 
-在当前会话直接展示关键截图，附其余原图和结果索引的可用本地链接。含构建、用例、视口、主题、模式、实际结果、看图结论、未测项及原因。无图、未查看或未分享时不可宣称完成。
+Show key screenshots directly in this conversation. Link locally to remaining originals and the results index. Include build, case, viewport, theme, mode, actual results, inspection findings, untested items and reasons. Missing, uninspected or unshared images preclude completion.
 
-- 首次基准或有意调整布局时，说明哪些区域拟改变、哪些应保持，等用户确认对应候选后才能更新基准并标通过。
-- 其余迭代对照已确认基准自行核验并分享，不额外等待。意外差异先修复。功能通过与视觉待确认可以同时存在，分别报告。
+- For initial references and intentional layout changes explain planned changes and stable regions. Wait for user confirmation of specific candidates before replacing references or marking visual acceptance.
+- For other iterations verify against approved references and share without additional approval. Repair unexpected differences and retest. Report functional success and pending visual approval separately.
 
-## 交付前复核
+## Final checks
 
-- 按动作先固定静止锚点、可重排项、采样起止、稳定观察时间与超时。静止轴峰值上限 1 CSS px，M0 用瞬时回跳反例自检。关键帧缺失、超时或真实软键盘缺证据不能报通过。普通文字至少 4.5∶1，另查弱文字、透明底色、重叠与焦点。
-- 分别验证最近主动点、最远点、前台显示和历史恢复。静态保留本机阅读控件，无批注或个人请求。检查同址缩小范围、中英法段落预览与重音顺序。Notes 列表进历史，文内浮层不进。用不含保护内容的合成数据演练草稿恢复、撤回、保存失败和归档追问。
+- Freeze stationary anchors, expected reflow, sampling boundaries, stable interval and timeout per action. Limit peak movement to 1 CSS px per stationary axis. Validate the M0 harness with a transient jump. Missing key frames, timeouts or absent real software-keyboard evidence cannot pass affected cases. Check normal text at 4.5:1 minimum plus muted text, transparency, overlap and focus.
+- Check latest active point, farthest point, foreground display and history separately. Keep static local reading controls without annotations or personal requests. Test scope reduction at the same destination, multilingual paragraph previews and accent order. Notes list enters history while inline overlays do not. Use unprotected synthetic data for draft recovery, withdrawal, failed saves and archived follow-ups.

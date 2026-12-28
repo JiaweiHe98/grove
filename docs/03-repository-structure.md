@@ -1,32 +1,32 @@
-# 03 · 仓库与交付边界
+# 03 · Repository and delivery boundaries
 
-引擎仓库维护唯一一套设计规范。下表区分当前交接材料和未来实现的逻辑位置。仅有设计文档不代表运行目录或服务已就绪。不得仅凭目录约定初始化仓库、迁移个人资料或安装全局 Skill。
+The engine repository owns the design specifications. The following logical locations include planned implementation. Directory conventions alone never authorize initialization, private migration or global skill installation.
 
-| 归属 | 相对位置 | 写入者与用途 |
+| Owner | Relative location | Writer and purpose |
 |---|---|---|
-| 引擎 | cli、content、reader、personal、tests | 施工 Agent 维护命令、解析校验、静态页面、本机服务与合成测试库 |
-| 引擎 | docs/、AGENTS.md、skills/ui-verification/、CHANGELOG.md | 设计契约、施工入口、UI 验收规则及变更说明。未来获准的合成场景基准放 visual-baselines/，运行截图另存 |
-| 知识 | AGENTS.md、skills/、CHANGELOG.md | 七份知识维护 Skill 及任务入口。通过本机配置读取引擎规范，不复制 docs/ |
-| 知识 | knowledge.config.json | 固定 libraryId、名称、格式版本、中文、英文、法语等独立阅读参数，不含设备路径 |
-| 知识 | content/index.md、content/类别/index.md | 可选根专题和各分类索引，各有 ID，只在首页和分类页呈现。文章与目录型文章不占同一逻辑位置。同组译文同分类 |
-| 知识 | content/类别/assets/、content/类别/主题/assets/ | 正文相对引用的本地资源。跨目录用相对路径，导出按实际依赖收集 |
-| 知识 | drop-off/、drafts/ | 接收区及加工副本。原件与草案不得作为正式页面输入 |
-| 知识 | archive/sources/批次/、archive/knowledge/文章ID/ | 不可变原件包与已退役知识。退役前检查共享图示，不能移走在用文件 |
-| 知识 | records/sources、records/changes、records/exceptions | 包外批次清单、来源映射及待归档状态、结构化事件、版本绑定的例外 |
-| 知识 | records/identities、records/translations | 退役 ID、旧网址和已确认替代、章节映射、资源身份、译文复核版本。不向局部包复制整表 |
-| 知识 | sharing/源ID/范围ID/修订/、records/approvals | 独立分享副本及资源，多范围多修订并存。批准与实际产物清单放包外。仅显式局部导出可用，不进普通构建、搜索、反链、增长或随机池 |
-| 个人 | active/文章ID/批注ID.json、withdrawn/文章ID/批注ID.json、archive/年份/批注ID.json | 服务和受限入口按库与批注 ID 串行，跨分区仅一份有效。归档年份取首次归档事务记录的年份 |
-| 个人 | favorites、records/changes | 收藏、批次历史。受保护内容在汇总中只计数 |
-| 设备 | 按库分开的工作目录 | 路径绑定、阅读状态、清单、缓存、预览、验收证据和独立待验输出。不得位于内容扫描范围内 |
-| 设备 | note-drafts、operations、isolated | 独立批注草稿、程序恢复日志、批注衍生工作副本。排除 Git、扫描、普通预览、导出和诊断日志。草稿与停放副本不交给 Agent，停放后仅用户可处置 |
+| Engine | cli, content, reader, personal, tests | Implementation agents maintain commands, parsing, validation, static pages, local service and synthetic fixtures |
+| Engine | docs/, AGENTS.md, skills/, plans/, tooling/, CHANGELOG.md | Contracts, entry guide, workflows, task state, contributor checks and changes. Future approved synthetic references belong in visual-baselines/. Store run screenshots separately |
+| Knowledge | AGENTS.md, skills/, CHANGELOG.md | Seven maintenance skills and task entry point. Resolve engine docs locally without copying them |
+| Knowledge | knowledge.config.json | Fixed libraryId, name, format version and separate reading parameters including Chinese, English and French. No device paths |
+| Knowledge | content/index.md, content/category/index.md | Optional home feature and category indexes with IDs, shown only on their corresponding pages. File and directory articles cannot share a logical location. Group translations in one category |
+| Knowledge | content/category/assets/, content/category/topic/assets/ | Local assets referenced by relative paths, including across directories. Collect actual export dependencies |
+| Knowledge | drop-off/, drafts/ | Incoming sources and working copies excluded from published pages |
+| Knowledge | archive/sources/batch/, archive/knowledge/articleId/ | Immutable original packages and retired articles. Check shared figures before retirement and keep used files in place |
+| Knowledge | records/sources, records/changes, records/exceptions | External batch manifests, source mappings, pending archives, structured events and version-bound exceptions |
+| Knowledge | records/identities, records/translations | Retired IDs, old URLs, approved replacements, section mappings, asset identity and reviewed translation versions. Never copy entire tables to partial packages |
+| Knowledge | sharing/sourceId/scopeId/revision/, records/approvals | Independent variants across scopes and revisions. Keep manifests and approvals outside packages. Use only for explicit partial exports. Exclude from ordinary builds, search, backlinks, growth and random selection |
+| Personal | active/articleId/noteId.json, withdrawn/articleId/noteId.json, archive/year/noteId.json | Serialize service and restricted operations by library and note. One authoritative record across partitions. Use the year recorded by the initial archive transaction |
+| Personal | favorites, records/changes | Favorites and batch history. Count protected items only in aggregates |
+| Device | Separate working directory per library | Bindings, reading state, inventories, caches, previews, verification evidence and isolated candidate output outside content scans |
+| Device | note-drafts, operations, isolated | Private drafts, program recovery journals and isolated changes. Exclude from Git, scans, regular previews, exports and diagnostics. No agent access to drafts or parked copies. Only users handle parked copies |
 
-## 首次接入与搬迁
+## Initial connection and moves
 
-1. CLI 校验配置版本、ID 与所有根目录真实路径。输出、待验目录与输入、原件、个人目录不得相同或互相包含。拒绝路径别名逃逸和所有权不明的既有目标。只整体替换引擎拥有的构建产物，失败时原目标不变。
-2. Personal Mode 校验个人库绑定，不符时拒绝个人读写，仍允许独立静态构建。每次绑定换会话，撤销旧会话后再展示新库。静态阅读状态按库、模式、发布范围隔离，搜索另按构建区分。浏览器端还须按当前成员过滤，不能靠同源下不同路径隔离。
-3. 搬迁同一库只改设备映射。格式升级依 [10](10-data-and-storage.md) 在副本验证。复制为独立新库时先确认身份及批注处理策略，不擅自共用个人数据。跨仓库用稳定 ID 和提交引用，不依赖同层目录或用户名。
-4. 引擎施工通过本仓 AGENTS.md 读取 docs/ 与 UI 验收 Skill。知识任务从知识仓的 AGENTS.md 查文档编号和对应 Skill。默认设计入口为知识仓旁的 grove/docs/，其他布局用知识仓根的 .grove-docs-path 指定相对路径，仅本机使用。核实入口后再打开相应规则。此约定仅供 IDE 查阅，不限制运行时库位置。管理文件与路径配置一律不得进入站点。
+1. CLI checks format version, IDs and real roots. Output and staging directories must be disjoint from inputs, originals and personal directories. Reject aliases that escape and existing targets of unknown ownership. Replace only entire engine-owned outputs. Preserve the target on failure.
+2. Personal Mode validates the binding. Reject mismatched personal reads and writes while allowing independent static builds. Renew sessions on every binding and revoke the previous one before displaying the new library. Partition static reading state by library, mode and publication scope, search additionally by build. Filter current members in the browser. Same-origin paths provide no isolation.
+3. Moving the same library changes only device mappings. Validate format upgrades in copies under [10](10-data-and-storage.md). Confirm identity and annotation policy before cloning an independent library. Never silently share personal data. Use stable IDs and commit references across repositories, independent of sibling paths or usernames.
+4. Engine work starts at AGENTS.md and follows docs and UI verification. Knowledge work starts in its own AGENTS.md with document numbers and the relevant skill. By default the IDE looks for grove/docs/ beside the knowledge repository. Other layouts use a local relative path in .grove-docs-path at its root. Verify the entry before reading rules. Runtime location remains independent. Exclude management and path files from sites.
 
-## 恢复检查
+## Recovery checks
 
-只在临时副本恢复。单接知识仓验证 Markdown、正式图片、清单、原件字节和独立构建。另接个人仓验证已提交收藏及三种批注状态。设备位置、未提交批注、草稿、隔离副本与本机事务不能靠 Git 恢复。缓存可重建，持久状态不得当缓存删除。配置缺失、未知版本、原件不符、恢复日志缺失时报告并停止相关写入，禁止重置数据。
+Restore only into temporary copies. With knowledge alone verify Markdown, published images, inventory, original bytes and independent building. Connect personal data separately and verify committed favorites and all three note states. Git cannot recover device positions, uncommitted notes, drafts, isolated copies or local transactions. Rebuild caches without deleting persistent state. Report missing configuration, unknown formats, original mismatches or absent recovery journals and stop affected writes. Never reset data.

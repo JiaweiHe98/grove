@@ -1,76 +1,76 @@
-# 04 · Markdown 写作与校验契约
+# 04 · Markdown authoring and validation contract
 
-读者应能从标题判断本文解决什么问题，从第一屏进入主题，从链接找到缺少的背景。正文在一般 Markdown 阅读器里依然有意义。
+The title should identify the question, the first screen should introduce the topic and links should provide missing background. Articles must still make sense in ordinary Markdown readers.
 
-## 最小示例
+## Minimal example
 
-以下为格式示意，目标文件须在真实库内存在。
+Illustrative format only. Referenced files must exist in a real library.
 
 ```yaml
 ---
 id: kb-aperture
-title: 光圈与进光量
-language: zh-Hans
+title: Aperture and light transmission
+language: en
 type: concept
-summary: 比较同一镜头在不同光圈下的进光量。
+summary: Compare the light admitted by the same lens at different apertures.
 tags: [Photography, Optics]
 relations:
   - kind: related
     target: kb-depth
-    reason: 同一个光圈设置也会改变景深。
+    reason: The same aperture setting also affects depth of field.
 ---
 ```
 
-正文示例：固定焦距、曝光时间和场景亮度，把光圈从 f/4 调到 f/2.8，通光面积约增至两倍。想知道背景为什么也变模糊，可继续读「景深」。实际文件用相对路径链接该文。
+Example body. With focal length, exposure time and scene brightness fixed, moving from f/4 to f/2.8 roughly doubles the opening area. To understand why the background also blurs, read Depth of Field. Use a relative link in the actual article.
 
-| 字段 | 规则 |
+| Field | Rule |
 |---|---|
-| id、title、language、type、summary | 必填。id 即 articleId，全库含退役记录唯一，不依赖标题和语言。language 为主要正文语言标签。摘要用一两句话支持清单检索 |
-| type | quick-note、concept、tutorial、deep-dive、index、overview、roadmap、reference、glossary、faq |
-| tags、relations | 可空。术语保留英文。关系种类见 [06](06-knowledge-organization.md)。正文链接仍须用相对路径 |
-| translationGroupId、translationPrimary | 独立译文各有永久 ID，均填组 ID 和主版本布尔值。正式库要求同组同分类，组内语言标签规范化后唯一，translationPrimary 恰有一个 true。单篇混排不建组。选集过滤后不强求主版本在包内 |
-| complexFigures | 可选，按正文中的本地图片相对路径或 Mermaid 图的唯一图注标记复杂图，须能唯一解析。未标为一般图 |
-| labels | 可多选 Opinion、Hypothesis、Unverified、Controversial、Outdated、Historical。局部用带英文标记的 Markdown 引用块，覆盖范围止于引用末尾 |
+| id, title, language, type, summary | Required. id is the articleId, unique across the library including retired records and independent of title and language. Use the main body language tag and a one or two sentence searchable summary |
+| type | quick-note, concept, tutorial, deep-dive, index, overview, roadmap, reference, glossary, faq |
+| tags, relations | May be empty. Keep technical terms in English. See [06](06-knowledge-organization.md) for kinds. Body links remain relative |
+| translationGroupId, translationPrimary | Each separate translation has its own permanent ID, a group ID and a primary boolean. Published group members share a category and have unique normalized language tags with exactly one true primary. Mixed articles need no group. Filtered sets may omit the primary |
+| complexFigures | Optional. Identify each complex figure unambiguously by local relative image path or unique Mermaid caption. Unmarked figures are ordinary |
+| labels | Multiple values allowed from Opinion, Hypothesis, Unverified, Controversial, Outdated and Historical. For passages use an English marker in a Markdown blockquote ending at the quote boundary |
 
-文件名使用简短、可读、能稳定跨平台引用的名称。标题作为页面唯一主标题，正文从二级标题开始，导航文字脱离上下文仍能读懂。不要求每篇套模板。
+Use short, readable, portable filenames. The title is the only top-level heading. Start the body at level two. Navigation text should make sense on its own. No universal article template is required.
 
-## 写作判断
+## Editorial judgment
 
-- 普通文章以 5–10 分钟为目标，优先服从具体类型。用例子建立直觉，再写定义、条件、专业解释和边界。复杂推导给出中间步骤。事实、推导和个人表达分开。
-- 未成熟的整篇留在 Drafts。成熟文章可含明确标记的局部猜想。观点即使反复验证也保留观点标记。时效性材料注明适用版本和查证日期，正文简短脚注连接文末 References。私人原件路径只在来源映射中。
-- 大主题先列学习目标和先修条件，再按可独立回答的问题拆分。总览给最短阅读路线、模块作用和跳转，子页能返回总览。跨页不反复定义同一概念。
-- 关系用流程图，空间和比例用 SVG，实物用照片或插图。复杂主题在关键步骤旁分散放图。图注讲清读图结论，替代文本描述关键结构。AI 插图逐项核对标注、方向、比例和事实。不可仅靠颜色区分。避免外链热图、脚本和必须执行的 JSX。
+- Aim for 5–10 minutes subject to type. Build intuition with examples before definitions, conditions, technical detail and limitations. Show intermediate steps in complex derivations. Separate facts, deductions and personal views.
+- Keep immature articles in Drafts. Mature articles may contain labeled conjectures. Opinions retain their label even after repeated verification. Record versions and dates for time-sensitive material. Link brief footnotes to References. Private original paths stay in source mappings.
+- State goals and prerequisites for large subjects. Split by independently answerable question. Give the shortest path, module purposes and links in the overview. Link back from subpages and avoid repeating definitions.
+- Use flowcharts for relationships, SVG for space and scale, photographs or illustrations for physical objects. Place diagrams near relevant steps. Explain conclusions in captions and structure in alt text. Verify AI labels, directions, proportions and facts. Never rely on color alone. Avoid hotlinked images, scripts and required executable JSX.
 
-## 长度检查
+## Length checks
 
-目标与上限见 [01](01-product-requirements.md)，特殊类型和参数见 [02 第 8 节](02-system-architecture.md)。先分离代码、独立公式、图示和可读文本。中文 350 字/分钟，英文和法语各 220 词/分钟，参数独立。中英法混排按语段分计。汉字按字，英法词优先取受控的行内语言标记（如 `<span lang="fr">école</span>`，仅允许语言属性），否则沿用英法主语言。中文主文的未标英法术语暂按英语参数，法语段落需显式标出。未校准语种不得套用英法参数。连续字母及内部撇号算一词，标点不单计。图注作为可读文字只计一次。排除导航元数据、链接目标和重复替代文本。其他语言未校准时记录人工估算、依据、版本和复核结果，再判上限，不按零计。
+See [01](01-product-requirements.md) for targets and [02](02-system-architecture.md) section 8 for special types and parameters. Separate code, display math, figures and readable text before counting. Use independent rates of 350 Chinese characters, 220 English words and 220 French words per minute. Count mixed runs separately. Count Han characters individually. For English and French prefer controlled inline language markup such as `<span lang="fr">école</span>` with only lang allowed. Otherwise inherit an English or French primary language. In Chinese articles count unmarked English or French terms at the English rate and mark French passages explicitly. Never apply these rates to uncalibrated languages. Count consecutive letters including internal apostrophes as one word. Ignore standalone punctuation. Count captions once. Exclude navigation metadata, link destinations and duplicate alt text. For uncalibrated languages record manual duration, basis, version and review before checking limits. Never assume zero.
 
-例：700 中文字、220 英文词、30 行代码、两张一般图，共 270 秒。按未取整秒数比较，展示时可取整。恰好达到上限允许，超过目标上界警告，超过硬上限阻止入库。Reference 同查章节与总量。超长先提供拆分点与迁移链接，确实不可拆时记录用户确认、理由、所涉规则和内容版本。版本变化后复核。草稿允许预检失败，不得混入正式输出。
+For example, 700 Chinese characters, 220 English words, 30 lines of code and two ordinary figures total 270 seconds. Compare unrounded seconds and round only for display. Allow the exact maximum, warn above target and block publication above the hard limit. Check Reference sections and total separately. Propose splits and link migration first. If splitting is impractical, record user confirmation, reason, rules and content version. Recheck on version changes. Draft preflight may fail. Exclude drafts from published output.
 
-- Reference 导语单算一节，二级标题各开一节，下级内容累计到所属节。Index 按同级分组标题统计直接入口，未分组算一组，不能用嵌套隐藏超限项。Glossary 按独立词条、FAQ 按独立问题计数。资源、计时参数和内容版本变更均重验相关例外。
-- 正式路径、ID 和字符坐标见 [10](10-data-and-storage.md)。分享副本沿用源 ID，仅在独立分享区域参与指定范围的审核，不作为正式文章重复入库。知识草稿只用显式预检或隔离预览，不得加入正式清单、阅读或检索。
+- Count the Reference introduction as a section. Each level-two heading starts another including descendants. Count direct Index entries per peer group heading. Ungrouped entries form one group. Nesting cannot conceal excess entries. Count distinct Glossary terms and FAQ questions. Revalidate exceptions after asset, timing or content changes.
+- See [10](10-data-and-storage.md) for published paths, IDs and coordinates. Sharing variants retain source IDs in separate review areas for the chosen scope and never become duplicate published articles. Knowledge drafts allow only explicit preflight or isolated preview. Exclude them from published inventories, reading and search.
 
-## 最小合规片段与反例
+## Valid fragment and counterexamples
 
-下例假定图片和目标确实存在。标题锚点取可读标题的规范形式，重复标题须在同页消歧。变更时按 [06](06-knowledge-organization.md) 修复引用，不以新顺序猜旧目标。
+Assume the image and target exist. Derive canonical anchors from readable headings and disambiguate duplicates per page. Repair references under [06](06-knowledge-organization.md) after changes. Never infer an old target from the new order.
 
 ```markdown
-## 光路
+## Light path
 
-![光线穿过狭缝后向外扩散](assets/slit.svg)
+![Light spreads after passing through a slit](assets/slit.svg)
 
-*图 1　狭缝越窄，中央亮纹越宽。*
+*Figure 1. A narrower slit produces a wider central bright fringe.*
 
 > [!Opinion]
-> 我倾向先看图，再读公式。
+> I prefer to study the diagram before the equation.
 
 > [!NOTE]
-> 这里假设单色光。
+> Assume monochromatic light.
 
 <details>
-<summary>适用条件</summary>
+<summary>Conditions</summary>
 
-仅比较相同波长。参见[波长](wavelength.md#定义)。[^1]
+Compare equal wavelengths only. See [Wavelength](wavelength.md#definition).[^1]
 
 </details>
 
@@ -78,7 +78,7 @@ $$
 a \sin\theta = \lambda
 $$
 
-[^1]: 指单缝远场衍射第一级暗纹。
+[^1]: The first minimum in far-field single-slit diffraction.
 ```
 
-图后相邻的独立斜体段作图注。单独的局部标签引用到引用末尾结束，不能用普通提示代替观点标记。只允许受控折叠结构、行内语言标记和安全内容。缺图、无定义脚注、重复不明锚点、未闭合公式、事件属性或可执行嵌入均须定位报错。实质图缺说明退回补写。标准 Markdown 阅读器不能运行扩展时仍须读懂结论。
+An adjacent standalone italic paragraph after a figure serves as its caption. Local labels end with their blockquote. Ordinary callouts cannot replace opinion labels. Permit only controlled disclosures, language markup and safe content. Report locations for missing images, undefined footnotes, ambiguous duplicate anchors, unclosed math, event attributes and executable embeds. Return unexplained substantive figures for revision. Preserve conclusions even when standard readers cannot render extensions.

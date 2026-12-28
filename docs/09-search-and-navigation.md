@@ -1,44 +1,44 @@
-# 09 · 检索与导航状态
+# 09 · Search and navigation state
 
-## 同一输入，两种运行模式
+## One input across two modes
 
-只索引本次范围内获准呈现的标题、章节、正文。标签、目录和语言作为筛选字段，不把字段值自动并入正文。排除自动导航、推荐、私人数据、变更、来源映射、退役提示及草稿。正文外的元数据也须显式限定。每个可定位块保留 buildId、articleId、章节、块 ID、原文和位置映射。块 ID 只在本构建有效，长期定位另存证据。
+Index only approved titles, headings and body content in scope. Tags, directories and languages are filters and never automatically enter body text. Exclude generated navigation, recommendations, private data, changes, provenance, retirement notices and drafts. Explicitly restrict non-body metadata. Retain buildId, articleId, section, block ID, original text and position mapping per target block. Block IDs are build-local. Persist independent evidence for long-term positions.
 
-英文 UI 不限制语种。按 [02](02-system-architecture.md) 在 M0 验证统一索引与必要时的分语种方案。页面语言不能限制查询。先取允许范围和筛选交集，再排序。
+English UI never restricts query language. Validate unified and, if necessary, per-language search at M0 under [02](02-system-architecture.md). Page language cannot constrain queries. Intersect scope and filters before ranking.
 
-1. 默认标题、章节、正文全文搜索。仅标题排除章节和纯正文。所选标签全部满足，目录含其子树，多个目录取并集，多个语言取并集，维度间取交集。未选维度不限制。零命中只提供清除选项，不自动放宽。
-2. 英法查询忽略大小写，等价 Unicode 编码同等处理。先排保留重音即可命中的层，再排忽略法语重音才成立的层。各层按标题精确、标题包含、章节、正文排序，同级按文章 ID 和块顺序稳定展示。保证原词与同段混排，词形变化另测。归一化只用于查找，结果按原文显示，搜索输入和预览按文本安全输出。
-3. 按文章 ID 和目标块去重，保留最佳命中及实际上下文。不同段落可分别跳转，不折叠译文。命中折叠区先展开。使用含站点子路径的真实链接，旧构建不能用相同序号猜目标。
+1. Default search covers titles, sections and body. Title-only excludes sections and body-only hits. Require all selected tags. Union selected directories including descendants and union languages. Intersect dimensions. Unselected dimensions impose no restriction. Offer clearing on zero results without silently widening.
+2. Ignore English and French case and treat equivalent Unicode encodings equally. Rank accent-preserving matches before those requiring French accent folding. Within each tier order exact title, title substring, section and body. Break ties by article ID then block order. Guarantee literal terms and mixed paragraphs. Test inflections separately. Normalize only for matching. Show original text. Render query and preview safely as text.
+3. Deduplicate by article ID and target block, retaining best match and actual context. Different paragraphs remain independently reachable. Keep translations distinct. Expand collapsed content before targeting it. Use real links with site base path. Never reuse block ordinals to guess targets across builds.
 
-## 页面位置的唯一来源
+## Single owner of page position
 
-| 触发 | 导航意图 | 交付检查 |
+| Trigger | Intent | Check |
 |---|---|---|
-| Library、目录、普通 Recent、Favorites、推荐、随机、普通正文链接 | 新页面顶部 | 已有进度也不能自动滚回去 |
-| Continue reading | 最近主动阅读的可靠锚点 | 没有可靠定位则给出回退说明 |
-| 搜索、链接片段、目录章节点、批注 | 显式目标优先 | 有旧进度时仍直达，命中可见且不被顶栏遮挡 |
-| 浏览器前进或后退 | 恢复该条历史快照 | 同一篇文章两次访问可回到两个不同位置 |
-| 侧栏 Notes | 独立列表页面 | 建历史项，返回恢复原文 |
-| 仅打开或取消 Search、文内批注浮层、图片查看器 | 原地 | 不创建正文跳转。退出恢复原触发点及背景位置 |
+| Library, tree, ordinary Recent, Favorites, recommendations, random, regular body links | New page at top | Existing progress cannot restore automatically |
+| Continue reading | Reliable last active reading anchor | Explain fallback when unavailable |
+| Search, fragments, section outline, notes | Explicit target first | Reach it despite old progress and clear the top bar |
+| Forward or back | Restore that history snapshot | Two visits to one article can restore different positions |
+| Sidebar Notes | Independent list page | Create history and restore article on return |
+| Open or cancel Search, inline note popover or image viewer | Stay in place | No article navigation. Restore original trigger and background position |
 
-历史快照含路由、过滤条件、选中结果、列表滚动、当前正文块、块内文本位置及视口偏移。离开前记录。打开搜索结果后返回时恢复列表与关键词，关键词只存在当前会话。显式导航产生新历史项，关闭浮层不重建页面。浏览器原生恢复与应用恢复只能有一方写滚动值。键盘焦点不能触发第二次滚动。
+History snapshots include route, filters, selected result, list scroll, current block, in-block text position and viewport offset. Record before leaving. Returning from a search hit restores list and keywords within the session only. Explicit navigation creates an entry. Closing overlays never rebuilds the page. Only one of native and application restoration may write scroll. Keyboard focus must not cause a second scroll.
 
-## 必测语料与失败路径
+## Required corpus and failures
 
-- 英文首页搜索「条件概率」、Bayes、probabilité conditionnelle、ISO、「光圈」与法语重音对照。验证纯标题、纯正文、中英法同段、同标题下两处相距多屏的同词、折叠区。输入法合成期间不得误选第一项。
-- 同名文章分属不同目录。依次限定标签、目录和标题，核对预览与实际命中。结果使用真实链接以支持浏览器新标签页。
-- 输入 A 后迅速输入 B，A 的迟到响应不得覆盖 B。切库或换构建版本废弃旧响应。索引不可用时仍可读目录和正文。
-- 局部包检索范围外文章独有词应为零结果。旧章节只有唯一、明确的映射才能跳转，否则提示并回文章顶部。搜索旧块失效时说明并回可确认章节或顶部。完整库已退役网址只显示停用与获准替代链接，局部包不输出范围外身份。
+- Search from the English home page for “条件概率”, Bayes, probabilité conditionnelle, ISO, “光圈” and French accent pairs. Cover title-only, body-only, trilingual paragraphs, distant occurrences under one heading and collapsed text. IME composition must never select the first result accidentally.
+- Put identical article names in different directories. Apply tags, directories and title restriction in turn. Check previews against actual hits. Use real links for opening new tabs.
+- Type A then B quickly. A late A response cannot overwrite B. Discard obsolete responses after library or build changes. Tree and body remain readable when indexing fails.
+- Return zero hits for a term unique to excluded material in a partial package. Follow old sections only with unambiguous explicit mapping, otherwise explain and return to the top. Explain stale search blocks and fall back to a verified section or top. Retired full-library URLs show only retirement and authorized replacements. Partial packages conceal outside identities.
 
-## 四类位置分别记录
+## Four independent positions
 
-| 来源 | 触发与保存 | 失效行为 |
+| Source | Trigger and storage | Invalidation |
 |---|---|---|
-| Recent 与组内上次版本 | 正式文章在前台成功显示，按 articleId 去重取最近 100 篇。同时记组内上次版本 | 淘汰不删除收藏、组偏好或阅读点。组入口依 [06](06-knowledge-organization.md) 在可见版本内回退 |
-| Continue reading | 用户主动滚动正文、拖动滚动条或翻页阅读，保存最近主动正文点、块内位置和视口偏移 | 无可靠位置回可确认章节或顶部并说明 |
-| Farthest position | 单独保存文序上最远的主动阅读点。显示它在当前版本可滚动正文范围内的位置，回翻不降低同版最远点 | 正文变化先按原文证据映射再重算。不能确认时保留旧证据并标需重新定位，不套用旧百分比。无滚动范围时不虚构比例 |
-| 浏览器历史 | 每次访问有独立快照，包含焦点、侧栏、正文、浮层来源、结果与过滤。关键词仅限本会话 | 新版本先核身份和锚点。换库、换模式或换发布范围废弃旧状态，不恢复旧画面 |
+| Recent and last read group version | Successful foreground display of published article. Deduplicate by articleId, retain 100 and record last group version | Eviction preserves favorites, group preference and reading points. Apply [06](06-knowledge-organization.md) visibility fallback |
+| Continue reading | Active body scroll, scrollbar drag or reading page action saves latest active position, in-block location and viewport offset | Fall back to verified section or top with explanation |
+| Farthest position | Store the farthest active point in document order. Display its position within the current scrollable body. Backtracking never reduces the same-version maximum | Remap using original evidence after edits. If uncertain retain evidence and request relocation. Never reuse old percentages or invent a ratio without scroll range |
+| Browser history | Each visit has an independent snapshot including focus, sidebar, body, overlay origin, results and filters. Keywords stay in session | Verify identity and anchors after updates. Discard on library, mode or publication scope change. Never restore the old screen |
 
-仅打开、搜索跳转、显式定位、程序滚动、弹层内滚动、字体重排、历史恢复和离开页面不产生主动阅读动作。滚动结束或离开只刷写已有动作。按用户动作发生顺序合并，不能用请求到达时间。跨页签在本库本范围分配单调动作序号，迟到旧动作不得覆盖较新的继续位置。同会话较早动作迟到仍可贡献同一版本中更远的位置，不能倒退最近显示时间或覆盖组内较新选择。新版本位置须先按证据映射才可比较。A → B → A 换库后第一场会话失效。
+Opening, search jumps, explicit targets, programmatic scroll, overlay scrolling, font reflow, history restoration and departure never generate active reading. Scroll end and exit flush existing actions only. Merge in user action order independently of request arrival. Allocate monotonic sequence numbers across tabs in the same library and scope. Late events cannot overwrite a newer continue point. Earlier events in the same session may still contribute a farther point for the same version without regressing display time or group preference. Remap before comparing across versions. An A → B → A switch invalidates the first session.
 
-目录合并入口与随机先选组内上次可见版本，首次用主版本，再取可见规范语言标签升序首项。搜索、明确链接、收藏、Recent 和 Continue reading 直接打开指定版本，不套用组偏好。刷新恢复当前有效历史项，缺项按明确目标或普通打开处理。
+Merged tree entries and random navigation choose last visible version read, then primary, then first ascending canonical language tag. Explicit links, search, favorites, Recent and Continue reading open the specified version directly. Refresh restores a valid current history entry, otherwise use an explicit target or ordinary open.

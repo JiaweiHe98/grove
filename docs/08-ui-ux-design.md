@@ -1,59 +1,59 @@
-# 08 · 阅读界面与交互稳定性
+# 08 · Reading interface and interaction stability
 
-原型已确认森林绿、留白、轻量控件与阅读排版方向。原型的页面重建、位置变化、临时文案、样例数字和缺失状态不得视为验收依据。首批实际界面截图由用户确认。下列尺寸为设计起点，确认基准后随设计记录维护。
+The prototype established forest green, whitespace, lightweight controls and reading typography. Its page reconstruction, shifts, temporary copy, example numbers and missing states carry no acceptance authority. Users approve initial implementation screenshots. Treat dimensions below as starting values and maintain them with the approved design.
 
-## 共享外壳
+## Shared shell
 
-| 区域 | 不随路由变化的约束 | 可变部分 |
+| Region | Stable across routes | Variable |
 |---|---|---|
-| 左栏 | Grove 标志、Search、Library、Favorites、Recent、分类树、底部 Random article 与 Overview 保持顺序。当前项用底色和标记，不用改变字宽 | Personal Mode 增加 Notes。树展开和滚动独立保留。切页只在目标不在视野时最小滚动 |
-| 顶栏 | 同一高度、同一左右边距。左端侧栏开关与 Library 固定，右端主题按钮固定 | 中间面包屑可缩短。文章动作靠右预留等宽位置，模式缺失时不显示空按钮 |
-| 正文 | 所有页面共享内容起点、标题基线与间距规则。长标题换行，不能挤动工具栏 | 阅读正文限制行宽，目录和管理列表可更宽 |
-| 右栏 | 文章有推荐时首屏优先 Related Topics，再放 On this page 与 Backlinks。滚动正文不改变栏宽 | 无数据隐藏对应组。批注不可推开此栏。长目录在栏内可达 |
+| Left sidebar | Keep Grove mark, Search, Library, Favorites, Recent, category tree, bottom Random article and Overview in order. Mark selection with background and indicator without changing text width | Personal Mode adds Notes. Preserve tree expansion and scroll independently. Scroll minimally only for offscreen destinations |
+| Top bar | Fixed height and margins. Keep sidebar toggle and Library at left and theme control at right | Shorten middle breadcrumbs. Reserve equal width for article actions without displaying empty buttons for absent features |
+| Body | Shared content origin, title baseline and spacing. Wrap long titles without pushing tools | Limit reading line width. Allow wider indexes and management lists |
+| Right sidebar | With recommendations show Related Topics first above the fold, then On this page and Backlinks. Maintain width during body scrolling | Hide empty groups. Notes must not displace this column. Keep long outlines accessible inside it |
 
-### 视觉参数
+### Visual parameters
 
-- 初始浅色采用页面 #FFFFFF、侧栏 #F7F7F5、文字 #37352F、强调 #35765A。深色分别为 #191919、#202020、#E6E6E4、#79B898。弱文字、链接和选中态需在实际底色上验对比度。图标语义、线宽、热区、状态文案全站共用。
-- 间距以 4 px 为基本单位，常用 8、12、16、24、32。桌面顶栏 56 px，左栏 224 px，右栏约 208 px，正文默认上限 680 px。工具图标 16–18 px，桌面按钮占位至少 32 px，触屏目标至少 44 px。
-- 控件和导航使用系统无衬线，正文默认 18 px、行高 1.75，英文阅读正文可用衬线，中文设置匹配的本地回退。标题、引用、列表、图注、代码、表格和公式分别建立共享样式。字号、行高、宽度变化只影响阅读区。
-- 交互状态至少区分默认、悬停、键盘焦点、按下、已选、不可用、加载与失败。相同操作共用名称和位置。焦点描边不改变尺寸。正文高亮不改变字距、行高或边框占位。英文 UI 与多语言内容同时测试。
-- 普通文字按实际底色至少 4.5∶1。另验弱文字、批注重叠、透明背景、禁用态、焦点与图中文字。纯色色值计算不能代替实际看图。
+- Light defaults for page, sidebar, text and accent are #FFFFFF, #F7F7F5, #37352F and #35765A. Dark defaults are #191919, #202020, #E6E6E4 and #79B898. Test muted text, links and selection on actual backgrounds. Share icon meaning, stroke, hit areas and state labels.
+- Base spacing on 4 px with common steps 8, 12, 16, 24 and 32. Desktop top bar 56 px, left sidebar 224 px, right approximately 208 px, default body maximum 680 px. Use 16–18 px icons, desktop buttons at least 32 px and touch targets at least 44 px.
+- Use system sans-serif for navigation and controls. Default body 18 px with 1.75 line height. English articles may use a serif with matching local Chinese fallback. Share heading, quote, list, caption, code, table and formula styles. Size, spacing and width settings affect only the reading area.
+- Distinguish default, hover, keyboard focus, pressed, selected, disabled, loading and failure. Keep action names and locations consistent. Focus outlines cannot change dimensions. Highlights preserve letter spacing, line height and border space. Test English UI with multilingual content.
+- Normal text requires at least 4.5:1 contrast on actual backgrounds. Check muted text, overlapping annotations, transparency, disabled controls, focus and figure text separately. Inspect rendered images in addition to calculating colors.
 
-### 响应式规则
+### Responsive behavior
 
-优先保留可读行宽。初始分界为 1100 和 760 CSS px。宽屏三栏，中屏保留左栏并将关联首项和展开入口移至正文起始处，窄屏目录为覆盖抽屉，首屏仍露出关联入口。窄屏不可把推荐全部移到底部。表格、长代码和宽公式只允许局部横向滚动。首屏测试覆盖两处分界前后和 320 px。缩放后按实际可用宽度重排。1100 px 时扣两栏仅余约 668 px，正文还要减去间距。320 px、长标题、放大和专注模式组合时，有关联也须在首屏保留可达入口，不让标题把它挤出视口。
+Prioritize readable line width. Start with 1100 and 760 CSS px breakpoints. Wide screens use three columns. Medium screens retain the left sidebar and move the first related item and expansion control to the start of the body. Narrow screens use an overlay drawer and retain first-screen related access. Never move all recommendations to the bottom. Confine horizontal scrolling to tables, code and wide math. Test both sides of each breakpoint and 320 px. Reflow to usable width after zoom. At 1100 px only about 668 px remain before body gutters. Keep related access reachable on the first screen even with 320 px, long titles, zoom and focus mode combined.
 
-## 页面契约
+## Page contracts
 
-| 页面 | 信息顺序和行为 | 数据不足或异常 |
+| Page | Order and behavior | Missing data and failures |
 |---|---|---|
-| Library | 可选专题、Continue reading、最近新增与更新、分类入口。两张事件列表分别按组折叠，链接到发生变化的可见版本 | 无专题显示分类导览，空库禁用随机入口。无主动位置不造进度。首帧前确定区块存在性 |
-| 分类与文章 | 索引路线、标题、阅读时间、历史入口、语言切换、正文与配图。目录优先组内上次版本，其次主版本，再按语言标签升序。只剩一个版本隐藏切换器 | 缺上级索引只从包内成员生成入口。完整库退役页只提示停用，有用户确认的替代文章才提供手动链接。大图放大、全屏、退出回原图 |
-| Search | Cmd/Ctrl + K 或搜索按钮。全文或仅标题，标签、目录子树、语言和预览同一浮层。键盘选择，Esc 退出 | 区分加载、零结果和索引失败。可清空筛选，输入法组合期间不提交 |
-| Notes | 侧栏列表进入历史。按类别和定位过滤，查看撤回与归档。正文高亮开浮层不入历史，碰边翻转，手机用底部浮层 | 失败保留输入。活跃 Detached 可重绑。撤回可恢复，归档可另建追问。静态站无批注入口 |
-| Favorites、Recent、Changelog | 共用列表、日期对齐、空态。退役文章的原收藏标记已停用，最近按 articleId 去重留 100 篇。历史只展示范围内合规事件 | 局部包无安全摘要显示 “History not included in this export”。不得暴露范围外对象 |
-| Library Overview | 当前范围分类分布、知识增长、最远主动位置。按组统计主题，另列版本数。点击分类进入索引 | 排除首页专题、分类索引和退役文章。只统计包内和可用本机状态。无积分、签到、排行 |
+| Library | Optional feature, Continue reading, recent additions and updates, category links. Group each event list separately and target the changed visible version | Show category guide without feature. Disable random selection for empty libraries. Never invent progress. Resolve section presence before first frame |
+| Category and article | Index path, title, reading time, history, language switch, body and images. Tree chooses last read, primary, then ascending language tag. Hide single-version switch | Derive missing parent entries from package members. Full library retirement notices offer only approved manual replacements. Support zoom, fullscreen and return to image |
+| Search | Cmd/Ctrl + K or button. Full text or titles, tags, subtree, language and preview in one overlay. Keyboard selection and Esc | Distinguish loading, no hits and failed index. Allow clearing filters. Suppress submission during IME composition |
+| Notes | Sidebar list enters history. Filter by category and attachment, inspect withdrawn and archived records. Inline popovers stay outside history, flip near edges and use a bottom sheet on mobile | Retain input on failure. Reattach active Detached records, restore withdrawals and create archive follow-ups. No static entry |
+| Favorites, Recent, Changelog | Shared lists, aligned dates and empty states. Mark retired favorites inactive. Deduplicate Recent by articleId with 100 entries. Show only eligible events in scope | Show “History not included in this export” for missing safe summaries in partial packages. Never expose outside objects |
+| Library Overview | Category distribution, growth and farthest active position within scope. Count topics by group and versions separately. Open indexes from categories | Exclude home feature, category indexes and retired articles. Use only package data and available local state. No points, check-ins or ranks |
 
-### 状态与反馈
+### Feedback
 
-- 两种模式都有收藏、Recent、Continue reading 和偏好。静态站只用本地浏览器数据，禁存时明示仅当前会话有效。个人服务离线不得悄悄改写到静态数据区。页面加载前先按当前范围过滤旧状态。
-- 进度条标为 Farthest position，不称已读比例。主动回翻只改变继续位置。正文变化后按新版重算最远位置，无法确认时提示需要重新定位（Needs relocation），不显示猜测值。规则见 [09](09-search-and-navigation.md)。
-- 个人模式按 [05](05-annotation-system.md) 区分本机草稿和正式保存，重启可找回落盘草稿。开启保护立即独立保存，确认后才显示受保护，取消编辑不撤销，解除单独确认。撤回不算解决，恢复不改变保护。归档原文与结果只读，受保护条目的关联追问默认保护。原位置失效保留原选文供核对。
+- Both modes have favorites, Recent, Continue reading and preferences. Static Mode uses browser storage with explicit session-only fallback. Personal service outages cannot silently write into static state. Filter old state to current scope before rendering.
+- Label progress Farthest position. Never imply completion. Reading backward updates only the continue point. Recalculate after content changes or show Needs relocation if uncertain. See [09](09-search-and-navigation.md).
+- Distinguish local drafts and official saves under [05](05-annotation-system.md). Recover durable drafts on restart. Save protection independently and immediately, display only after confirmation, preserve on cancel and confirm removal separately. Withdrawal does not resolve. Restoration preserves protection. Archive content and outcomes are read-only. Follow-ups to protected items default to protected. Preserve original selections on anchor loss.
 
-## 点击后的视口契约
+## Viewport after interaction
 
-| 操作 | 目标位置 | 绝不能发生 |
+| Action | Intended position | Forbidden behavior |
 |---|---|---|
-| 目录、推荐、普通文章入口 | 从顶部打开，侧栏保持原展开状态 | 先恢复旧进度再跳回顶部 |
-| Continue reading | 直接恢复该版本最近主动阅读点和块内位置，失效时回可确认章节或顶部并说明 | 用最远点覆盖最近主动点、顶部闪现后滚动穿过整篇 |
-| 搜索命中、章节、可定位批注 | 指定目标露在固定顶栏下方 | 进度或焦点滚动覆盖目标 |
-| 前进与后退 | 对应历史条目的滚动、筛选、目录和焦点 | 用全局最后进度覆盖不同历史条目 |
-| 收藏、主题、开合批注、搜索开合、放大后退出 | 当前正文锚点和共享控件坐标不变。退出恢复触发处焦点 | 滚动条消失导致宽度跳变、弹层插入正文、焦点回到页首 |
-| 字号、行距、宽度、专注模式、侧栏开关 | 允许预期重排，保持首个可见正文块中的阅读点及其视口偏移 | 重置到开头、反复重排或滑过阅读点 |
-| Agent 保存、图片迟到、个人服务延迟 | 保留阅读点与未提交输入，失败维持旧画面 | 新旧版本交替闪现、旧请求覆盖新页面 |
+| Tree, recommendations, ordinary entries | Top with sidebar expansion preserved | Restoring prior progress then jumping back |
+| Continue reading | Directly restore the version's last active point and within-block position. Explain fallback to verified section or top | Substituting farthest position or flashing the top before traversing the page |
+| Search hit, section, attached note | Target visible below fixed header | Progress or focus scrolling overriding the target |
+| Forward and back | Restore entry-specific scroll, filters, tree and focus | Global progress replacing distinct history entries |
+| Favorite, theme, note or search toggles, exit zoom | Body anchor and shared control coordinates remain fixed. Return focus to trigger | Width shift from scrollbar removal, inline overlay insertion or focus at page start |
+| Font size, spacing, width, focus mode, sidebar | Allow expected reflow while preserving reading point in first visible block and viewport offset | Reset, repeated reflow or overshooting the point |
+| Agent save, late images, slow personal service | Preserve reading point and unsubmitted input. Retain old view on failure | Alternating versions or stale responses overwriting new pages |
 
-每次导航只有一个定位负责人。先确定来源和目标，再应用布局偏好，预留图片比例、图表和字体空间，最后恢复锚点与焦点。单纯打开或程序定位不得写入主动阅读点。弹层锁定背景时保留滚动条占位。移动键盘改变可视区域时只保证输入可见，收起后恢复原处。尊重减少动态效果设置。
+Assign one positioning owner per navigation. Determine intent and target, apply layout preferences, reserve image ratios, diagram and font space, then restore anchor and focus. Opens and programmatic movements never create active reading points. Reserve scrollbar space when locking the background. Keep mobile input visible as the keyboard changes the viewport and restore position on dismissal. Respect reduced motion.
 
-## 验证入口
+## Verification
 
-逐项执行 [13](13-acceptance-criteria.md) 与 [视觉验收 Skill](../skills/ui-verification/SKILL.md)。共享控件必须跨首页、文章、列表同尺寸对照。单页漂亮或点击成功都无法证明布局稳定。
+Follow [13](13-acceptance-criteria.md) and [UI verification](../skills/ui-verification/SKILL.md). Compare shared controls at equal dimensions across home, article and list. A successful click or attractive single page cannot establish stability.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Development
+
+- Add a locked contributor toolchain, repository checks and a read-only CI verification workflow.
+- Define engine development and review practices, module boundaries, decision records and [phase tasks](plans/README.md).
+- Translate the engine guide, specifications 01–13 and UI verification workflow into English. Preserve multilingual acceptance inputs. No product implementation is included.
+
 ### Design
 
 - Define the boundaries between the rendering engine, knowledge library, and personal data.

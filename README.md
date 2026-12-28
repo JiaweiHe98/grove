@@ -2,7 +2,7 @@
 
 Grove is a design for a local-first knowledge base built around plain Markdown. The goal is to let readers browse, search, and follow connections across articles while keeping personal annotations separate from the material they share.
 
-**Status** · Design specifications only. The CLI, reading interface, and personal service have not been implemented or tested.
+**Status** · Development tooling and design specifications are available. The CLI, reading interface, and personal service have not been implemented or tested.
 
 ## Reading modes
 
@@ -15,7 +15,7 @@ This repository contains the engine specifications and the [UI verification work
 
 ## Design guide
 
-The interface is specified in English. The design documents are written in Chinese.
+Project documentation, code and interface text use English. Multilingual test inputs retain their original spelling.
 
 | Topic | Documents |
 |---|---|
@@ -25,3 +25,18 @@ The interface is specified in English. The design documents are written in Chine
 | Delivery | [Agent workflow](docs/11-agent-workflow.md) · [Roadmap](docs/12-implementation-roadmap.md) · [Acceptance criteria](docs/13-acceptance-criteria.md) |
 
 See [AGENTS.md](AGENTS.md) for the reading order and [CHANGELOG.md](CHANGELOG.md) for design changes.
+
+## Contributor setup
+
+Use Node.js 26.13.1 (see `.node-version`) and pnpm 11.25.0. From the repository root run the following commands.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm verify
+```
+
+Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck` or `pnpm test` separately to diagnose failures. Use `pnpm peers check` after dependency changes. CI runs verification on pushes and pull requests. This checks tooling and documentation structure only. No application, browser suite or build command exists yet. When starting M0-08, install the test browsers with `pnpm exec playwright install chromium webkit`.
+
+## Development
+
+Start with the [status and next task](plans/README.md). Read the [workflow and completion criteria](docs/development/workflow.md), [engineering standards](docs/development/engineering.md), [module rules](docs/development/architecture.md), [testing policy](docs/development/testing.md), [Git policy](docs/development/git.md) and [decision records](docs/decisions/README.md). The [development](skills/development/SKILL.md) and [review](skills/code-review/SKILL.md) workflows are local to this repository.

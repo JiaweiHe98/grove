@@ -1,111 +1,111 @@
-# 13 · 验收与截图交付
+# 13 · Acceptance and screenshot delivery
 
-UI 完成需要三类证据同时成立：端到端行为正确、交互过程位置稳定、Agent 实际查看并分享截图。首批基准和有意改变布局还需用户确认。原型只定方向。以下为将来执行的验收方案，无实测结果。
+UI completion requires correct end-to-end behavior, stable positions throughout interaction and actual agent inspection and sharing of screenshots. Initial baselines and intentional layout changes also require user approval. Prototypes establish direction only. The scenarios below have no product runtime results yet.
 
-## 测试条件
+## Test conditions
 
-- 建议施工使用 Playwright。固定合成库版本、浏览器及版本、操作系统、视口、像素比、字体、时间、主题、缩放、语言和阅读进度。截图以 CSS 像素说明尺寸。新环境独立比对，不跨字体或渲染器盲比像素。
-- 核心基准取 1440×900、900×1024、390×844，亮暗两色。附加 320 px、759/760/761 和 1099/1100/1101 px、200% 缩放、键盘与触屏检查。首版要求 Chromium 与 WebKit 主路径互验。每次 UI 修改覆盖受影响页面、状态、模式和相邻入口，共享外壳改动覆盖全套。
-- 使用合成资料，独立临时个人仓库。长短标题、空列表、多屏正文、慢图、同文多选区、中英法混排和本机服务离线均可重复。固定视觉基准时等字体和图片就绪，另做真实动画、延迟加载和首帧测试。不得通过全程关闭动画或只截稳定终态掩盖跳动。
-- 每条记录 Pass、Fail、Blocked 或 Not run。视觉待确认的场景单列 Pending approval。未执行、缺证据、失败或待确认均不能记为完全通过。
+- Use Playwright as the preferred browser runner. Pin synthetic library, browser and version, OS, viewport, pixel ratio, fonts, time, theme, zoom, language and progress. Describe screenshots in CSS pixels. Compare new environments separately. Avoid blind pixel comparisons across fonts or renderers.
+- Core baselines use 1440×900, 900×1024 and 390×844 in light and dark. Also check 320 px, 759/760/761 and 1099/1100/1101 px, 200% zoom, keyboard and touch. Cross-check main paths in Chromium and WebKit for the first release. Each UI edit covers affected pages, states, modes and adjacent entry points. Shell changes require the full suite.
+- Use synthetic content and an independent temporary personal repository. Reproduce long and short titles, empty lists, multi-screen articles, slow images, multiple selections in one article, mixed Chinese, English and French and local service outages. Wait for fonts and images for fixed baselines. Test real animations, delays and first frames separately. Never hide shifts by disabling animation throughout or capturing final frames alone.
+- Record Pass, Fail, Blocked or Not run per case. List Pending approval separately for visual cases. Missing runs, missing evidence, failures and pending confirmation preclude full acceptance.
 
-## 场景矩阵
+## Scenario matrix
 
-| ID | 操作 | 功能断言与应交证据 |
+| ID | Action | Assertions and required evidence |
 |---|---|---|
-| V01 | 首页 → 文章 → 分类 → 列表 → 返回。个人模式另走 Notes，长短标题切换 | 同视口对照顶栏、主题按钮、左栏、选中行、起点。交首屏并排图和共用锚点坐标。列表进历史，正文浮层不进 |
-| V02 | 在长文中段收藏、切换主题、打开再取消搜索、看图再退出 | 原文与触发器位置不变，焦点返回。交开合对照及峰值位移 |
-| V03 | 打开高亮、切换重叠批注、边缘翻转、手机键盘输入、退出 | 无正文挤压，控件可达，输入未丢失。交桌面与手机开合图和录制序列 |
-| V04 | 目录和推荐打开已读文章，对照 Continue reading、搜索、章链接、前进后退 | 按 [09](09-search-and-navigation.md) 分别定位。交目标首个可读帧与稳定帧、目标块 ID、实际偏移 |
-| V05 | 中段调整字号、行距、宽度、专注和侧栏 | 不要求换行一致。原阅读点保留，重排后不二次跳动。交标明同一阅读点的前后图 |
-| V06 | 模拟慢字体、迟到图片、公式、批注返回和热更新，快速切两篇 | 预留空间有效，旧响应不覆盖。交加载中与完成图、逐帧轨迹。失败预览仍可读 |
-| V07 | 断点前后、暗色、200% 缩放、键盘及减少动态效果 | 无整页横滚或遮挡。右栏或首屏关联可发现。抽屉可退出，焦点可见，图注和代码可读 |
-| V08 | 空库、无专题、无推荐、零命中、失败、Detached、撤回、归档与统计 | 静态无批注控件和个人请求，保留浏览器收藏、最近、继续阅读和设置。逐状态交图，禁存降级须明示 |
-| F01 | 标准 Markdown 离线阅读，移动文章，加载译文 | 原 ID 路由、相对资源、入口及反链有效。译文独立定位、搜索和历史 |
-| F02 | 重复 ID、断链、越界路径、缺图、恰好上限、超过上限、例外过期及漏记小修 | 分别核对通过、警告和阻止原因。校验失败保留旧产物 |
-| F03 | 两模式运行搜索语料、目录标签筛选、快速输入和切库 | 预览与目标一致，无旧结果覆盖、无跨库污染。交命中和空态图 |
-| F04 | 断开个人库，同址依次全量、分类、选集，补选、拒选和审批失效 | 普通静态服务器可独立使用。检查文件、网络、页面、索引、导航、资源与历史。成功替换后未选对象不可识别，旧包和审核材料不残留，无个人 API |
-| F05 | 三种粒度保存、重启、并发冲突、歧义重绑、IDE 答复与归档故障重试 | 修订不丢，知识不重复提交，纯问答可归档。Web 无 Git 操作。快照仅含允许汇总 |
-| F06 | 程序生成合成记录。初始保护或未知、排队后保护、合法读取后保护分别测试 | 前者从不下发。第二种旧授权失效。第三种立即停止再读、引用、回复、提交与归档，按 D04/D05 判定。仅程序检查日志、错误、跟踪、截图及快照，无样本输出。泄漏证据先隔离，不交 Agent |
-| F07 | 共享图片批次部分入库、源变化、重名、中断后恢复 | 未完成不移走，原件摘要与相对路径不变。退役前有授权，三类归档互不混入 |
-| F08 | 收藏、最近 101 篇、设备偏好与第二库切换 | 只留本库最近 100 篇，进度不逐滚动提交，重启恢复，禁用存储时明确降级 |
-| F09 | 构建删除、移动、同名图替换、换库与回滚 | 增量与干净构建同范围内容一致。输入输出互相包含、目标所有权不明或切换失败不覆盖旧版。交接前后无混合版本 |
-| F10 | 使用合成资料检查内容渲染和个人服务边界 | 含不允许的结构或 URL 时拦截或安全清理，不执行正文脚本、不自动请求外部资源。错误主机、来源、凭据、库与过期绑定均不能越权 |
-| F11 | 设备状态丢失、未知格式、模拟升级失败和分仓恢复 | 知识仓可独立恢复阅读。个人仓恢复已提交记录。草稿、停放副本和未提交数据不靠 Git 找回。错误路径不能重置数据 |
-| F12 | 两档合成库测冷暖缓存与写入 | 记录环境、原始耗时分布、样本量和异常复测，见 D39。初始排查线不替代功能验收 |
+| V01 | Home → article → category → list → back. Add Notes in Personal Mode. Alternate title lengths | Compare top bar, theme button, sidebar, selected row and content origin at equal viewports. Provide side-by-side first screens and shared anchor coordinates. Lists enter history and inline popovers do not |
+| V02 | Mid-article favorite, change theme, open and cancel search, open and exit an image | Keep text and triggers fixed. Restore focus. Supply open and closed views and peak displacement |
+| V03 | Open a highlight, switch overlapping notes, flip at edges, type with mobile keyboard and exit | No text displacement, unreachable controls or lost input. Supply desktop and mobile open and closed views and a recorded sequence |
+| V04 | Open previously read articles through tree and recommendations. Compare Continue reading, search, section links, forward and back | Follow [09](09-search-and-navigation.md). Supply first readable and stable frames, target block ID and actual offset |
+| V05 | Mid-article change size, spacing, width, focus and sidebar | Rewrapping is allowed. Preserve reading point without secondary jump. Mark the same reading point in before and after views |
+| V06 | Delay fonts, images, formulas, notes and hot updates. Switch articles twice quickly | Reserved space holds. Obsolete responses never overwrite. Supply loading and final views and frame traces. Failed preview remains readable |
+| V07 | Test breakpoint edges, dark theme, 200% zoom, keyboard and reduced motion | No page-wide horizontal scrolling or obstruction. Discoverable right column or first-screen related access. Drawer dismisses, focus visible, captions and code readable |
+| V08 | Empty library, missing feature or recommendations, zero hits, failures, Detached, withdrawn, archived and statistics | No static note controls or personal requests. Keep browser favorites, recent, continue and settings. Supply images per state. Explain storage fallback |
+| F01 | Read standard Markdown offline, move articles and load translations | ID routes, relative assets, entries and backlinks work. Each translation has independent targeting, search and history |
+| F02 | Duplicate ID, broken link, escaping path, missing image, exact and exceeded maximum, expired exception and missing minor edit | Check pass, warning and blocking reasons separately. Preserve prior output on validation failure |
+| F03 | In both modes run search corpus, directory and tag filters, rapid input and library switches | Preview matches target. No stale override or cross-library pollution. Supply hit and empty-state screenshots |
+| F04 | Disconnect personal data. Replace full with category then selected at one target. Include, decline and invalidate approvals | Serve independently on ordinary static hosting. Check files, network, pages, index, navigation, assets and history. After successful replacement no identifiable unselected items, stale packages, review materials or personal APIs |
+| F05 | Save at all three granularities, restart, conflict, reattach ambiguous selections and retry IDE reply and archive failures | Preserve revisions. Never duplicate knowledge commits. Pure answers can archive. No web Git. Snapshot returns allowed summary only |
+| F06 | Programmatically synthesize initial protection or unknown status, protection after queuing and protection after an authorized read | Never deliver initial cases. Invalidate queued grants. After read stop further reads, quoting, replies, commits and archive under D04/D05. Only programs inspect logs, errors, traces, screenshots and snapshots. No sample output. Isolate leaking evidence before agent access |
+| F07 | Partially ingest shared-image batch, change sources, collide names and resume after interruption | Never move incomplete packages. Preserve original digests and relative paths. Authorize retirement first. Keep all three archives separate |
+| F08 | Favorites, 101 recent articles, device preferences and second library | Keep only current library's latest 100, no per-scroll commits, restart recovery and clear storage fallback |
+| F09 | Delete, move, replace same-name image, switch library and roll back builds | Incremental and clean builds agree for the same scope. Nested input and output, unknown target ownership or failed switch preserve existing output. No mixed versions during handoff |
+| F10 | Check content rendering and personal service boundaries with synthetic data | Reject or sanitize prohibited structures and URLs. No article scripts or automatic external fetches. Reject wrong host, origin, credentials, library and expired bindings |
+| F11 | Lose device state, use unknown format, fail upgrade and restore repositories separately | Knowledge alone restores reading. Personal restores committed records. Git cannot recover drafts, parked copies or uncommitted data. Wrong paths never reset data |
+| F12 | Measure cold and warm caches and writes on both synthetic sizes | Record environment, raw duration distributions, sample sizes and anomaly retests under D39. Investigation thresholds cannot replace functional acceptance |
 
-## 如何抓住“点一下先跳再回来”
+## Detecting a jump that returns to its starting point
 
-1. 在非零滚动位置记录点击前的正文首个可见文本位置、固定顶栏、触发器、侧栏和视口宽度。取实际元素矩形与文本范围，记录相对视口坐标。捕获点击前、按下、首次绘制、异步完成和稳定后状态。
-2. 从输入事件前连续按绘制帧采样，覆盖动画、字体、图片及最后一次相关请求完成后的稳定期。记录最大偏移、发生帧、最终偏移。新路由分别比较公共外壳和目标文章首个可读帧。单靠最终截图或一个累计布局指标不得判通过。
-3. 设计初值为应静止锚点各轴峰值不超过 1 CSS px。例：点击前正文 y=328，过程 y=352，最终 y=328，仍判失败。预期重排则比较同一文本阅读点，端点受滚动边界约束时记录可达目标。正常换页不比较两篇正文的绝对坐标。
-4. 任一可见闪屏、错误页面短暂出现、内容遮挡、焦点错位或非预期漂移都需回查。截取最大偏移帧和相邻帧，修复后用相同数据重跑。不可扩大阈值、遮罩正文或更新基准来消除失败。
-5. 采样前为每个动作登记应静止坐标、允许重排项、完成信号、稳定观察时长和最大等待时间，将参数固定到本次可复现配置。跨页分别保留离开帧与首个可读帧。超时、关键帧缺失或采样中断不得判通过。M0 用人为注入的一次先移后返验证测试能抓住峰值。无真实软键盘证据单列未测，不以桌面仿真替代。
+1. At nonzero scroll capture the first visible text position, fixed header, trigger, sidebar and viewport width before input. Use actual element rectangles and text ranges relative to the viewport. Capture pre-click, press, first paint, asynchronous completion and settled states.
+2. Sample continuously per rendered frame from before input through animation, fonts, images and a stable interval after the final relevant request. Record peak offset, frame and final offset. On navigation compare shared shell and first readable target frame separately. Neither a final screenshot nor a single cumulative layout metric suffices.
+3. Initial limit for stationary anchors is 1 CSS px peak per axis. A body moving from y=328 to y=352 and back to y=328 fails. For expected reflow compare the same text point. Record the reachable target where scroll bounds apply. Never compare absolute body positions across distinct articles.
+4. Investigate visible flashes, transient wrong pages, obstruction, focus errors and unintended movement. Capture peak and neighboring frames. Rerun with identical data after repair. Never expand tolerances, mask the body or replace references to hide failures.
+5. Before sampling register stationary coordinates, allowed reflow, completion signals, stable observation time and timeout per action. Freeze parameters in reproducible configuration. Keep departure and first readable frames separately. Timeouts, missing key frames or interrupted sampling cannot pass. At M0 inject a transient displacement and return to prove peak detection. Report missing real software-keyboard evidence as untested. Desktop emulation cannot substitute.
 
-## 截图如何交给用户
+## Screenshot delivery
 
-- 每次 UI 交付都打开原尺寸截图自查文字截断、布局、状态、对齐、对比度及焦点。提供本次关键视口截图和可打开的完整证据索引。完整长截图补充首屏，不能代替首屏。
-- 首次基准分享候选图及场景说明。有基准时提供同尺寸基准、当前和差异图。交互问题另附点击前、峰值、稳定后连续图或短录屏及位置数据。差异图之外人工说明哪些变化符合意图。屏蔽范围必须逐项解释。
-- 建议证据目录按运行 ID、用例、浏览器、视口、主题、模式命名。索引记录构建版本、测试数据版本、复现步骤、期望与实际、E2E 结果、证据链接、结论与未测项。仅向当前用户分享无私人资料的本地证据。
-- 首次确定基准图及有意改变布局时，等用户明确确认后才替换对应基准，记录确认范围、日期和版本。未变布局由 Agent 对照已核准基准自验并分享，无需逐次等待。意外差异先修复再复测。
+- Open original-size screenshots for every UI delivery. Check clipping, layout, state, alignment, contrast and focus. Provide current key viewports and an accessible full evidence index. Long screenshots supplement first screens.
+- For first baselines share candidates and scenarios. With existing baselines provide same-size reference, current and diff images. For interaction issues include before, peak and settled frames or a short recording with position data. Explain intentional differences and each mask individually.
+- Organize by run ID, case, browser, viewport, theme and mode. Index build, fixture version, reproduction, expected and actual results, E2E outcome, evidence links, conclusions and untested cases. Share only local evidence free of private material with the current user.
+- For initial baselines and deliberate layout changes wait for explicit user approval before replacing affected references. Record approved scope, date and version. For unchanged layouts self-check against approved references and share without further approval. Repair unexpected differences and rerun.
 
-### 交付模板
+### Delivery template
 
-| 场景与环境 | 操作与预期 | 实测峰值及最终偏移 | E2E | 基准、当前、过程与差异链接 | 人工看图结论 | 用户确认状态 |
+| Scenario and environment | Action and expectation | Peak and final movement | E2E | Reference, current, sequence and diff links | Visual inspection | User approval |
 |---|---|---|---|---|---|---|
-| 用例 ID、构建、设备、模式、主题 | 复现路径和锚点 | 数值或未测原因 | 实际状态 | 本地证据 | 说明差异与复测 | 待确认、已确认或无需确认 |
+| Case, build, device, mode, theme | Steps and anchors | Values or missing evidence reason | Observed status | Local evidence | Differences and retest | Pending, approved or unnecessary |
 
-## 重点故障与判据
+## Critical failure cases
 
-- F01、F02 按 [04](04-content-specification.md) 逐项验正文扩展、正例、反例与普通阅读器可读性。比较纯移动、正文改动、同名图替换、渲染升级四种情况的身份、版本、定位、译文、例外和审批。覆盖旧事件抵账、部分暂存、时间刚超限、无 Git 站点与草稿隔离。
-- F03 在 M0 锁定每条查询的目标版本、块、禁入项、排序和预览。加入英文页中文、中文页英文、折叠正文、仅标签或导航出现、同名跨目录、旧索引和迟到响应。缺结果和落点错误分别判失败。M2 与 M3 就绪后在两种模式重测，M4 再测局部包。
-- F04 在正文无链接提名、仅链接、截图或图片元数据、历史摘要、搜索元数据分别植入范围外线索。验证阻断、改副本、复审和批准后输入变化。全新会话和同一浏览器不清缓存各跑一次，含旧页签、后退与断网。只验新包不混入旧范围，不承诺撤回已下载的旧包。
-- F05、F06 在登记、回复、提交、记录结果、迁移分区、快照各写入点前后中断并连续重试两次。已证实完成的阶段仅执行一次，不确定则停。并发编辑、归档、撤回、解除保护、跨年重试、同 ID 冲突、写失败、同号异参、成功应答丢失和快照截止点后新增分别检查。不得覆盖用户暂存。无过滤入口时不发现、不读取任务。保护模拟只用程序断言。
-- F07 核验独立目录、散放混放、共享依赖、跨文件系统、源变动、同名不同内容、空文件及混合换行。对照原始、归档、版本库及临时恢复副本的相对路径、字节和来源关系。
-- F08–F11 加入不同 libraryId 相同 articleId、错误个人库、A → B → A 迟到请求、站点子路径、旧页签退出、升级中断。不能显示或写入另一绑定的数据。V03、V04 另测刷新、键盘退出、热更新、搜索打开结果再后退与 Esc，逐步验证历史、焦点及草稿。
+- F01/F02 cover every [04](04-content-specification.md) extension, valid and invalid examples and readability in ordinary viewers. Compare identity, versions, anchors, translations, exceptions and approval for a move, body change, same-name image replacement and renderer upgrade. Cover stale event reuse, partial staging, just-over-limit timing, sites without Git and draft isolation.
+- F03 fixes expected version, block, exclusions, ranking and preview per query in M0. Include Chinese on English pages, English on Chinese pages, collapsed text, terms only in tags or navigation, same names across directories, stale indexes and late responses. Missing results and wrong landings fail independently. Retest both modes when M2 and M3 are ready and partial packages in M4.
+- F04 seed outside clues in plain mentions, links alone, screenshots or image metadata, historical summaries and search metadata separately. Verify blocking, variant edits, renewed review and changed inputs after approval. Test fresh sessions and the same browser without clearing cache, including old tabs, back and offline. Verify exclusion in the new package without promising revocation of prior downloads.
+- F05/F06 interrupt before and after registration, reply, commit, result recording, partition migration and snapshot writes. Retry twice consecutively. Perform proven steps once and stop on uncertainty. Check concurrent edits, archive, withdrawal, unprotection, cross-year retries, ID collisions, failed writes, reused IDs with different arguments, lost success responses and post-cutoff additions. Preserve user staging. Without filtered entry never discover or read tasks. Test protection by program only.
+- F07 verify independent directories, loose mixed files, shared dependencies, filesystem boundaries, changed sources, same names with different bytes, empty files and mixed line endings. Compare relative paths, bytes and provenance across intake, archive, repository and temporary restore.
+- F08–F11 include different libraryId with matching articleId, wrong personal library, late A → B → A requests, site base paths, expired tabs and interrupted upgrades. Never display or write another binding's data. V03/V04 additionally check refresh, keyboard dismissal, hot updates, back after opening search hits and Esc. Verify history, focus and drafts step by step.
 
-## 决策回归表
+## Decision regression table
 
-D01–D18 对应用户裁决，D19–D39 对应授权代选。均用合成资料。与上面的 F、V 场景联合执行，结果按编号回填证据索引。未授权施工前均未运行。
+D01–D18 reflect user rulings and D19–D39 delegated choices. Use synthetic material with F and V scenarios. Index evidence by ID. No product scenarios have run.
 
-| 编号 | 条件与操作 | 预期 |
+| ID | Conditions and actions | Expected result |
 |---|---|---|
-| D01 | 仅选 A，A 有 B 的名称但无链接 | 阻止交付，进入人工复核。不能只清掉链接或绕过搜索 |
-| D02 | 建立 A 的分享副本，删去 B 的名称并通过审核 | 正式 A 不变，阅读树只有一个 A。导出中的页面、图、搜索及历史均无 B 的可识别信息 |
-| D03 | 上次批准 A+B，现仅选 A。另测范围相同但图片字节变化 | 两次均需复核。完全相同且审核记录仍有效时才可复用批准 |
-| D04 | 授权时开始修改，提交前开启保护，重启后再打开 | 正式内容不变，隔离副本仅用户可处置。预览、处理队列、快照回执与测试日志都不显示其内容 |
-| D05 | 正文已提交，归档前开启保护，再重跑处理批次 | 文章保持已提交状态，个人程序仅向用户提示。不得重做知识修改或自动归档该条 |
-| D06 | 根目录有两份已处理笔记和共用图，另有无关笔记，再次接收 | 不移动任何无法整包安全迁移的原件。已完成部分显示待归档，不重复入库。无关笔记仍可独立处理 |
-| D07 | 完整库分别访问已确认替代、无替代的两个旧地址，再验选集 | 前者有提示和手动链接，后者只有提示。均无旧正文或自动迁移的私人记录，选集不暴露未选对象 |
-| D08 | 原位置 70%，从目录看标题，再从搜索跳到 95%，都未主动滚动 | 继续阅读仍回 70%。主动翻页后才更新，浏览器后退仍按各条历史快照恢复 |
-| D09 | 主动读到 80% 后往回翻到 30% 并重启 | 进度显示最远 80%，继续阅读定位到 30%，不得推断已完整读过前 80% |
-| D10 | 原第 8 节位于 80%，文末新增内容后位于 40%。再测原段消失 | 新版显示最远位置约 40%，缺少可靠证据时标记需重新定位，不能强套 80% |
-| D11 | 撤回活跃批注，使用旧修订尝试处理，再恢复。另测受保护条目 | 撤回时无高亮、无待办、无虚构结果，恢复后保护标记不变，旧授权失效 |
-| D12 | 写一半等待本机草稿落盘，模拟重启、切库、保存失败及正式保存 | 原库可恢复，另一库不可见。草稿不进入处理或快照。失败保留，成功清理，重试不生成重复批注 |
-| D13 | 编辑旧批注同时开启保护，取消编辑后重启。再测开启失败、陈旧修订和取消解除 | 已确认的保护仍有效。失败不能报已保护，取消解除不改变标记，旧页保存不能隐式解除 |
-| D14 | 从受保护的已归档问题新建追问，随后单独改变新条标记 | 归档问题和结果不变。新条初始受保护，关联不能泄露仍受保护的旧记录 |
-| D15 | 同一段中放「条件概率」、Bayes、probabilité conditionnelle，另备三篇纯语言文章 | 从英文首页分别检索均定位到正确文章与段落，不折叠独立译文，未选目标不得进入结果 |
-| D16 | 分别搜 école、ecole、ou 和 où，添加重音字符两种等价编码 | 正确拼写在前，忽略重音才命中的在后，同一目标不重复，预览保持原拼写 |
-| D17 | 220 词法语正文单测，再与 350 个中文字、220 词英文组合，不含图和代码 | 分别为 60 秒、180 秒。改变法语参数只影响法语部分，各类型上限按未取整结果判断 |
-| D18 | 组内主版本为中文，上次阅读法语，再用只含英文的选集 | 完整目录优先法语，首次进入用中文。只含英文的选集直达英文，不输出范围外名称与标识 |
-| D19 | 在另一分类添加同组译文，按分类和按单个 ID 分别导出 | 跨类报错并建议用索引，不自动搬迁。修正后目录一行，分类取子树，单选只含目标 |
-| D20 | 完整组分别缺主版本、两主版本。合法组过滤后仅剩非主版本 | 前两者校验失败。后者按可见上次版本或标签升序回退，单个版本隐藏切换器 |
-| D21 | 三译文和一篇独立文章，另有专题与索引 | 2 个主题、4 个版本。两组等概率进入随机，不抽到专题或索引。首页按组指向实际变化版本 |
-| D22 | 根专题缺省、选集无上级索引、空库 | 分类导览、仅成员入口、无随机跳转。根专题和分类各只有一个展示入口，不重复索引 |
-| D23 | 选两个标签、两个目录含子树、两种语言，再清空条件 | 两标签同时具备，目录和语言各自取并集，维度间取交集。无命中不擅自扩大范围 |
-| D24 | 同词仅在正文出现、同节相隔多屏两段命中、同段重复、大小写与重音组合 | 仅标题排除正文。两段可分别定位，同段一条。先分重音层，再按标题精确、包含、章节、正文排。词形另测 |
-| D25 | 两同名章节对调，另测明确映射。索引与正文都引用目标 | 歧义提示并回顶，明确映射直达。库内链接修正，反链只计正式正文 |
-| D26 | 同源分别存 A 与 A+B 副本，完整构建，再改源后恢复原字节 | 副本独立，完整构建用正式文。复原仍须重审。无需改写的原文也须绑定审批 |
-| D27 | A 的历史和推荐理由提到 B | 只交付包内安全内容。另写获审摘要或明示未收录历史，不能静默修改手写原文 |
-| D28 | 同址缩小范围后再让下一次替换失败 | 成功时旧列表、统计、搜索不串入。失败时保留上次成功范围并明示，不能报本次成功 |
-| D29 | 分别提交空 Bookmark、纯空格 Question，处理中撤回 | 书签有定位可存，空问题拒绝。撤回作废授权并停放未提交修改 |
-| D30 | 选「甲😀乙」的乙、跨段与表格、代码、公式旁文字及图形，原段删除再重绑 | 乙为 [2,3)，不重复辅助文本。无稳定映射按块，失效保留原快照和草稿，重绑不改初始证据 |
-| D31 | 被收藏和批注的文章退役，有替代文章 | 原收藏显示停用，快照可查。不批量改定位，不误挂高亮，不把进度转给替代文 |
-| D32 | 点名单条私人记录，另测受保护项、空快照和用户预暂存 | 只读明确允许单条。受保护内容不可见。快照限定路径，只回计数和提交 ID，空批次不造提交 |
-| D33 | 共享文件归档后中断、散放源变动、分仓恢复 | 已移仅补记录，源变先核实。原件字节不变，Git 无设备草稿 |
-| D34 | 前台打开 101 篇、后台预加载、程序定位、拖动正文滚动条 | 列表保留 100 篇，首篇收藏及阅读点仍在。后台不进列表，只有主动正文动作推进位置 |
-| D35 | 静态禁存、个人列表与浮层、窄屏长标题专注阅读 | 静态明示会话降级且无个人请求。Notes 列表入历史，文内浮层不入。有相关项首屏仍可达 |
-| D36 | 仅移动或改推荐，再换共享图 | 各对象都有本次事件，前两项不冒充内容更新，换图更新受影响文章。关键词优先取标签 |
-| D37 | Index 15/16、Glossary 50/51、FAQ 15/16、Reference 导语及每节 5 分钟、全篇 30 分钟，各测超限 | 临界允许，超限阻断或核准例外。小节合计，代码中文不重复，复杂图按标记，调参重验，未知语言人工复核 |
-| D38 | 三主视口与两主题，Chromium 和 WebKit 主路径，加入一次 24 px 回跳 | 普通文字至少 4.5∶1，实测弱文字、重叠、透明、禁用、焦点与图中文字。应静止轴峰值超过 1 CSS px 判失败，视觉批准独立 |
-| D39 | 固定本机环境，1,000 与 10,000 篇合成库分别测冷暖缓存 | 记录构建、索引、首屏、检索与保存。热搜索 P95 300 ms、单条保存 P95 500 ms 为初始排查线，超出说明并复测，不作容量或发布承诺 |
+| D01 | Select only A. A names B without linking | Block delivery for human review. Removing links or bypassing search is insufficient |
+| D02 | Create a sharing variant of A, remove B's name and obtain review | Published A unchanged. One A in the tree. No identifying B information in pages, images, search or history |
+| D03 | Prior approval for A+B, now select A only. Separately change image bytes with the same scope | Both require review. Reuse only identical output with valid approval records |
+| D04 | Start authorized changes, enable protection before commit and reopen after restart | Published material unchanged. Only the user handles isolated copies. No content in preview, queue, snapshot receipt or test logs |
+| D05 | Enable protection after knowledge commit before archival and rerun the batch | Preserve committed article. Personal program notifies only the user. No repeat edit or automatic archival |
+| D06 | Receive two processed loose notes with a shared image beside an unrelated note again | Leave originals that cannot move safely as a package. Show pending archival without duplicate processing. Allow independent processing of the unrelated note |
+| D07 | Visit old URLs with and without approved replacements in full library, then test selected scope | First offers notice and manual link, second notice only. No old text or private transfers. Selection hides outside identities |
+| D08 | From 70% open title through tree then jump to 95% via search without active scroll | Continue still returns to 70%. Only active page movement advances progress. Back restores individual snapshots |
+| D09 | Read actively to 80%, return to 30% and restart | Farthest is 80%, continue at 30%. Never infer complete reading of the first 80% |
+| D10 | Section 8 moves from 80% to 40% after appending text. Then remove original paragraph | Remap to about 40%. Request relocation on uncertain evidence. Never force 80% |
+| D11 | Withdraw an active note, try its old revision and restore. Repeat with protection | No highlight, pending work or invented outcome during withdrawal. Protection unchanged after restoration. Old grants invalid |
+| D12 | Persist a partial draft, restart, switch library and simulate failed then successful save | Recover only in original library. Exclude from processing and snapshots. Retain on failure, clear on success and avoid duplicate retries |
+| D13 | Enable protection while editing, cancel and restart. Test failed enablement, stale revision and canceled removal | Confirmed protection persists. Failure cannot claim protection. Canceling removal preserves it. Stale saves cannot lift it implicitly |
+| D14 | Create a follow-up from a protected archived question then change its own protection | Original question and outcome unchanged. Follow-up starts protected. Links cannot expose the protected parent |
+| D15 | Put “条件概率”, Bayes and probabilité conditionnelle in one paragraph and add three single-language articles | Search each from English home and reach the correct article and paragraph. Keep translations separate. Exclude unselected results |
+| D16 | Search école, ecole, ou and où with two equivalent accent encodings | Exact spelling first, folded matches later. Deduplicate targets. Preserve source spelling in previews |
+| D17 | Time 220 French words alone then add 350 Chinese characters and 220 English words without images or code | 60 seconds then 180 seconds. French parameter affects French only. Compare limits before rounding |
+| D18 | Chinese primary, French last read, then an English-only selection | Full tree prefers French, first visit uses Chinese. English selection opens English without outside names or IDs |
+| D19 | Add a translation in another category and export by category and individual ID | Reject cross-category grouping and suggest an index without moving automatically. After correction show one row. Category follows subtree. Single selection contains only target |
+| D20 | Complete group missing a primary or with two primaries. Filter a valid group to nonprimary versions | Reject first two cases. Otherwise use visible last read or ascending language tag. Hide single-version switch |
+| D21 | Three translations and one independent article plus home feature and index | Count 2 topics and 4 versions. Sample two groups equally. Exclude feature and index. Home group points to changed version |
+| D22 | Missing home feature, selection without parent index and empty library | Category guide, member-only entries and no random jump respectively. One display entry each for home feature and category without duplicate indexing |
+| D23 | Select two tags, two directories with descendants and two languages, then clear | Require both tags, union directories and union languages, intersect dimensions. Never broaden empty results automatically |
+| D24 | Body-only term, two far-apart paragraphs in one section, repeated term in one paragraph, case and accent combinations | Title-only excludes body. Target paragraphs separately with one hit per paragraph. Rank accent tiers before exact title, title substring, section and body. Test inflection separately |
+| D25 | Swap identical headings, then use explicit mapping. Index and body cite target | Explain ambiguity and return to top. Follow explicit mapping directly. Repair internal links. Count only published body backlinks |
+| D26 | Maintain A and A+B variants of one source, build full library, change source then restore previous bytes | Independent variants. Full build uses published content. Restoration requires review again. Bind approval even for unchanged published input |
+| D27 | A's history and recommendation rationale mention B | Deliver safe in-scope material only. Write approved summaries or explicitly omit history. Never silently edit authored material |
+| D28 | Reduce scope at the same target and fail the next replacement | Successful switch excludes old lists, statistics and search. Failure preserves and identifies prior successful scope without reporting delivery |
+| D29 | Submit empty Bookmark and whitespace-only Question. Withdraw during processing | Allow anchored bookmark, reject empty question. Invalidate authorization and park uncommitted edits |
+| D30 | Select “乙” in “甲😀乙”, span paragraphs and tables, test code, text beside formulas and graphics, delete original and reattach | “乙” is [2,3). Avoid duplicate assistive text. Use whole blocks for unstable mapping. Preserve original snapshot and draft on failure. Keep initial evidence after reattachment |
+| D31 | Retire a favorited and annotated article with a replacement | Mark original favorite retired, preserve snapshot access. No bulk relocation, false highlights or progress transfer |
+| D32 | Request one private item. Test protected records, empty snapshot and prior user staging | Read only the explicitly permitted item. Hide protected content. Restrict snapshot paths and return only counts and commit ID. No empty commit |
+| D33 | Interrupt shared archive movement, change loose source and restore repositories separately | Complete only missing records after move. Verify changed source first. Original bytes intact. No device drafts in Git |
+| D34 | Display 101 articles in foreground, preload in background, position programmatically and drag body scrollbar | Keep 100 entries and preserve first article favorite and reading point. Exclude background loads. Only active body actions advance position |
+| D35 | Disable static storage, use personal lists and popovers, read long titles on narrow focus screen | Explain session fallback with zero personal requests. Notes list enters history, inline popover does not. Related entry reachable above fold when present |
+| D36 | Move only or change recommendations, then replace shared image | Record current events per object. First two leave content update date unchanged. Image replacement updates affected articles. Prefer tags for keywords |
+| D37 | Test Index 15/16, Glossary 50/51, FAQ 15/16, Reference introduction and each section at 5 minutes, total 30 minutes and excesses | Permit exact limits. Block excess or require approved exception. Accumulate subsections. Avoid double counting Chinese in code. Use complex figure markers. Recheck changed parameters and manually review unknown languages |
+| D38 | Three primary viewports, two themes, Chromium and WebKit main paths with a transient 24 px jump | Normal text at least 4.5:1. Measure muted text, overlap, transparency, disabled state, focus and figure text. Fail stationary axes above 1 CSS px peak. Visual approval remains separate |
+| D39 | Fixed local environment with 1,000 and 10,000 synthetic articles and cold and warm caches | Record build, index, first screen, search and save. Warm search P95 300 ms and single save P95 500 ms trigger investigation. Explain and retest excesses. No capacity or release promise |

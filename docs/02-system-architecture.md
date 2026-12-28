@@ -1,134 +1,134 @@
-# Grove · 系统架构
+# 02 · System architecture
 
-设计阶段 · 适用于首版本机单用户场景。产品要求见[需求基线](01-product-requirements.md)。下文的组件、路径和命令为设计选型，尚未实施或实测。面向读者的默认库名为 Library，可在库配置中覆盖。
+Local single-user first release. See [requirements](01-product-requirements.md). Product components, paths and commands remain design choices pending implementation and testing. The configurable reader name defaults to Library.
 
-## 1. 系统边界
+## 1. System boundaries
 
-同一套构建流程生成只读阅读页面。Personal Mode 在本机额外运行批注服务。移走个人仓库后，完整静态构建与三种导出仍独立可用。局部范围仍须满足审批要求。
+One build pipeline produces read-only pages. Personal Mode adds a local annotation service. Complete static builds and all three export modes work without a personal repository. Partial scopes still require approval.
 
 ```mermaid
 flowchart LR
-  K[知识库仓库] --> C[解析与校验]
-  C --> S[选择导出范围]
-  S --> G[范围内链接与资源]
-  G --> H[Astro 生成页面]
-  H --> I[Pagefind 建索引]
-  I --> V[检查实际产物与局部分享审批]
-  V --> W[静态阅读站点]
-  W --> B[浏览器]
-  B <-->|仅个人模式| P[本机个人服务]
-  P <--> N[个人数据仓库]
-  A[IDE Agent] -->|普通知识维护| K
-  A <-->|仅经授权| F[受限处理入口]
+  K[Knowledge repository] --> C[Parse and validate]
+  C --> S[Select export scope]
+  S --> G[Resolve links and assets in scope]
+  G --> H[Generate Astro pages]
+  H --> I[Build Pagefind index]
+  I --> V[Inspect output and review partial shares]
+  V --> W[Static reading site]
+  W --> B[Browser]
+  B <-->|Personal Mode only| P[Local personal service]
+  P <--> N[Personal repository]
+  A[IDE agent] -->|Knowledge maintenance| K
+  A -->|Authorized only| F[Restricted processing]
   F <--> N
-  F --> X[隔离修改与提交复核]
+  F --> X[Isolated changes and commit verification]
   X --> K
 ```
 
-| 边界 | 维护内容 | 明确排除 |
-| --- | --- | --- |
-| Grove 引擎仓库 | CLI、内容校验、阅读界面、搜索、个人服务、格式契约 | 实际用户内容、用户名、库绝对路径 |
-| 知识库仓库 | 正式正文、知识草稿、原件、退役知识、分享副本与包外记录、规则和 Skills | 私人批注、生成站点、设备设置 |
-| 个人数据仓库 | active、withdrawn、archive、收藏、个人变更记录 | 正文副本与引擎代码，批注所需原文快照除外 |
-| 本机状态 | 库路径映射、构建缓存、阅读状态、独立批注草稿、隔离副本和恢复日志 | 静态导出与 Git |
+| Boundary | Owns | Excludes |
+|---|---|---|
+| Grove engine | CLI, validation, reader, search, personal service and format contracts | Actual user content, names and absolute library paths |
+| Knowledge repository | Published content, drafts, originals, retired material, variants, external records, rules and skills | Personal annotations, generated site and device settings |
+| Personal repository | active, withdrawn, archive, favorites and personal changes | Engine code and article copies except required note snapshots |
+| Device | Path mappings, build cache, reading state, independent note drafts, isolated copies and recovery journals | Static export and Git |
 
-每个库分配固定 libraryId。CLI 在本机将该 ID 映射到知识库和对应个人数据路径。切库时验证 ID，隔离搜索缓存、阅读位置和批注。路径不写入可迁移的知识文件。构建器只接收知识库输入，无需打开个人仓库。
+Assign each library a fixed libraryId. The CLI maps it locally to knowledge and personal roots. Validate identity on switches and isolate search caches, reading positions and annotations. Portable knowledge files contain no device paths. The builder only receives knowledge inputs and never needs to open the personal repository.
 
-## 2. 技术决策
+## 2. Technology choices
 
-| 层 | 选择 | 约束 |
-| --- | --- | --- |
-| CLI 和构建 | Node.js LTS、TypeScript、Zod | 校验配置与内容契约，施工时锁定兼容版本 |
-| 页面 | Astro 静态输出、CSS Modules、CSS 变量 | 正文和导航预渲染，主题可调整 |
-| 交互 | React 局部组件 | 仅在搜索、阅读控件、批注等区域加载 |
-| 内容 | unified、remark、rehype、GFM | 统一解析树供检查、渲染和链接提取使用，禁用正文脚本和任意 JSX |
-| 专业排版 | KaTeX、Shiki、Mermaid | 构建时处理公式、代码与图示，静态产物自带所需资源，SVG 做安全清理 |
-| 检索 | Pagefind 扩展版，独立搜索适配层 | 索引限于本次输出，混排召回须先验收 |
-| 个人服务 | Fastify、文件存储 | 与页面同源，仅绑定本机回环地址，首版无同步服务 |
+| Layer | Choice | Constraint |
+|---|---|---|
+| CLI and build | Node.js LTS, TypeScript, Zod | Validate configuration and content contracts. Pin compatible versions during implementation |
+| Pages | Astro static output, CSS Modules, CSS variables | Prerender articles and navigation with adjustable themes |
+| Interaction | React islands | Load only for interactive regions such as search, reading controls and annotations |
+| Content | unified, remark, rehype, GFM | Share one tree across validation, rendering and link extraction. Disable article scripts and arbitrary JSX |
+| Specialized rendering | KaTeX, Shiki, Mermaid | Render math, code and diagrams at build time. Bundle required resources and sanitize SVG |
+| Search | Extended Pagefind with an independent adapter | Index only this output. Verify multilingual recall first |
+| Personal service | Fastify, file storage | Same origin, loopback only, no initial synchronization service |
 
-Astro 默认预渲染静态 HTML，符合无应用后端的交付要求。[Astro 官方说明](https://docs.astro.build/en/guides/on-demand-rendering/)
+Astro's default static HTML prerendering fits backend-free delivery. [Astro documentation](https://docs.astro.build/en/guides/on-demand-rendering/)
 
-## 3. 内容身份与迁移
+## 3. Identity and portability
 
-正文使用普通 Markdown 相对路径，模块默认包含 index.md、主题文章和 assets/。插图较多的单篇可使用独立目录及其 assets/。正文和必要解释不能只存在于引擎组件中。归档原件保持原样，正式配图独立复制。私人来源映射只在 IDE 追溯，Web 不输出本地路径。
+Use ordinary relative Markdown paths. Modules normally contain index.md, articles and assets/. Image-heavy articles may have their own directory and assets/. Preserve essential explanations outside engine-specific components. Keep originals intact and copy published images independently. Private source mappings remain in the IDE. Never emit local paths on the web.
 
-- 文件路径决定分类归属。文章固定为 /a/{articleId}/，根专题仅用 /，分类索引仅用 /c/{articleId}/。统一加站点子路径。完整库为退役文章保留原网址停用提示及经核准的替代链接，不自动跳转或转移私人记录。局部包不输出范围外旧称、网址或停用页。
-- 移动文件时 Agent 更新相对链接和索引，校验器检查断链及目标身份。只改名称或目录不改变文章网址。章节改名另行检查锚点。
-- 单篇混排使用一个 ID。独立译文各有 ID，同组同分类，恰有一个主版本。目录按上次阅读、主版本、语言标签顺序在可见范围选择。身份、资源、正文坐标、构建与审核有效性分别见 [10](10-data-and-storage.md)。
-- Agent 使用的全库清单由元数据派生，位于构建缓存。Agent 写入显式推荐及理由，引擎只展示并按正文引用反算 Backlinks。索引、推荐和反向链接分别处理，避免相互循环生成。
+- Paths determine categories. Use /a/{articleId}/ for articles, / for the root feature and /c/{articleId}/ for category indexes, consistently prefixed with the site base path. Complete libraries retain retirement notices and approved replacement links at former URLs without automatic navigation or private record transfers. Partial packages omit out-of-scope aliases, URLs and tombstones.
+- On a move update relative links and indexes. Validate broken links and target identity. Name or directory changes preserve article URLs. Review anchors separately after heading changes.
+- Mixed-language articles use one ID. Each translation has its own ID. A group shares one category and exactly one primary version. Choose the last read visible version, primary, then first language tag in order. See [10](10-data-and-storage.md) for identity, assets, coordinates, builds and approval validity.
+- Derive the agent inventory from metadata into build cache. Agents write recommendations and reasons. The engine displays them and derives backlinks from body citations. Keep indexes, recommendations and backlinks separate to avoid feedback loops.
 
-## 4. CLI 与构建流程
+## 4. CLI and build pipeline
 
-| 拟定命令 | 行为 |
-| --- | --- |
-| grove bind | 核对库身份与目录，写设备映射 |
-| grove migrate | 经授权在副本验证格式升级和恢复 |
-| grove notes snapshot | 仅由程序按允许范围提交个人快照 |
-| grove start | 加载指定库，启动本机阅读与个人服务，监听内容变化 |
-| grove check | 离线检查 ID、路径、元数据、资源、链接、长度和变更记录，不启动 Agent |
-| grove build | 在干净目录构建全库静态站点 |
-| grove export | 显式选择 full、category 或 selected，输出独立静态包 |
+| Planned command | Behavior |
+|---|---|
+| grove bind | Validate library identity and directories and write device mappings |
+| grove migrate | Validate authorized upgrades and recovery on copies |
+| grove notes snapshot | Programmatically commit a personal snapshot within allowed paths |
+| grove start | Load the specified library, start local reading and personal services and watch content |
+| grove check | Check IDs, paths, metadata, assets, links, length and change records offline without invoking an agent |
+| grove build | Generate a complete static site in a clean directory |
+| grove export | Produce a standalone static package for explicit full, category or selected scope |
 
-命令的输入、权限、输出与失败语义见 [10](10-data-and-storage.md)。保存后重算变化文章和受影响的引用、分类、首页及索引，允许重建搜索。删除、移动、共享资源覆盖和换库都要对照干净构建。失败保留旧页面并向本机用户指出原因。刷新前保留阅读点和未保存输入。全库人工健康检查仍由用户主动触发。
+See [10](10-data-and-storage.md) for permissions, inputs, outputs and failures. After saves recompute changed articles, affected references, categories, home and indexes. Search may rebuild. Compare deletions, moves, shared asset replacements and library switches with clean builds. Preserve old pages on failure and explain locally. Retain reading positions and unsaved input across refresh. Users initiate manual library-wide audits.
 
-### 构建、审批和切换
+### Building, approving and switching
 
-1. 只从正式 content 定义成员。build 与 full 用正式版本。category 以物理分类子树为准，selected 精确到 ID，可只选一种译文。局部导出先在本机列出依赖供显式补选，每次补选从头计算。跨类索引、推荐、译文和共享资源不得自动扩集。锁定范围、原文、依赖修订和构建配置。
-2. 完整构建跳过分享审批。局部导出优先使用适用范围的已审分享副本，未改写时也可直接审核并绑定正式版本。手写内容可识别出未选对象时阻止交付，用户不补选就另存分享副本、人工复审，不能仅移除链接、禁用跳转或静默改写。副本仅替换本次渲染输入，不改变原件、正式知识、永久 ID 和正常阅读统计。
-3. 按实际输入重建首页、目录、切换器、随机、推荐、反链、统计和历史。局部包仅带入范围内关系和经审的包内摘要，跨篇合并描述须另写或明确省略，无安全摘要时显示 “History not included in this export”。只收集合规本地依赖。拒绝真实断链、缺图、路径逃逸、越界符号链接和对归档的直接依赖。
-4. 在独立待验目录渲染并仅对本次页面建索引。清理最终 HTML、SVG 与生成图示，限定元素、属性和 URL 协议，禁止脚本注入或自动请求远端资源。扫描页面、脚注、代码、替代文本、标签、旧称、图注、图中文字和内嵌信息、文件名、路径、JSON、元数据、索引及预览。禁止源路径、私人数据、个人服务、管理文件、旧包及范围外可识别信息。局部分享时，由用户对照实际候选包核对同名、别称、转述和图像，扫描零命中不能代替审核。
-5. 仅局部导出按 [10 的审批记录](10-data-and-storage.md) 复核候选与当前输入。范围增减、任何交付内容变化、源文或图片改变均重审，恢复旧字节也不例外。完全匹配才复用有效批准。清单、批准、停放内容不入包。待验目录不可作为已交付站点提供。
-6. 对受控目标整体切换同一构建的页面、资源、索引与配置，不在旧目录叠加。校验、审核或切换失败均保留上一版并明示旧范围仍在，禁止误报交付。旧页面不得混用新索引。仅输出本地文件，不部署、不推送。不同信任范围应使用独立站点来源，同源路径无保密保证，无法收回已下载旧包。
+1. Define membership from published content only. Build and full use published versions. Category follows the physical subtree. Selected uses exact IDs and may include a single translation. List dependencies locally for explicit inclusion and recompute after every addition. Never expand through cross-category indexes, recommendations, translations or shared assets. Freeze scope, source, dependency revisions and build configuration.
+2. Complete builds skip sharing approval. Partial exports prefer reviewed variants valid for that scope. Unchanged published versions may be reviewed and bound directly. Block delivery when authored material identifies an unselected item. If the user declines inclusion, create and review a separate variant. Never silently rewrite text, strip links or disable navigation as a substitute. Variants replace only rendering input for that run. Preserve originals, published knowledge, IDs and normal statistics.
+3. Rebuild home, tree, switchers, random pool, recommendations, backlinks, statistics and history from actual inputs. Partial packages include only internal relationships and approved summaries. Rewrite or explicitly omit multi-article descriptions. Without safe summaries show “History not included in this export”. Collect only permitted local dependencies. Reject broken links, missing images, path escapes, external symlink targets and direct archive dependencies.
+4. Render in separate staging and index only its pages. Sanitize final HTML, SVG and diagrams with element, attribute and URL protocol allowlists. Prevent injected scripts and automatic remote requests. Scan pages, footnotes, code, alt text, tags, aliases, captions, image text and embedded metadata, names, paths, JSON, metadata, indexes and previews. Exclude source paths, personal data and services, management files, previous packages and identifiable out-of-scope material. Users review actual partial candidates for namesakes, aliases, paraphrases and images even with zero scan hits.
+5. For partial exports recheck candidate and current inputs under [10](10-data-and-storage.md). Scope additions or removals, any delivery change or source or image change require review again, even after restoring old bytes. Reuse only an exact valid approval. Exclude manifests, approvals and parked material. Never serve staging as delivered output.
+6. Switch pages, assets, index and configuration as one generation at a controlled destination. Never overlay the old directory. On validation, review or switch failure keep the prior version, identify its remaining scope and do not report delivery. Old pages cannot use new indexes. Output local files only. Never deploy or push. Separate trust scopes by origin. Same-origin paths cannot ensure confidentiality and downloaded packages cannot be recalled.
 
-## 5. 阅读与搜索
+## 5. Reading and search
 
-桌面端左侧为目录，中间为正文，右侧上方优先放 Related Topics，下方为页内目录与反向链接。窄屏首屏保留相关主题入口。批注浮层收起后仅留正文标记。静态模式不渲染批注控件，也不探测批注接口。
+Desktop places the tree on the left, body in the center and Related Topics above the page outline and backlinks on the right. Preserve first-screen related access on narrow screens. Closed annotation popovers leave only inline markers. Static Mode renders no note controls and never probes personal APIs.
 
-英文界面和正文语言独立标记。Pagefind 默认按页面语言分库，浏览器默认查询当前语种，中文分词依赖扩展版。[Pagefind 多语言说明](https://pagefind.app/docs/multilingual/)
+Mark English UI and body languages independently. Pagefind normally separates indexes by page language and queries the current language. Chinese segmentation requires the extended edition. [Pagefind multilingual documentation](https://pagefind.app/docs/multilingual/)
 
-M0 先验证扩展版中文分词统一索引，保持页面语义语言。若漏检或排序不合格，验证分语言索引并行查询和合并，同段混排须在建索引时确保各目标语言可召回。适配层按块关联原文与匹配位置，执行 [09](09-search-and-navigation.md) 的筛选、去重和法语重音排序。英文首页检索中英法纯文和混排均须直达目标段。两方案均不合格就停在 M0 重新选型，不能放宽 F03。检索无后端或语义模型依赖。
+At M0 test a unified extended index with Chinese segmentation while preserving semantic page languages. If recall or order fails, try parallel language indexes and merge results. Index mixed paragraphs for recall in every target language. Map blocks, source and positions through an adapter with filtering, deduplication and French accent ordering under [09](09-search-and-navigation.md). Reach the correct paragraph in pure and mixed Chinese, English and French from an English home page. If both strategies fail, stop at M0 and reconsider technology. Never relax F03. No backend or semantic model dependency.
 
-## 6. 个人数据与批注
+## 6. Personal data and annotations
 
-个人服务只接受受限的批注与阅读数据操作。校验请求来源、数据格式和库身份，服务端按 ID 解析路径。禁止任意文件读写、正文写入和 Web 触发 Git。静态模式可在浏览器本地保存阅读偏好，不写回导出包。
+Only restricted note and reading operations are accepted. Validate request origin, format and library identity. Resolve paths server-side from IDs. Prohibit arbitrary file access, article writes and web-triggered Git. Browser-local static preferences never write back into exports.
 
-| 数据 | 保存位置与时机 |
-| --- | --- |
-| 批注 | 单条 JSON，Active、Withdrawn、Archived 分区，仅一份有效。保护独立写入，原子持久化成功后确认 |
-| 编辑草稿 | 设备私有，自动保存，重启恢复，正式保存成功或明确放弃后清理。不得纳入处理、Git、搜索或导出 |
-| 处理记录 | 随批注移入 archive，记录处理时间、结果和适用的知识提交引用 |
-| 收藏 | 静态只存浏览器。个人模式按库和文章 ID 存个人仓库，随下次 IDE 专用快照提交 |
-| 最近、继续阅读、最远位置 | 前台成功显示计入最近 100 篇。只有主动阅读更新最近主动点与最远点，停止或离开时仅刷写已有动作。静态仅在浏览器，个人模式存设备，均排除 Git |
-| 主题、字号、行距、宽度、侧栏 | 浏览器本地按库、模式与发布范围保存，搜索历史默认不长期保存 |
+| Data | Storage and timing |
+|---|---|
+| Notes | One valid JSON record across Active, Withdrawn and Archived partitions. Acknowledge independent protection changes only after durable atomic writes |
+| Drafts | Private device autosave with restart recovery. Clear on successful save or explicit discard. Exclude from processing, Git, search and exports |
+| Outcomes | Archive with processing time, result and applicable knowledge commit |
+| Favorites | Browser only in static mode. Personal repository by library and article ID in personal mode, committed with the next IDE snapshot |
+| Recent, continue and farthest | Keep 100 foreground displays. Only active reading updates positions. Stopping or leaving flushes existing actions. Browser in static mode and device in personal mode. Exclude from Git |
+| Theme, size, spacing, width, sidebar | Browser per library, mode and publication scope. No persistent search history by default |
 
-上表个人模式的写入集中到个人数据接口，预留未来同步实现。两个浏览器标签同时修改同一批注时校验修订号，冲突保留未保存文本并提示用户。写入失败不得显示成功。未提交数据只在本地，Git 尚未形成恢复点。
+Centralize personal writes behind the data interface for future synchronization. Check revisions across tabs and preserve unsaved text on conflicts. Never report failed writes as successful. Uncommitted local data has no Git recovery point.
 
-### 定位与处理
+### Anchoring and processing
 
-1. 依 [05](05-annotation-system.md) 保存初始原文证据与当前锚点，按 [10](10-data-and-storage.md) 的码点坐标验证。歧义时 Detached，处理与定位独立。
-2. 用户在 IDE 发起，限过滤队列和单条授权。先在设备持久化操作阶段，批注衍生修改只进隔离副本。回复、写入、提交和归档均须重新验证授权及修订。保护或撤回与提交串行裁定。先保护或撤回则停放，若提交后才保护或撤回则保留知识、停止该条后续处理。仅用户可处置停放副本。
-3. 知识提交先于处理结果和归档。纯问答可只记 IDE 已答复。恢复先核实操作批次和提交，不重复修改或重复回复。未决讨论保持 Active。快照失败只补快照。
-4. Web 不提交。IDE 仅用 grove notes snapshot 限定路径提交，包含受保护条目但处理端只得新增、更新、归档计数与提交 ID。无变化不造空提交。禁止查看原始差异，任何仓库均不自动 Push。
+1. Preserve initial evidence and current anchor under [05](05-annotation-system.md). Validate code points under [10](10-data-and-storage.md). Detach on ambiguity independently of processing state.
+2. Users initiate IDE work through filtered queues and individual grants. Persist operation stages locally before changes. Use isolated copies for note-derived work. Revalidate permissions and revisions before replies, writes, commits and archive. Serialize protection, withdrawal and commit. Park if protection or withdrawal wins. If commit wins preserve knowledge and stop further processing on revocation.
+3. Commit knowledge before recording results and archiving. For pure questions record an IDE answer alone. Verify operation batch and commit on recovery. Never repeat edits or replies. Keep open discussions Active. Retry only a failed snapshot.
+4. Web never commits. IDE uses only grove notes snapshot for allowed paths. Include protected records programmatically but return only added, updated and archived counts and commit ID. Avoid empty commits and raw diffs. Never auto-push any repository.
 
-## 7. Changelog 与交接验收
+## 7. Changes and handoff
 
-各仓库独立留痕。知识事件按对象记录，关联受影响文章。首次入库为 Added。索引、推荐、资源、配置、私有映射、例外和分享记录均覆盖。私有事件不进站点，记录文件自身不递归记账。首页新增与内容更新日期按 [06](06-knowledge-organization.md) 派生。
+Maintain separate repository histories. Record knowledge events per object and link affected articles. Use Added for first publication. Cover indexes, recommendations, assets, configuration, private mappings, exceptions and sharing records. Exclude private events from sites. Event files do not recursively generate events. Derive home dates under [06](06-knowledge-organization.md).
 
-提交前将待提交变更与事件覆盖范围比对，缺失则报错。事件与内容同批提交，通过 Git 历史解析关联提交，避免在提交内写入自身哈希。无 Git 的静态站点仍能显示摘要。Web 不展示历史正文或差异。引擎与个人变更历史不混入知识站点。
+Compare proposed changes to event coverage before commit and fail on omissions. Commit events with content. Resolve references through Git history to avoid self-referential hashes. Show summaries even without Git. Exclude historical bodies, diffs and engine or personal history from the knowledge site.
 
-| 验收场景 | 通过条件 |
-| --- | --- |
-| 断开个人仓库，仅用静态服务器 | 能阅读、检索、跳转，无个人 API 请求 |
-| 全量后向同一目标导出一篇 | 旧文章、旧索引、旧图片和其他文章变更摘要均不残留 |
-| 文章移动、标题修改 | 原文章网址、正文相对链接、收藏、文章批注仍有效 |
-| 选文重复或被删除 | 无法确认位置时保留 Detached，不误挂或丢失 |
-| 新增批注后重启服务 | 文件仍在，Git 无自动提交，IDE 后续能按批处理 |
-| 超限文章或遗漏小修记录 | 校验阻止正式发布或提交，并给出可定位的原因 |
-| 英文界面检索中英法及混排术语 | 两种模式都能找到目标段落，过滤与重音排序正确 |
+| Acceptance scenario | Expected outcome |
+|---|---|
+| Disconnect personal repository and use a static server | Read, search and navigate with no personal requests |
+| Replace a complete export with one article at the same target | No stale articles, indexes, images or other change summaries |
+| Move and rename an article | Stable URL, relative links, favorites and article notes |
+| Duplicate or delete selected text | Preserve an uncertain note as Detached without misattachment or loss |
+| Restart after note creation | Durable file, no automatic Git commit, later IDE batch possible |
+| Overlong article or missing minor change | Block publication or commit with a locatable reason |
+| Search three languages and mixed terms in English UI | Both modes reach target paragraphs with correct filters and accent ranking |
 
-以上为施工验收条件，尚无运行结果。
+These are future checks without product runtime results.
 
-## 8. 阅读预算
+## 8. Reading budgets
 
-- 中文 350 字/分钟，英文、法语分别 220 词/分钟，三个参数独立可调。代码 30 行/分钟，独立公式 12 秒/个，图示默认一般 15 秒/张，作者明确标复杂时 30 秒/张。同一内容不重复计时。边界和例外见 [04](04-content-specification.md)。
-- Index 说明上限 3 分钟，每组最多 15 个入口。Overview 上限 8 分钟，Roadmap 10 分钟。Reference 每节最多 5 分钟，整篇最多 30 分钟。Glossary 超过 50 词条、FAQ 超过 15 问需拆分。
+- Use 350 Chinese characters per minute, 220 English and 220 French words per minute, independently adjustable. Count 30 code lines per minute, 12 seconds per display formula, 15 per ordinary figure and 30 per explicitly complex figure. Count each item once. See [04](04-content-specification.md).
+- Index explanations allow 3 minutes and 15 entries per group. Overview allows 8 minutes, Roadmap 10. Reference allows 5 minutes per section and 30 total. Split Glossaries above 50 terms and FAQs above 15 questions.
