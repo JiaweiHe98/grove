@@ -24,3 +24,12 @@ Try the extended Pagefind unified index while preserving semantic page language.
 ## Exit
 
 Keep fixtures and safe reproducibility instructions. Discard only owned temporary output on rollback. Passing these experiments cannot close the later two-mode and partial-package F03 runs.
+
+## M0-02 setup checklist
+
+Keep these steps under the parent task. Introduce actual product sources only in their authorized implementation tasks.
+
+1. Reproduce the locked install from a clean checkout on both [tooling runtimes](../docs/development/maintenance.md). Record commands and versions. Exercise one failing and one passing fixture.
+2. Decide single-project versus workspace packages by comparing runtime isolation, compilation and test cost. Record the choice in an ADR before scaffolding. Map core, content, search, reader, build, personal and cli to [public entry points](../docs/development/architecture.md). Establish separate browser and Node type environments. Add Astro and React checks when the reader arrives.
+3. Plan deterministic inputs under tests/fixtures, independent expectations, colocated unit tests and separate integration and browser tests. Keep generated runs outside public inputs. Add each source tree to formatting, lint, type checking and tests on first use.
+4. Prove import checks on synthetic allowed and forbidden graphs before product modules appear. Reject cycles, private deep imports, browser filesystem access, framework-dependent core code and static paths into personal code. At M1-02 inspect built files and requests separately, then repeat for M4 exports with no personal repository attached.

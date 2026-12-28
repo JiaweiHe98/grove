@@ -1,6 +1,6 @@
 # 12 · Implementation order and handoff
 
-This roadmap grants no implementation authority. After explicit authorization follow [AGENTS.md](../AGENTS.md), read 01 → 02 → 03, then this roadmap, [13](13-acceptance-criteria.md) and applicable contracts. Start at M0. On resumption verify earlier evidence. See [task status](../plans/README.md) for execution details. Design material supplies no product runtime results.
+This roadmap grants no implementation authority. After explicit authorization follow [AGENTS.md](../AGENTS.md), read 01 → 02 → 03, then this roadmap, [13](13-acceptance-criteria.md) and applicable contracts. Start at M0. On resumption verify earlier evidence. See [task status](../plans/README.md) for execution details. The [traceability matrix](../plans/coverage.md) allocates partial checks, full verification and release regression. Design material supplies no product runtime results.
 
 | Phase | Prerequisites and work | Verifiable delivery |
 |---|---|---|

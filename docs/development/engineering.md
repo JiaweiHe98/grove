@@ -8,3 +8,5 @@ Use the [setup guide](../../README.md) and the locked toolchain. TypeScript runs
 - Keep presentation separate from rules and persistence. Prefer static HTML and CSS Modules with shared variables. Use React only for interactive islands. Respect language, keyboard, loading, empty and error states.
 - Reuse existing capabilities before adding a dependency. Record purpose, maintenance, license, bundle and offline impact, compatible versions and alternatives. Pin direct versions and review lock changes together. Check peers. Escalate core replacements through an [ADR](../decisions/README.md).
 - Remove debug output and placeholders before completion. Register remaining debt against a task with impact, owner, next action and a retest condition. Blocking defects keep the task open.
+
+Follow the [maintenance policy](maintenance.md) for dependency changes and release preparation. Apply the [M0 setup checklist](../../plans/M0-foundation.md) before introducing product modules.

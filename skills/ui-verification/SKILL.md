@@ -25,7 +25,7 @@ Select V, F and D cases under the [roadmap](../../docs/12-implementation-roadmap
 Show key screenshots directly in this conversation. Link locally to remaining originals and the results index. Include build, case, viewport, theme, mode, actual results, inspection findings, untested items and reasons. Missing, uninspected or unshared images preclude completion.
 
 - For initial references and intentional layout changes explain planned changes and stable regions. Wait for user confirmation of specific candidates before replacing references or marking visual acceptance.
-- For other iterations verify against approved references and share without additional approval. Repair unexpected differences and retest. Report functional success and pending visual approval separately.
+- For other iterations verify against approved references and share without additional approval. Repair unexpected differences and retest. Report functional success and pending visual approval separately. Follow the [M1 dependency exception](../../plans/M1-reader.md) only for independent work. Never approve a baseline through a task status change.
 
 ## Final checks
 

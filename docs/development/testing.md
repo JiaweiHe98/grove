@@ -14,3 +14,7 @@ Run `pnpm verify` for every task. Today it checks formatting, lint and strict ty
 Introduce build, E2E and visual scripts with their real targets. Never add a passing placeholder. Keep the public CI job free of private inputs, credentials and uploaded evidence. Run sensitive simulations with program-only checks and isolate unsafe output before any human or agent review.
 
 Freeze inputs and expected failures first. Keep expected values independent of implementation output. Never lower expectations, hide a failed case, regenerate baselines or treat mocks as live results to make a check pass. Record the command, environment, fixture and build version, expected and actual results, status and safe evidence reference. Distinguish Pass, Fail, Blocked, Not run and Pending approval.
+
+## Planning checks
+
+Verification checks the 30 parent tasks, prerequisites, dashboard states, 28 review mappings and all 59 [case assignments](../../plans/coverage.md). It checks the structure of [records](../../plans/records/README.md), including reported results, evidence IDs and approval fields. Negative controls use in-memory synthetic changes. Reviewers must still verify actual evidence, candidate identity, user decisions, test adequacy, open issues and checklist items. Never infer approval from a passing parser.

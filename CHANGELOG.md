@@ -4,6 +4,10 @@
 
 ### Development
 
+- Map 59 acceptance cases to scoped checks, full verification and release regression. Separate independent M1 work from visual approval.
+- Validate task records, phase status, prerequisites, approval references and case IDs. Add negative controls for missing evidence, unknown cases and missing tasks.
+- Assign CLI and module setup work. Define interruption handling, defect tracking, dependency updates and release checks on both supported tooling runtimes.
+
 - Add a locked contributor toolchain, repository checks and a read-only CI verification workflow.
 - Define engine development and review practices, module boundaries, decision records and [phase tasks](plans/README.md).
 - Translate the engine guide, specifications 01–13 and UI verification workflow into English. Preserve multilingual acceptance inputs. No product implementation is included.

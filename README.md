@@ -35,8 +35,10 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck` or `pnpm test` separately to diagnose failures. Use `pnpm peers check` after dependency changes. CI runs verification on pushes and pull requests. This checks tooling and documentation structure only. No application, browser suite or build command exists yet. When starting M0-08, install the test browsers with `pnpm exec playwright install chromium webkit`.
+Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck` or `pnpm test` separately to diagnose failures. Use `pnpm peers check` after dependency changes. CI is configured to verify on Node 24.24.0 and 26.13.1 for pushes and pull requests. This checks tooling and documentation structure only. No application, browser suite or build command exists yet. When starting M0-08, install the test browsers with `pnpm exec playwright install chromium webkit`.
 
 ## Development
+
+Use the [case assignments](plans/coverage.md), [task record format](plans/records/README.md), [issue register](plans/issues.md), [debt register](plans/technical-debt.md) and [maintenance and release policy](docs/development/maintenance.md).
 
 Start with the [status and next task](plans/README.md). Read the [workflow and completion criteria](docs/development/workflow.md), [engineering standards](docs/development/engineering.md), [module rules](docs/development/architecture.md), [testing policy](docs/development/testing.md), [Git policy](docs/development/git.md) and [decision records](docs/decisions/README.md). The [development](skills/development/SKILL.md) and [review](skills/code-review/SKILL.md) workflows are local to this repository.

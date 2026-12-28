@@ -1,8 +1,8 @@
 # Development status
 
-**Preparation only.** The contributor toolchain and documentation are available. No product task has started. No product behavior, browser baseline or release has been approved through this setup.
+The contributor toolchain and documentation are available. Setup grants no product implementation or release authority.
 
-**Next task after explicit implementation authorization** — [M0-01](M0-foundation.md). Freeze the synthetic cases and expected failures before implementing a reader. No technical blocker is currently recorded for writing those cases.
+**Next task** — M0-01. Obtain implementation authorization before starting. Freeze synthetic cases and expected failures first.
 
 | Phase | Goal | Status |
 |---|---|---|
@@ -17,8 +17,10 @@
 
 Read [the entry guide](../AGENTS.md), [roadmap](../docs/12-implementation-roadmap.md) and [acceptance matrix](../docs/13-acceptance-criteria.md). Phase rows own task status. Each row is a task card with ID, state, prerequisites, deliverable and observable exit criteria. Expand later tasks before starting them as evidence becomes available. Keep prerequisites earlier in phase and task order. Do not infer authorization from READY.
 
-Follow the [workflow](../docs/development/workflow.md). Append a handoff under the relevant phase when work begins. Update this overview when the active phase, next action, blocker or needed decision changes. For each handoff include task, scope, commands, observations, safe evidence IDs, missing checks, decisions and next step. Never publish local paths or review material.
+Follow the [workflow](../docs/development/workflow.md). Open a [task record](records/README.md) when work begins. Check the [traceability matrix](coverage.md), [issues](issues.md) and [technical debt](technical-debt.md). Update this overview when the active phase, next action, blocker or needed decision changes. For each handoff include task, scope, commands, observations, safe evidence IDs, missing checks, decisions and next step. Never publish local paths or review material.
+
+Use Not started when all tasks are TODO or READY, Complete only when all are DONE, and In progress otherwise. Keep the next task on a READY, IN PROGRESS, REVIEW, PENDING APPROVAL or BLOCKED row. Use none only after all phases complete. Record specific blockers and independent work in the handoff.
 
 ## Preparation handoff
 
-Run `pnpm install --frozen-lockfile` and `pnpm verify`. See [toolchain rationale](../docs/decisions/0001-development-toolchain.md). These checks cover repository tooling and document structure. M0 search selection, product builds, browser tests and performance measurements remain outstanding.
+Run `pnpm install --frozen-lockfile` and `pnpm verify`. See [toolchain rationale](../docs/decisions/0001-development-toolchain.md). These checks cover repository tooling and document structure. Product evidence belongs in task records.
