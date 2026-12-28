@@ -4,6 +4,10 @@
 
 ### Development
 
+- Add scoped agent instructions, context routes, a project map, glossary, verified lessons and a public memory policy.
+- Separate development and future engine workflows. Add debugging and handoff skills with repository-local discovery links.
+- Verify active task summaries, scoped instructions, skill registration, public references and documented command availability.
+
 - Map 59 acceptance cases to scoped checks, full verification and release regression. Separate independent M1 work from visual approval.
 - Validate task records, phase status, prerequisites, approval references and case IDs. Add negative controls for missing evidence, unknown cases and missing tasks.
 - Assign CLI and module setup work. Define interruption handling, defect tracking, dependency updates and release checks on both supported tooling runtimes.

@@ -1,6 +1,6 @@
 # Task records
 
-Use one English Markdown file named after the task ID under plans/records. Create it on entry to IN PROGRESS or BLOCKED. Keep the phase row authoritative for overall status. Start from the template below, replacing placeholders. Keep each field on one line. Update Next before handoff. Use dated bullet points rather than repeating field names. Append dated notes for interrupted attempts, remaining checks, decisions, related issues or debt, working tree versus commit state and superseded evidence. Revalidate prior evidence before resuming.
+Use one English Markdown file named after the task ID under plans/records. Create it on entry to IN PROGRESS or BLOCKED. Keep the phase row authoritative for overall status. Start from the template below, replacing placeholders. Keep each field on one line. Update Next before handoff. Use dated bullet points rather than repeating field names. Append dated notes for interrupted attempts, remaining checks, decisions, related issues or debt, working tree versus commit state and superseded evidence. Revalidate prior evidence before resuming. Use [handoff](../../skills/development/handoff/SKILL.md) to synchronize the dashboard. At interruption record changed public paths, completed and remaining steps, unsuccessful attempts, last verified result, missing approvals and the first safe resume command. Update the existing Next field instead of adding duplicates.
 
 ```md
 # Mx-yy

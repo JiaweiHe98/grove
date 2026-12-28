@@ -22,9 +22,10 @@
 /isolated/
 /operations/
 /skills/*
-!/skills/ui-verification/
+!/skills/AGENTS.md
+!/skills/README.md
 !/skills/development/
-!/skills/code-review/
+!/skills/engine/
 
 # Generated artifacts
 /node_modules/

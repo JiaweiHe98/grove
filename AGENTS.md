@@ -6,9 +6,15 @@ Keep repository prose, plans, comments, diagnostics, commit messages and UI in E
 
 1. Read [requirements](docs/01-product-requirements.md), [architecture](docs/02-system-architecture.md) and [boundaries](docs/03-repository-structure.md), in order.
 2. Check [progress](plans/README.md), [roadmap](docs/12-implementation-roadmap.md), [acceptance](docs/13-acceptance-criteria.md) and the [workflow](docs/development/workflow.md). Verify prior evidence, [case ownership](plans/coverage.md), [task records](plans/records/README.md) and the authorized scope. Tooling exists. Product implementation requires explicit authorization. Begin with M0. Freeze synthetic inputs, expected outcomes, failures and evidence before planning pages.
-3. Follow the [development skill](skills/development/SKILL.md), [engineering rules](docs/development/engineering.md), [module boundaries](docs/development/architecture.md), [testing policy](docs/development/testing.md) and [Git rules](docs/development/git.md). Use [code review](skills/code-review/SKILL.md) before completion. See the [document map](README.md) for contracts 04–11.
-4. For UI work use [UI verification](skills/ui-verification/SKILL.md). Run E2E and measure movement throughout interactions. Open and share actual screenshots. Obtain user approval for first baselines and intentional layout changes. Compare other iterations to approved baselines yourself. Prototypes establish style only.
+3. Follow the [development skill](skills/development/development/SKILL.md), [engineering rules](docs/development/engineering.md), [module boundaries](docs/development/architecture.md), [testing policy](docs/development/testing.md) and [Git rules](docs/development/git.md). Use [code review](skills/development/code-review/SKILL.md) before completion. See the [document map](README.md) for contracts 04–11.
+4. For UI work use [UI verification](skills/development/ui-verification/SKILL.md). Run E2E and measure movement throughout interactions. Open and share actual screenshots. Obtain user approval for first baselines and intentional layout changes. Compare other iterations to approved baselines yourself. Prototypes establish style only.
 5. Apply the [exception rules](docs/development/workflow.md) on interruptions or conflicts. Update the task and handoff, record changes in [CHANGELOG](CHANGELOG.md) and report real evidence. Never claim an unverified pass. Never push automatically.
+
+## Local instructions and continuity
+
+Before editing, follow [context routing](docs/agent/context-routing.md) and explicitly read applicable AGENTS.md files from root to target. Check every affected area, including [docs](docs/AGENTS.md), [plans](plans/AGENTS.md), [skills](skills/AGENTS.md) and [tooling](tooling/AGENTS.md). A canonical skill and its discovery alias share the same rules. Local instructions add detail within scope and cannot relax global privacy, evidence or authorization requirements. Stop disputed work if instructions conflict.
+
+Use the [agent index](docs/agent/README.md), [project map](docs/agent/project-map.md) and [registry](skills/README.md) to find authoritative sources. Use [debugging](skills/development/debugging/SKILL.md) for failures and [handoff](skills/development/handoff/SKILL.md) to checkpoint or resume. Apply the [memory policy](docs/agent/memory-policy.md). For documentation or tooling outside product phases, leave product tasks unchanged. Read-only requests require no record edits.
 
 ## Authority and privacy
 

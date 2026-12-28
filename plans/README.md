@@ -2,7 +2,17 @@
 
 The contributor toolchain and documentation are available. Setup grants no product implementation or release authority.
 
+## Current context
+
+**Active tasks** — none.
+
 **Next task** — M0-01. Obtain implementation authorization before starting. Freeze synthetic cases and expected failures first.
+
+**Last verified state** — Contributor checks cover plans, public documentation and workflow discovery links. Product checks remain unrun.
+
+**Blockers and decisions** — No setup blocker. Implementation still requires a user request. A prior handoff cannot grant permission.
+
+**Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
 | Phase | Goal | Status |
 |---|---|---|
@@ -19,7 +29,7 @@ Read [the entry guide](../AGENTS.md), [roadmap](../docs/12-implementation-roadma
 
 Follow the [workflow](../docs/development/workflow.md). Open a [task record](records/README.md) when work begins. Check the [traceability matrix](coverage.md), [issues](issues.md) and [technical debt](technical-debt.md). Update this overview when the active phase, next action, blocker or needed decision changes. For each handoff include task, scope, commands, observations, safe evidence IDs, missing checks, decisions and next step. Never publish local paths or review material.
 
-Use Not started when all tasks are TODO or READY, Complete only when all are DONE, and In progress otherwise. Keep the next task on a READY, IN PROGRESS, REVIEW, PENDING APPROVAL or BLOCKED row. Use none only after all phases complete. Record specific blockers and independent work in the handoff.
+List IN PROGRESS, REVIEW, BLOCKED and PENDING APPROVAL IDs under Active tasks in phase order, separated by comma and space. Use none if empty. Refresh the last verified state, blockers, pending decisions and resume instructions at handoff. Use Not started when all tasks are TODO or READY, Complete only when all are DONE, and In progress otherwise. Keep the next task on a READY, IN PROGRESS, REVIEW, PENDING APPROVAL or BLOCKED row. Use none only after all phases complete. Record specific blockers and independent work in the handoff.
 
 ## Preparation handoff
 

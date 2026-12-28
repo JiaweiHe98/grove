@@ -6,7 +6,7 @@ Run `pnpm verify` for every task. Today it checks formatting, lint and strict ty
 |---|---|
 | Rule or bug | Unit cases at normal, boundary and invalid inputs. For a fix reproduce a failing case before changing code, then rerun it and adjacent cases |
 | Contract or storage | Integration tests for both consumers, version mismatch, interrupted writes, concurrency, retries and recovery |
-| UI or navigation | [UI workflow](../../skills/ui-verification/SKILL.md), real browser paths, frame traces, screenshots and applicable approvals |
+| UI or navigation | [UI workflow](../../skills/development/ui-verification/SKILL.md), real browser paths, frame traces, screenshots and applicable approvals |
 | Scope or privacy | Synthetic isolation tests, artifact and network inspection, program-only protection checks with safe results |
 | Phase exit | Mapped F/V/D scenarios, prior regressions, unresolved defects and rollback exercise |
 | Release | Complete [13](../13-acceptance-criteria.md), both load sizes, independent recovery and approval inventory |
@@ -18,3 +18,9 @@ Freeze inputs and expected failures first. Keep expected values independent of i
 ## Planning checks
 
 Verification checks the 30 parent tasks, prerequisites, dashboard states, 28 review mappings and all 59 [case assignments](../../plans/coverage.md). It checks the structure of [records](../../plans/records/README.md), including reported results, evidence IDs and approval fields. Negative controls use in-memory synthetic changes. Reviewers must still verify actual evidence, candidate identity, user decisions, test adequacy, open issues and checklist items. Never infer approval from a passing parser.
+
+## Agent instructions and skills
+
+Check the four directory guides, new module guides, registered skill paths and frontmatter, relative discovery links, context routes and public file references. Use inline code for runnable commands in instructions. The checker recognizes package scripts and the verified pnpm peer check. Extend the command inventory with a real smoke test when introducing more commands. Keep planned Grove invocations in design contracts and phase plans.
+
+Exercise checks with in-memory failures for duplicate names, stale references, missing routes and unsupported commands. Confirm actual discovery in a client that supports repository skills when changing aliases. Manually test task selection and scope. Structural checks cannot establish client behavior, semantic agreement or user permission. Use a checkout that preserves symbolic links for verification.

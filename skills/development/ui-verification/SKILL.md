@@ -5,13 +5,13 @@ description: Verify Grove UI changes with E2E paths, cross-page comparisons, mot
 
 # Verify what readers see
 
-Read [interface contracts](../../docs/08-ui-ux-design.md), [navigation intent](../../docs/09-search-and-navigation.md) and [acceptance and delivery](../../docs/13-acceptance-criteria.md). Skip implementation on design-only work. Mark unavailable builds as untested.
+Read [interface contracts](../../../docs/08-ui-ux-design.md), [navigation intent](../../../docs/09-search-and-navigation.md) and [acceptance and delivery](../../../docs/13-acceptance-criteria.md). Skip implementation on design-only work. Mark unavailable builds as untested.
 
 ## Choose scenarios
 
 List affected pages, shared controls, modes, breakpoints and actions. Use M0 synthetic libraries initially. For existing views locate the approved baseline and environment. Never use current output as both expectation and actual. Request first approval for missing references. Exclude private libraries, personal paths, protected content and production snapshots.
 
-Select V, F and D cases under the [roadmap](../../docs/12-implementation-roadmap.md). Test 1440×900, 900×1024 and 390×844 in both themes. Cross-check primary paths in Chromium and WebKit. Include 320 px, both sides of breakpoints, 200% zoom, long titles and first-screen related access in focus mode. Protection simulations may return only a programmatic leak verdict. Never inspect or share protected images, traces or sample text.
+Select V, F and D cases under the [roadmap](../../../docs/12-implementation-roadmap.md). Test 1440×900, 900×1024 and 390×844 in both themes. Cross-check primary paths in Chromium and WebKit. Include 320 px, both sides of breakpoints, 200% zoom, long titles and first-screen related access in focus mode. Protection simulations may return only a programmatic leak verdict. Never inspect or share protected images, traces or sample text.
 
 ## Execute and inspect
 
@@ -25,7 +25,7 @@ Select V, F and D cases under the [roadmap](../../docs/12-implementation-roadmap
 Show key screenshots directly in this conversation. Link locally to remaining originals and the results index. Include build, case, viewport, theme, mode, actual results, inspection findings, untested items and reasons. Missing, uninspected or unshared images preclude completion.
 
 - For initial references and intentional layout changes explain planned changes and stable regions. Wait for user confirmation of specific candidates before replacing references or marking visual acceptance.
-- For other iterations verify against approved references and share without additional approval. Repair unexpected differences and retest. Report functional success and pending visual approval separately. Follow the [M1 dependency exception](../../plans/M1-reader.md) only for independent work. Never approve a baseline through a task status change.
+- For other iterations verify against approved references and share without additional approval. Repair unexpected differences and retest. Report functional success and pending visual approval separately. Follow the [M1 dependency exception](../../../plans/M1-reader.md) only for independent work. Never approve a baseline through a task status change.
 
 ## Final checks
 

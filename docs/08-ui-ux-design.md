@@ -56,4 +56,4 @@ Assign one positioning owner per navigation. Determine intent and target, apply 
 
 ## Verification
 
-Follow [13](13-acceptance-criteria.md) and [UI verification](../skills/ui-verification/SKILL.md). Compare shared controls at equal dimensions across home, article and list. A successful click or attractive single page cannot establish stability.
+Follow [13](13-acceptance-criteria.md) and [UI verification](../skills/development/ui-verification/SKILL.md). Compare shared controls at equal dimensions across home, article and list. A successful click or attractive single page cannot establish stability.

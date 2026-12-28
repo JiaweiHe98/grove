@@ -320,6 +320,17 @@ export function verifyPlan(docs: Documents) {
     tasks.slice(0, -1).every((task) => ancestors.get("M5-04")!.has(task)),
     "Release must depend on every task",
   );
+  const active = [...seen]
+    .filter(([, state]) => !unstarted(state) && state !== "DONE")
+    .map(([id]) => id);
+  const listed = dashboard
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith("**Active tasks**"));
+  assert.deepEqual(
+    listed,
+    ["**Active tasks** — " + (active.join(", ") || "none") + "."],
+    "Active task summary",
+  );
   const next = dashboard.match(/^\*\*Next task\*\* — (M\d-\d\d|none)\./m)?.[1];
   const complete = tasks.every((id) => seen.get(id) === "DONE");
   assert(

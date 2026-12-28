@@ -38,6 +38,10 @@ function fixture(lastDone: string, pending: string[] = [], next = "none") {
     /^\*\*Next task\*\* — .*$/m,
     "**Next task** — " + next + ".",
   );
+  docs[dashboard] = docs[dashboard]!.replace(
+    /^\*\*Active tasks\*\* — .*$/m,
+    "**Active tasks** — " + (pending.join(", ") || "none") + ".",
+  );
   for (const path of Object.keys(docs).filter((p) => p.startsWith("plans/M"))) {
     const phase = path.slice(6, 8);
     const states: string[] = [];
@@ -124,8 +128,19 @@ test("DONE requires evidence even on the first task", () => {
 test.each([
   [roadmap, "F04, D01–D03, D26–D27", "F99", "Unknown case"],
   ["plans/M5-release.md", "| M5-04 |", "| omitted |", "Task inventory"],
+  [
+    dashboard,
+    "**Active tasks** — none.",
+    "**Active tasks** — M0-01.",
+    "Active task summary",
+  ],
   [dashboard, "| Complete |", "| Not started |", "Dashboard"],
-  [dashboard, "— none.", "— M0-01.", "Stale next task"],
+  [
+    dashboard,
+    "**Next task** — none.",
+    "**Next task** — M0-01.",
+    "Stale next task",
+  ],
   [matrix, "| D39 |", "| omitted |", "coverage"],
   [
     matrix,
@@ -192,4 +207,26 @@ test("the personal branch cannot bypass the M1 gate", () => {
     "M1-03",
   );
   expect(() => verifyPlan(docs)).toThrow(/M3-01 must follow M1-04/);
+});
+
+test("an interrupted task stays visible and can resume from its record", () => {
+  const docs = fixture("M0-01", [], "M0-02");
+  docs["plans/M0-foundation.md"] = docs["plans/M0-foundation.md"]!.replace(
+    "M0-02 | READY",
+    "M0-02 | BLOCKED",
+  );
+  docs[dashboard] = docs[dashboard]!.replace(
+    "**Active tasks** — none.",
+    "**Active tasks** — M0-02.",
+  );
+  docs[recordPath("M0-02")] =
+    "# M0-02\nScope: Synthetic check\nRollback: Restore prior inputs\nNext: Repeat install\nBlocker: Missing fixture";
+  verifyPlan(docs);
+  docs["plans/M0-foundation.md"] = docs["plans/M0-foundation.md"]!.replace(
+    "M0-02 | BLOCKED",
+    "M0-02 | IN PROGRESS",
+  );
+  docs[recordPath("M0-02")] =
+    docs[recordPath("M0-02")]!.split("\nBlocker:")[0]!;
+  verifyPlan(docs);
 });
