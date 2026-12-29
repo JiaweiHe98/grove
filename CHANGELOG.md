@@ -8,6 +8,8 @@
 
 ### Development
 
+- Upgrade CI workflow checkout and Node setup actions to v7 for SHA-256 repository and Node 24 runner support.
+
 - Align the offline preview with the six note categories, shared editor, highlights, outcomes and recovery flows. Add reader tools and document the remaining simulation limits.
 
 - Add an offline Grove tab icon and replace browser selects throughout the preview with keyboard-accessible custom dropdowns.
