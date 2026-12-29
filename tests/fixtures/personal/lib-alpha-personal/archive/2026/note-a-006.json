@@ -1,0 +1,32 @@
+{
+  "agentKeepOut": false,
+  "anchor": {
+    "contentVersion": "sha256:9f0fb0e39a08d3d57a03e0193b61c8ab439e9ae09b58bd72650f8020708cf78b",
+    "scope": "article",
+    "textVersion": "1.0.0"
+  },
+  "archiveYear": "2026",
+  "articleId": "kb-aperture",
+  "attachmentState": "Attached",
+  "body": "Clarify monochromatic assumption in caption.",
+  "category": "Correction",
+  "createdAt": "2026-12-28T12:00:00Z",
+  "initialAnchor": {
+    "contentVersion": "sha256:9f0fb0e39a08d3d57a03e0193b61c8ab439e9ae09b58bd72650f8020708cf78b",
+    "scope": "article",
+    "textVersion": "1.0.0"
+  },
+  "libraryId": "lib-alpha",
+  "noteId": "note-a-006",
+  "processingState": "Archived",
+  "resolution": {
+    "batchId": "pbatch-001",
+    "knowledgeCommitRef": "synthetic-commit-0001",
+    "noteId": "note-a-006",
+    "processedAt": "2026-12-28T12:00:00Z",
+    "resultSummary": "Updated note callout wording."
+  },
+  "revision": 2,
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T12:00:00Z"
+}

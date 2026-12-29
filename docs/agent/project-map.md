@@ -10,7 +10,7 @@
 | Workflows | [Skill instructions](../../skills/AGENTS.md) and [registry](../../skills/README.md) | Reusable procedures and operator readiness |
 | Contributor tooling | [Tooling instructions](../../tooling/AGENTS.md), [plan validator](../../tooling/plan.ts), [boundary checker](../../tooling/boundaries.ts), [contract tests](../../tooling/contracts.test.ts), [agent checks](../../tooling/agents.test.ts), [plan tests](../../tooling/plan.test.ts) and [boundary tests](../../tooling/boundaries.test.ts) | Validate public documentation, synthetic progress transitions and module import boundaries |
 | Verification | [Scripts](../../package.json), [CI](../../.github/workflows/verify.yml), [ADR 0002](../decisions/0002-package-layout-and-boundaries.md) and [ADR 0003](../decisions/0003-reader-navigation-and-static-sharding.md) | Run contributor checks with `pnpm verify` and record architecture decisions |
-| Tests and fixtures | [Test instructions](../../tests/AGENTS.md), [frozen expectations](../../tests/expectations/README.md) and [frozen schemas](../../tests/schemas/README.md) | Synthetic expectation sets, frozen v1 schemas, browser TS isolation and smoke controls |
+| Tests and fixtures | [Test instructions](../../tests/AGENTS.md), [frozen expectations](../../tests/expectations/README.md), [frozen schemas](../../tests/schemas/README.md) and [synthetic libraries](../../tests/fixtures/README.md) | Synthetic expectation sets, frozen v1 schemas, browser TS isolation, smoke controls and dual reproducible test libraries |
 | Design preview | [Preview guide](../../prototypes/AGENTS.md) and [comparison](../../prototypes/design-review.md) | Standalone offline style and interaction mockup, non-authoritative |
 
 ## Planned product modules

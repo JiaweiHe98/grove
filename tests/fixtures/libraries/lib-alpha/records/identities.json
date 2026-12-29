@@ -1,0 +1,46 @@
+{
+  "assets": [
+    {
+      "assetId": "asset-slit",
+      "digest": "sha256:1a874ec18be1f9c7ebbd418cfbb09d57b450a525a19ae601ab63f03480aa1bd1",
+      "referringArticleIds": [
+        "kb-aperture"
+      ],
+      "relativePath": "content/optics/assets/slit.svg",
+      "resourceVersion": "sha256:1a874ec18be1f9c7ebbd418cfbb09d57b450a525a19ae601ab63f03480aa1bd1"
+    },
+    {
+      "assetId": "asset-lens-diagram",
+      "digest": "sha256:834bfe219ef4154834c096e3d788ca21b13f57d64e86a70c1823f8ca4d53527c",
+      "referringArticleIds": [
+        "kb-lens-guide"
+      ],
+      "relativePath": "content/optics/lens-guide/assets/lens-diagram.svg",
+      "resourceVersion": "sha256:834bfe219ef4154834c096e3d788ca21b13f57d64e86a70c1823f8ca4d53527c"
+    }
+  ],
+  "libraryId": "lib-alpha",
+  "retiredArticles": [
+    {
+      "approvalBasis": "synthetic-m0-03",
+      "articleId": "kb-retired-01",
+      "formerUrl": "/a/kb-retired-01/",
+      "replacementArticleId": "kb-aperture",
+      "retiredAt": "2026-12-28T12:00:00Z"
+    },
+    {
+      "articleId": "kb-retired-02",
+      "formerUrl": "/a/kb-retired-02/",
+      "retiredAt": "2026-12-28T12:00:00Z"
+    }
+  ],
+  "schemaVersion": 1,
+  "sectionMappings": [
+    {
+      "articleId": "kb-aperture",
+      "confirmationBasis": "synthetic-m0-03",
+      "newFragment": "light-path",
+      "oldFragment": "old-slit"
+    }
+  ]
+}

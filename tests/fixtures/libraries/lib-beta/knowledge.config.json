@@ -1,0 +1,16 @@
+{
+  "articleFormatVersion": 1,
+  "libraryId": "lib-beta",
+  "name": "Library",
+  "readingParameters": {
+    "codeNonBlankLinesPerMin": 30,
+    "complexFigureSeconds": 30,
+    "displayMathSeconds": 12,
+    "enWordsPerMin": 220,
+    "frWordsPerMin": 180,
+    "ordinaryFigureSeconds": 15,
+    "version": 1,
+    "zhCharsPerMin": 350
+  },
+  "schemaVersion": 1
+}

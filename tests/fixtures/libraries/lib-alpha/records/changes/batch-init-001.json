@@ -1,0 +1,37 @@
+{
+  "batchId": "batch-init-001",
+  "events": [
+    {
+      "affectedArticleIds": [
+        "kb-aperture"
+      ],
+      "batchId": "batch-init-001",
+      "eventId": "ev-alpha-aperture",
+      "kind": "Added",
+      "promotesReaderUpdate": true,
+      "subjectId": "kb-aperture",
+      "subjectType": "article",
+      "summary": "Initial synthetic publication of aperture guide",
+      "time": "2026-12-28T12:00:00Z",
+      "visibility": "public"
+    },
+    {
+      "affectedArticleIds": [
+        "kb-bayes-mixed"
+      ],
+      "batchId": "batch-init-001",
+      "eventId": "ev-alpha-bayes-mixed",
+      "kind": "Added",
+      "promotesReaderUpdate": true,
+      "subjectId": "kb-bayes-mixed",
+      "subjectType": "article",
+      "summary": "Initial synthetic publication of trilingual Bayes note",
+      "time": "2026-12-28T12:00:00Z",
+      "visibility": "public"
+    }
+  ],
+  "libraryId": "lib-alpha",
+  "recordedAt": "2026-12-28T12:00:00Z",
+  "repositoryKind": "knowledge",
+  "schemaVersion": 1
+}

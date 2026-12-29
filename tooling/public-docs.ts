@@ -27,6 +27,7 @@ const files = [
   "prototypes/design-review.md",
   "tests/expectations/README.md",
   "tests/schemas/README.md",
+  "tests/fixtures/README.md",
   ...globSync([
     "docs/**/*.md",
     "plans/**/*.md",
@@ -45,6 +46,8 @@ const mappedFiles = new Set(
     ".github/workflows/verify.yml",
     "prototypes/index.html",
     "tests/fixture-smoke.test.ts",
+    "tests/fixtures/generate-libraries.ts",
+    "tests/fixtures/manifests/libraries-manifest.json",
     ...globSync([
       "tooling/*.ts",
       "tests/expectations/*.json",

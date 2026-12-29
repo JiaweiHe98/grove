@@ -1,0 +1,23 @@
+{
+  "batchId": "batch-beta-001",
+  "events": [
+    {
+      "affectedArticleIds": [
+        "kb-aperture"
+      ],
+      "batchId": "batch-beta-001",
+      "eventId": "ev-beta-aperture",
+      "kind": "Added",
+      "promotesReaderUpdate": true,
+      "subjectId": "kb-aperture",
+      "subjectType": "article",
+      "summary": "Initial synthetic publication of acoustic port aperture",
+      "time": "2026-12-28T12:00:00Z",
+      "visibility": "public"
+    }
+  ],
+  "libraryId": "lib-beta",
+  "recordedAt": "2026-12-28T12:00:00Z",
+  "repositoryKind": "knowledge",
+  "schemaVersion": 1
+}

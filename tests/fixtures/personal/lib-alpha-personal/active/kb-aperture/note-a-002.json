@@ -1,0 +1,39 @@
+{
+  "agentKeepOut": false,
+  "anchor": {
+    "contentVersion": "sha256:9f0fb0e39a08d3d57a03e0193b61c8ab439e9ae09b58bd72650f8020708cf78b",
+    "endBlockId": "blk-2",
+    "endOffset": 47,
+    "prefixContext": "A ",
+    "scope": "selection",
+    "selectedText": "narrower slit produces a wider central fringe",
+    "startBlockId": "blk-2",
+    "startOffset": 2,
+    "suffixContext": ", and every",
+    "textVersion": "1.0.0"
+  },
+  "articleId": "kb-aperture",
+  "attachmentState": "Attached",
+  "body": "",
+  "category": "Bookmark",
+  "createdAt": "2026-12-28T12:00:00Z",
+  "highlightColor": "Yellow",
+  "initialAnchor": {
+    "contentVersion": "sha256:9f0fb0e39a08d3d57a03e0193b61c8ab439e9ae09b58bd72650f8020708cf78b",
+    "endBlockId": "blk-2",
+    "endOffset": 47,
+    "prefixContext": "A ",
+    "scope": "selection",
+    "selectedText": "narrower slit produces a wider central fringe",
+    "startBlockId": "blk-2",
+    "startOffset": 2,
+    "suffixContext": ", and every",
+    "textVersion": "1.0.0"
+  },
+  "libraryId": "lib-alpha",
+  "noteId": "note-a-002",
+  "processingState": "Active",
+  "revision": 1,
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T12:00:00Z"
+}

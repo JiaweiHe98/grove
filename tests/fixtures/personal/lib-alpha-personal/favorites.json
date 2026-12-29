@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "articleId": "kb-aperture",
+      "favoritedAt": "2026-12-28T12:00:00Z",
+      "revision": 1
+    },
+    {
+      "articleId": "kb-retired-01",
+      "favoritedAt": "2026-12-28T12:00:00Z",
+      "retired": true,
+      "revision": 2
+    }
+  ],
+  "libraryId": "lib-alpha",
+  "revision": 2,
+  "schemaVersion": 1
+}

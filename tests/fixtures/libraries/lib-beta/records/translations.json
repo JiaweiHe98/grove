@@ -1,0 +1,25 @@
+{
+  "groups": [
+    {
+      "categoryPath": "acoustics",
+      "groupId": "tg-resonance",
+      "members": [
+        {
+          "articleId": "kb-resonance-en",
+          "isPrimary": true,
+          "language": "en",
+          "lastReviewedSourceVersion": "sha256:c41bc06576a0b4a3ad2600050a4024cad32ca29a2ff4a796ec34f9b9da5973a3"
+        },
+        {
+          "articleId": "kb-resonance-fr",
+          "isPrimary": false,
+          "language": "fr",
+          "lastReviewedSourceVersion": "sha256:c41bc06576a0b4a3ad2600050a4024cad32ca29a2ff4a796ec34f9b9da5973a3"
+        }
+      ],
+      "primaryArticleId": "kb-resonance-en"
+    }
+  ],
+  "libraryId": "lib-beta",
+  "schemaVersion": 1
+}

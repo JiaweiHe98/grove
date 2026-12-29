@@ -1,0 +1,27 @@
+{
+  "batchId": "pbatch-001",
+  "events": [
+    {
+      "affectedArticleIds": [
+        "kb-aperture"
+      ],
+      "batchId": "pbatch-001",
+      "eventId": "ev-pbatch-001",
+      "kind": "Updated",
+      "subjectId": "pbatch-001",
+      "subjectType": "personal-snapshot",
+      "summary": "Aggregate synthetic snapshot counts only",
+      "time": "2026-12-28T12:00:00Z",
+      "visibility": "private"
+    }
+  ],
+  "libraryId": "lib-alpha",
+  "recordedAt": "2026-12-28T12:00:00Z",
+  "repositoryKind": "personal",
+  "schemaVersion": 1,
+  "snapshotSummary": {
+    "added": 4,
+    "archived": 2,
+    "updated": 1
+  }
+}

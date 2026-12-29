@@ -1,0 +1,17 @@
+{
+  "articleFormatVersion": 1,
+  "basePath": "/nested-forbidden",
+  "libraryId": "INVALID_UPPER",
+  "name": "Library",
+  "readingParameters": {
+    "codeNonBlankLinesPerMin": 30,
+    "complexFigureSeconds": 30,
+    "displayMathSeconds": 12,
+    "enWordsPerMin": 220,
+    "frWordsPerMin": 220,
+    "ordinaryFigureSeconds": 15,
+    "version": 1,
+    "zhCharsPerMin": 350
+  },
+  "schemaVersion": 1
+}

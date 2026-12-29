@@ -1,0 +1,56 @@
+{
+  "groups": [
+    {
+      "categoryPath": "optics",
+      "groupId": "tg-dof",
+      "members": [
+        {
+          "articleId": "kb-depth-zh",
+          "isPrimary": true,
+          "language": "zh",
+          "lastReviewedSourceVersion": "sha256:07b45ae1faedae190fcd3a72fea8996dd089ea5e681e82900f77192d91612f97"
+        },
+        {
+          "articleId": "kb-depth-en",
+          "isPrimary": false,
+          "language": "en",
+          "lastReviewedSourceVersion": "sha256:07b45ae1faedae190fcd3a72fea8996dd089ea5e681e82900f77192d91612f97"
+        },
+        {
+          "articleId": "kb-depth-fr",
+          "isPrimary": false,
+          "language": "fr",
+          "lastReviewedSourceVersion": "sha256:07b45ae1faedae190fcd3a72fea8996dd089ea5e681e82900f77192d91612f97"
+        }
+      ],
+      "primaryArticleId": "kb-depth-zh"
+    },
+    {
+      "categoryPath": "probability",
+      "groupId": "tg-bayes",
+      "members": [
+        {
+          "articleId": "kb-bayes-zh",
+          "isPrimary": true,
+          "language": "zh",
+          "lastReviewedSourceVersion": "sha256:19df98c61ce698587ac269713ca5010fe786c8f3352a119df8e0400f5d12a5a0"
+        },
+        {
+          "articleId": "kb-bayes-en",
+          "isPrimary": false,
+          "language": "en",
+          "lastReviewedSourceVersion": "sha256:19df98c61ce698587ac269713ca5010fe786c8f3352a119df8e0400f5d12a5a0"
+        },
+        {
+          "articleId": "kb-bayes-fr",
+          "isPrimary": false,
+          "language": "fr",
+          "lastReviewedSourceVersion": "sha256:19df98c61ce698587ac269713ca5010fe786c8f3352a119df8e0400f5d12a5a0"
+        }
+      ],
+      "primaryArticleId": "kb-bayes-zh"
+    }
+  ],
+  "libraryId": "lib-alpha",
+  "schemaVersion": 1
+}

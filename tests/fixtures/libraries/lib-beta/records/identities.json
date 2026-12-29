@@ -1,0 +1,17 @@
+{
+  "assets": [
+    {
+      "assetId": "asset-beta-wave",
+      "digest": "sha256:ad5b0dfb40c2616aa09eb80132527f6ba777ce4640651b355b855cb994b4fb78",
+      "referringArticleIds": [
+        "kb-aperture"
+      ],
+      "relativePath": "content/acoustics/assets/wave.svg",
+      "resourceVersion": "sha256:ad5b0dfb40c2616aa09eb80132527f6ba777ce4640651b355b855cb994b4fb78"
+    }
+  ],
+  "libraryId": "lib-beta",
+  "retiredArticles": [],
+  "schemaVersion": 1,
+  "sectionMappings": []
+}

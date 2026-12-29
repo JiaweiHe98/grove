@@ -1,0 +1,24 @@
+{
+  "agentKeepOut": false,
+  "anchor": {
+    "contentVersion": "sha256:9f0fb0e39a08d3d57a03e0193b61c8ab439e9ae09b58bd72650f8020708cf78b",
+    "scope": "article",
+    "textVersion": "1.0.0"
+  },
+  "articleId": "kb-aperture",
+  "attachmentState": "Attached",
+  "body": "Add an extra numeric stop comparison table.",
+  "category": "Improvement",
+  "createdAt": "2026-12-28T12:00:00Z",
+  "initialAnchor": {
+    "contentVersion": "sha256:9f0fb0e39a08d3d57a03e0193b61c8ab439e9ae09b58bd72650f8020708cf78b",
+    "scope": "article",
+    "textVersion": "1.0.0"
+  },
+  "libraryId": "lib-alpha",
+  "noteId": "note-a-004",
+  "processingState": "Withdrawn",
+  "revision": 2,
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T12:00:00Z"
+}

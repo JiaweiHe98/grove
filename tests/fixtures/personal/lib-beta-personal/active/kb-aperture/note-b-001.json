@@ -1,0 +1,24 @@
+{
+  "agentKeepOut": false,
+  "anchor": {
+    "contentVersion": "sha256:2e31a280b940cc1c2eb7ccc3f45e5e314a9717b1bb4957b4d1dbe0208b29e62a",
+    "scope": "article",
+    "textVersion": "1.0.0"
+  },
+  "articleId": "kb-aperture",
+  "attachmentState": "Attached",
+  "body": "Verify Beta personal note stays isolated from Alpha kb-aperture.",
+  "category": "Question",
+  "createdAt": "2026-12-28T12:00:00Z",
+  "initialAnchor": {
+    "contentVersion": "sha256:2e31a280b940cc1c2eb7ccc3f45e5e314a9717b1bb4957b4d1dbe0208b29e62a",
+    "scope": "article",
+    "textVersion": "1.0.0"
+  },
+  "libraryId": "lib-beta",
+  "noteId": "note-b-001",
+  "processingState": "Active",
+  "revision": 1,
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T12:00:00Z"
+}

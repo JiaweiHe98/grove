@@ -1,0 +1,303 @@
+{
+  "fileCount": 59,
+  "files": [
+    {
+      "byteCount": 212,
+      "relativePath": "controls/invalid-published/broken-link.md",
+      "sha256": "sha256:5ae3e4f1d4c90dc52da37eb748cf5934e5c71a08c7e2c596d9edefcad31b04e1"
+    },
+    {
+      "byteCount": 154,
+      "relativePath": "controls/invalid-published/duplicate-id-a.md",
+      "sha256": "sha256:5ea392ceab5e79bdf4d81314f7095b5cc3ec2a7901df41f0f9edf93757f81546"
+    },
+    {
+      "byteCount": 155,
+      "relativePath": "controls/invalid-published/duplicate-id-b.md",
+      "sha256": "sha256:6ed62363e7508f211bd5c58be0668266508670666592bbbd165d7979487e2b93"
+    },
+    {
+      "byteCount": 397,
+      "relativePath": "controls/invalid-published/invalid-knowledge-config.json",
+      "sha256": "sha256:b375ba48b604740f1d5130b5d1491385becab5de4e1b169d11279909d101a93e"
+    },
+    {
+      "byteCount": 289,
+      "relativePath": "controls/invalid-published/malformed-aliases.md",
+      "sha256": "sha256:4c2329c8b50f6ebadcde916decd0ba26fb2e5906e187512ad78530d8378d05c3"
+    },
+    {
+      "byteCount": 217,
+      "relativePath": "controls/invalid-published/missing-image.md",
+      "sha256": "sha256:651b78022fc53aba5f43ad8e6a3b403eb347a697a691249cff25448166b5f817"
+    },
+    {
+      "byteCount": 209,
+      "relativePath": "controls/invalid-published/path-escape.md",
+      "sha256": "sha256:bde57a5e41aa7f06e0698d6c280fc84ed55b73b0394383e4cc6f322b52195659"
+    },
+    {
+      "byteCount": 265,
+      "relativePath": "libraries/lib-alpha/archive/knowledge/kb-retired-01/retired.md",
+      "sha256": "sha256:60066d3a068bfb22f7499533c09d25ba41e04cbbaf9bd12f394ab9f3bdfda83c"
+    },
+    {
+      "byteCount": 335,
+      "relativePath": "libraries/lib-alpha/content/field-notes/out-of-scope-partner.md",
+      "sha256": "sha256:a29252a50473e280e9db0babbe909cd6bc58a42faede58ea2a71633a58e22ec7"
+    },
+    {
+      "byteCount": 323,
+      "relativePath": "libraries/lib-alpha/content/field-notes/shared-title.md",
+      "sha256": "sha256:6319488c1ccd65cf1353d650458d37a5556c04e42671d13e8ca2958a70974991"
+    },
+    {
+      "byteCount": 237,
+      "relativePath": "libraries/lib-alpha/content/index.md",
+      "sha256": "sha256:0048d0ecc6d93bcb9c02dfc914616c1941d7770c1a529b373def3ae36a49a850"
+    },
+    {
+      "byteCount": 1348,
+      "relativePath": "libraries/lib-alpha/content/optics/aperture.md",
+      "sha256": "sha256:9f0fb0e39a08d3d57a03e0193b61c8ab439e9ae09b58bd72650f8020708cf78b"
+    },
+    {
+      "byteCount": 516,
+      "relativePath": "libraries/lib-alpha/content/optics/assets/slit.svg",
+      "sha256": "sha256:1a874ec18be1f9c7ebbd418cfbb09d57b450a525a19ae601ab63f03480aa1bd1"
+    },
+    {
+      "byteCount": 357,
+      "relativePath": "libraries/lib-alpha/content/optics/depth-of-field-en.md",
+      "sha256": "sha256:20929a56bcbcef69a3d57efbdc30fcfde6eaab252907b105b2e5c8dd6a38b9d4"
+    },
+    {
+      "byteCount": 382,
+      "relativePath": "libraries/lib-alpha/content/optics/depth-of-field-fr.md",
+      "sha256": "sha256:c79368394f32cdd70f1a821b996995e2d7f7305a043fe970838a50d2adc380f9"
+    },
+    {
+      "byteCount": 402,
+      "relativePath": "libraries/lib-alpha/content/optics/depth-of-field-zh.md",
+      "sha256": "sha256:0008412ec63b500f06a0d57d479b8bc5875e577fae49115b5928c1e2e75e3e53"
+    },
+    {
+      "byteCount": 6102,
+      "relativePath": "libraries/lib-alpha/content/optics/exposure-quick.md",
+      "sha256": "sha256:1d1a741965a7407e993627b168fbd494bd638eec5809d42bb8c0104cc9339319"
+    },
+    {
+      "byteCount": 321,
+      "relativePath": "libraries/lib-alpha/content/optics/index.md",
+      "sha256": "sha256:75dd3204cc9de6f1c725fc9871a85bb2b59da89657bf8bcbb4438532fa875ddc"
+    },
+    {
+      "byteCount": 520,
+      "relativePath": "libraries/lib-alpha/content/optics/lens-guide/assets/lens-diagram.svg",
+      "sha256": "sha256:834bfe219ef4154834c096e3d788ca21b13f57d64e86a70c1823f8ca4d53527c"
+    },
+    {
+      "byteCount": 10431,
+      "relativePath": "libraries/lib-alpha/content/optics/lens-guide/index.md",
+      "sha256": "sha256:ba9e9b012a6630843e448f8fe0d275c02b58f057576156dc0b9cef66151e795c"
+    },
+    {
+      "byteCount": 356,
+      "relativePath": "libraries/lib-alpha/content/probability/bayes-en.md",
+      "sha256": "sha256:fe4e0797ef45ac5b6d1e3fa7976d38645b80cbc0b664cbd778721bc9292bdb67"
+    },
+    {
+      "byteCount": 409,
+      "relativePath": "libraries/lib-alpha/content/probability/bayes-fr.md",
+      "sha256": "sha256:eced174c31ef435691160d67d578b6f07556c856053258e74988761668a97e49"
+    },
+    {
+      "byteCount": 354,
+      "relativePath": "libraries/lib-alpha/content/probability/bayes-zh.md",
+      "sha256": "sha256:348054063e1fc0d8a82ab248dc5dceb8c8cb408803227327b487fbb65a3c00d2"
+    },
+    {
+      "byteCount": 291,
+      "relativePath": "libraries/lib-alpha/content/probability/index.md",
+      "sha256": "sha256:3e32742ad61f08c37d93eae377298c15be686171875cd00abddf48f0771881b1"
+    },
+    {
+      "byteCount": 305,
+      "relativePath": "libraries/lib-alpha/content/probability/shared-title.md",
+      "sha256": "sha256:447445d8d7726d00b2c7dce2b45297670dd80b7e88c68f6e154667075de12ed1"
+    },
+    {
+      "byteCount": 529,
+      "relativePath": "libraries/lib-alpha/content/probability/trilingual-bayes.md",
+      "sha256": "sha256:d24d5b7b00ae8ff830ff93ed41639309cc807567d5cb2cf0b9c02748528ff80f"
+    },
+    {
+      "byteCount": 336,
+      "relativePath": "libraries/lib-alpha/drafts/missing-image-draft.md",
+      "sha256": "sha256:e32b2eb9215b6de5ef290d2aeb2f30e1bd28d549d2a8abcd00936e3c5095abd3"
+    },
+    {
+      "byteCount": 6212,
+      "relativePath": "libraries/lib-alpha/drafts/overlong-draft.md",
+      "sha256": "sha256:b2084c7e2213e2f4b8aa0cac0c28af2bcee9b3f0424ab08fcf1edeab1b09bd48"
+    },
+    {
+      "byteCount": 89,
+      "relativePath": "libraries/lib-alpha/drop-off/batch-001/loose-note-a.md",
+      "sha256": "sha256:c64a397d6e6772d36ebee388c158dda350dcaebba4beb52caf4c338c1a22f018"
+    },
+    {
+      "byteCount": 93,
+      "relativePath": "libraries/lib-alpha/drop-off/batch-001/loose-note-b.md",
+      "sha256": "sha256:b99aa13004480c0fd81aee94b069a74a8dd891de8d9046a119b7b22e4a8eadca"
+    },
+    {
+      "byteCount": 519,
+      "relativePath": "libraries/lib-alpha/drop-off/batch-001/shared-diagram.svg",
+      "sha256": "sha256:ddf9420f6a7f46cfdc1b33ff8b21ec086d9c155bb98224deee3d00f59eec4f0f"
+    },
+    {
+      "byteCount": 76,
+      "relativePath": "libraries/lib-alpha/drop-off/batch-001/unrelated-note.md",
+      "sha256": "sha256:d4938d183fde1ee9cae14b6d1cca1f3123ef2e62a4f6f0c86dd5da1289bf7005"
+    },
+    {
+      "byteCount": 358,
+      "relativePath": "libraries/lib-alpha/knowledge.config.json",
+      "sha256": "sha256:e9c85b946caa4b4ef77b4ca73af91d2853cf964511914891749a7f19c8035b14"
+    },
+    {
+      "byteCount": 805,
+      "relativePath": "libraries/lib-alpha/records/approvals/scope-field-only.json",
+      "sha256": "sha256:77ce09e24fbfae9812489ea2719b8c9bedda6af0a33f1c3388dbb54b54aa3452"
+    },
+    {
+      "byteCount": 1005,
+      "relativePath": "libraries/lib-alpha/records/changes/batch-init-001.json",
+      "sha256": "sha256:8a2e80a7df8746f6288b9a163bd2d67acef7b3b2a33c9b02ce06f663e0e1b6cf"
+    },
+    {
+      "byteCount": 493,
+      "relativePath": "libraries/lib-alpha/records/exceptions/kb-lens-guide.json",
+      "sha256": "sha256:5f5f56ebfba4f9c37c069792bd5873e12b9d1a04d4409be7c2654d3a310f545d"
+    },
+    {
+      "byteCount": 1367,
+      "relativePath": "libraries/lib-alpha/records/identities.json",
+      "sha256": "sha256:dce2d3e2ea2c2c4a149bff1cc3b2c3b008cf39d0d082e4b0e8ee1d0ebe5eb777"
+    },
+    {
+      "byteCount": 1110,
+      "relativePath": "libraries/lib-alpha/records/sources/batch-001.json",
+      "sha256": "sha256:0ca46c265296fce55763059972fbcf4a5ba8548706a7844c512f31f260697791"
+    },
+    {
+      "byteCount": 1734,
+      "relativePath": "libraries/lib-alpha/records/translations.json",
+      "sha256": "sha256:c05a00d5debafbed78d0fbe5723040bb6004b5a4dbfb944ce23fc67a8116d6a6"
+    },
+    {
+      "byteCount": 296,
+      "relativePath": "libraries/lib-alpha/sharing/kb-shared-title-field/scope-field-only/rev-1/shared-title.md",
+      "sha256": "sha256:9a4a94a5c1927c8d79efb10ba7f63eadeaf6af1cf55ea1a6b3006fd30244b8df"
+    },
+    {
+      "byteCount": 370,
+      "relativePath": "libraries/lib-beta/content/acoustics/aperture.md",
+      "sha256": "sha256:2e31a280b940cc1c2eb7ccc3f45e5e314a9717b1bb4957b4d1dbe0208b29e62a"
+    },
+    {
+      "byteCount": 523,
+      "relativePath": "libraries/lib-beta/content/acoustics/assets/wave.svg",
+      "sha256": "sha256:ad5b0dfb40c2616aa09eb80132527f6ba777ce4640651b355b855cb994b4fb78"
+    },
+    {
+      "byteCount": 386,
+      "relativePath": "libraries/lib-beta/content/acoustics/mixed-bayes.md",
+      "sha256": "sha256:47b60bf6f4fbbdce75948df03659e4a067049870668220b10f00bdb5841d3582"
+    },
+    {
+      "byteCount": 330,
+      "relativePath": "libraries/lib-beta/content/acoustics/resonance-en.md",
+      "sha256": "sha256:5cda01bb68f13f7128cb36afe070ffe0506fa8b4673c242916ddac7d730675de"
+    },
+    {
+      "byteCount": 364,
+      "relativePath": "libraries/lib-beta/content/acoustics/resonance-fr.md",
+      "sha256": "sha256:b822ac19d213661255683e8788452f579acb314dc189f604a0ea7f706bdac54f"
+    },
+    {
+      "byteCount": 357,
+      "relativePath": "libraries/lib-beta/knowledge.config.json",
+      "sha256": "sha256:27294ee17f7b1ddc341fe517b5fafca0ed9b5a29d3fef9e6d5678ae91c52f37a"
+    },
+    {
+      "byteCount": 588,
+      "relativePath": "libraries/lib-beta/records/changes/batch-beta-001.json",
+      "sha256": "sha256:cbdaaba567d8f12a45d1090e76f0b4588df8be20aa8b7466e1fd23661c8964a8"
+    },
+    {
+      "byteCount": 480,
+      "relativePath": "libraries/lib-beta/records/identities.json",
+      "sha256": "sha256:b5b48cbf7584e64e4f5f44384259e10e86c26d0019beb0f971d0f5712835126f"
+    },
+    {
+      "byteCount": 689,
+      "relativePath": "libraries/lib-beta/records/translations.json",
+      "sha256": "sha256:fe98c5f391380971b55db4e9129ade88f423090ccfe07b217f8cc29a60958590"
+    },
+    {
+      "byteCount": 736,
+      "relativePath": "personal/lib-alpha-personal/active/kb-aperture/note-a-001.json",
+      "sha256": "sha256:3eadbf9858b60fd5ec81b916561e38da4bbc5ba5faf432aa066c72452652a27f"
+    },
+    {
+      "byteCount": 1170,
+      "relativePath": "personal/lib-alpha-personal/active/kb-aperture/note-a-002.json",
+      "sha256": "sha256:18a291612a7e03c84e1b3347af9bf31e1e5af6808bf13dfbc6c359bc734dab52"
+    },
+    {
+      "byteCount": 745,
+      "relativePath": "personal/lib-alpha-personal/active/kb-aperture/note-a-003.json",
+      "sha256": "sha256:b5cf8c272e14a8b2685483acea2f03c8e36d170726cf0dc30bd20870da65c5d4"
+    },
+    {
+      "byteCount": 960,
+      "relativePath": "personal/lib-alpha-personal/archive/2026/note-a-005.json",
+      "sha256": "sha256:713eac48aea239a7f5ae4c1e7f01da9c1fad46e31a2559a5a3326290c79464a7"
+    },
+    {
+      "byteCount": 974,
+      "relativePath": "personal/lib-alpha-personal/archive/2026/note-a-006.json",
+      "sha256": "sha256:57d391c8dd7fdf63c7ece7fecc92e10bd86142dca36456ed25b4a5357a3c7dfe"
+    },
+    {
+      "byteCount": 336,
+      "relativePath": "personal/lib-alpha-personal/favorites.json",
+      "sha256": "sha256:b8345bb2e6102345f9aa74154a1ce8448777f41a51c2fcb310eb96c1c64a6e1f"
+    },
+    {
+      "byteCount": 618,
+      "relativePath": "personal/lib-alpha-personal/records/changes/pbatch-001.json",
+      "sha256": "sha256:09f87fd4a680a34d205203e59f6c8de14959a48206f540bcd23a59bb4c783009"
+    },
+    {
+      "byteCount": 723,
+      "relativePath": "personal/lib-alpha-personal/withdrawn/kb-aperture/note-a-004.json",
+      "sha256": "sha256:5c261f663e286e1362844617295b1141105df49b7359ddf4fc0234992bf79f3d"
+    },
+    {
+      "byteCount": 737,
+      "relativePath": "personal/lib-beta-personal/active/kb-aperture/note-b-001.json",
+      "sha256": "sha256:4d179bcaa1ef236d8d66f34cea45ba46cee8813ea117145a6d55f055b2de4b38"
+    },
+    {
+      "byteCount": 198,
+      "relativePath": "personal/lib-beta-personal/favorites.json",
+      "sha256": "sha256:6f4ba9ad262790c464eed7555d5023eb4c2076e881cf3ff76788ce3326f70fbb"
+    }
+  ],
+  "fixtureSetVersion": "1.0.0",
+  "libraries": ["lib-alpha", "lib-beta"],
+  "sharedArticleIds": ["kb-aperture", "kb-bayes-mixed"]
+}

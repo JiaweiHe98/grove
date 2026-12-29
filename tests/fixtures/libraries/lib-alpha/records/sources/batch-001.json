@@ -1,0 +1,37 @@
+{
+  "archiveState": "pending-archival",
+  "batchId": "batch-001",
+  "libraryId": "lib-alpha",
+  "recordedAt": "2026-12-28T12:00:00Z",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "articleIds": [
+        "kb-aperture"
+      ],
+      "byteCount": 89,
+      "commitStatus": "committed",
+      "currentRelativePath": "drop-off/batch-001/loose-note-a.md",
+      "dependencies": [
+        "drop-off/batch-001/shared-diagram.svg"
+      ],
+      "digest": "sha256:c64a397d6e6772d36ebee388c158dda350dcaebba4beb52caf4c338c1a22f018",
+      "originalRelativePath": "drop-off/batch-001/loose-note-a.md",
+      "sourceId": "src-loose-a"
+    },
+    {
+      "articleIds": [
+        "kb-exposure-quick"
+      ],
+      "byteCount": 93,
+      "commitStatus": "uncommitted",
+      "currentRelativePath": "drop-off/batch-001/loose-note-b.md",
+      "dependencies": [
+        "drop-off/batch-001/shared-diagram.svg"
+      ],
+      "digest": "sha256:b99aa13004480c0fd81aee94b069a74a8dd891de8d9046a119b7b22e4a8eadca",
+      "originalRelativePath": "drop-off/batch-001/loose-note-b.md",
+      "sourceId": "src-loose-b"
+    }
+  ]
+}

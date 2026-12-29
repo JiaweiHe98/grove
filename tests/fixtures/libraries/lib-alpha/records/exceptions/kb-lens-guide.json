@@ -1,0 +1,13 @@
+{
+  "actualValue": 640,
+  "articleId": "kb-lens-guide",
+  "confirmedDate": "2026-12-28",
+  "contentVersion": "sha256:ba9e9b012a6630843e448f8fe0d275c02b58f057576156dc0b9cef66151e795c",
+  "libraryId": "lib-alpha",
+  "readingParametersVersion": 1,
+  "reason": "Synthetic long alignment tutorial kept as one cohesive page",
+  "resourceVersion": "sha256:834bfe219ef4154834c096e3d788ca21b13f57d64e86a70c1823f8ca4d53527c",
+  "rule": "tutorial-target",
+  "schemaVersion": 1,
+  "userConfirmed": true
+}

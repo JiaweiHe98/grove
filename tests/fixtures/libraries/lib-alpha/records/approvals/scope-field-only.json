@@ -1,0 +1,31 @@
+{
+  "deliveredFiles": [
+    {
+      "byteCount": 296,
+      "digest": "sha256:9a4a94a5c1927c8d79efb10ba7f63eadeaf6af1cf55ea1a6b3006fd30244b8df",
+      "relativePath": "a/kb-shared-title-field/index.html"
+    }
+  ],
+  "imageChangeSequence": 0,
+  "libraryId": "lib-alpha",
+  "memberArticleIds": [
+    "kb-shared-title-field"
+  ],
+  "reviewedAt": "2026-12-28T12:00:00Z",
+  "reviewerConfirmed": true,
+  "roots": [
+    "kb-shared-title-field"
+  ],
+  "schemaVersion": 1,
+  "scopeId": "scope-field-only",
+  "selectionMode": "selected",
+  "sourceChangeSequence": 1,
+  "variantBindings": [
+    {
+      "articleId": "kb-shared-title-field",
+      "contentDigest": "sha256:9a4a94a5c1927c8d79efb10ba7f63eadeaf6af1cf55ea1a6b3006fd30244b8df",
+      "sourceKind": "variant",
+      "variantRevision": "rev-1"
+    }
+  ]
+}
