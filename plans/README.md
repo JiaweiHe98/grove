@@ -6,9 +6,9 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M0-07. M0-06 is DONE; M0-07, M0-08 and M0-09 are ready.
+**Next task** — M0-08. M0-07 is DONE; M0-08 and M0-09 are ready.
 
-**Last verified state** — M0-01 through M0-06 DONE and independently verified on Node v26.13.1 and v24.24.0.
+**Last verified state** — M0-01 through M0-07 DONE and independently verified on Node v26.13.1 and v24.24.0.
 
 **Blockers and decisions** — No blocker. ADR 0002, ADR 0003 and ADR 0004 accepted.
 
