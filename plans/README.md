@@ -4,20 +4,20 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — M1-02, M1-03, M1-04.
+**Active tasks** — none.
 
-**Next task** — M1-04. Await explicit user visual baseline approval for M1-02, M1-03 and M1-04 candidates before closing M1 or starting M2/M3.
+**Next task** — M2-01. Await explicit user authorization before starting M2 (or M3-01).
 
-**Last verified state** — M0-01..M0-10 and M1-01 DONE; M1-02, M1-03 and M1-04 technically verified and PENDING APPROVAL (candidate `m1-04-20261229-v1`, 66 PNGs, 32/32 motion traces 0 CSS px peak/final, min contrast 6.42:1, 0 overflow, 0 unexpected requests). Verified on Node v26.13.1 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests, pnpm test:browser 5/5 files) and Node v24.24.0 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests).
+**Last verified state** — M0-01..M0-10 and M1-01..M1-04 DONE; first M1 static visual baseline confirmed (`m1-baseline-20261229-v1`, candidate `m1-04-20261229-v1`, 66 synthetic PNGs and SHA-256 manifest in `visual-baselines/m1-static/`, 32/32 motion traces 0 CSS px peak/final, min contrast 6.42:1, 0 overflow, 0 unexpected requests). Verified on Node v26.13.1 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests, pnpm test:browser 5/5 files / 20/20 tests) and Node v24.24.0 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests).
 
-**Blockers and decisions** — Awaiting human visual baseline approval for M1-02, M1-03 and M1-04 static candidates (excluding Notes/Personal). Do not start M2 or M3 until approved. ADR 0002, ADR 0003 and ADR 0004 accepted. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
+**Blockers and decisions** — M1 visual baseline gate completed with `m1-baseline-20261229-v1` (excluding Notes/Personal). M2-01 is READY; do not start M2 or M3 without explicit authorization. ADR 0002, ADR 0003 and ADR 0004 accepted. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
 | Phase | Goal | Status |
 |---|---|---|
 | [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | Complete |
-| [M1](M1-reader.md) | Deliver the first static reading flow | In progress |
+| [M1](M1-reader.md) | Deliver the first static reading flow | Complete |
 | [M2](M2-content.md) | Complete content and search | Not started |
 | [M3](M3-personal.md) | Add the personal service and notes | Not started |
 | [M4](M4-export.md) | Exercise exports and operating workflows | Not started |
