@@ -127,11 +127,85 @@ function positionPopover(popover: HTMLElement, trigger: HTMLElement): void {
   popover.style.bottom = "auto";
 }
 
+function readSelectedQuoteInsideArticle(doc: Document): {
+  readonly quote: string | undefined;
+  readonly headingFragment: string | undefined;
+  readonly headingLabel: string | undefined;
+} {
+  const body = doc.getElementById("grove-article-body");
+  const sel = window.getSelection();
+  if (!body || !sel || sel.rangeCount === 0 || sel.isCollapsed) {
+    return {
+      quote: undefined,
+      headingFragment: undefined,
+      headingLabel: undefined,
+    };
+  }
+  const range = sel.getRangeAt(0);
+  if (!body.contains(range.commonAncestorContainer)) {
+    return {
+      quote: undefined,
+      headingFragment: undefined,
+      headingLabel: undefined,
+    };
+  }
+  const frag = range.cloneContents();
+  frag.querySelectorAll("[data-grove-ignore]").forEach((el) => el.remove());
+  const raw = (frag.textContent ?? "").replace(/\s+/g, " ").trim();
+  if (!raw) {
+    return {
+      quote: undefined,
+      headingFragment: undefined,
+      headingLabel: undefined,
+    };
+  }
+
+  let cursor: Node | null = range.startContainer;
+  let blockEl: HTMLElement | null = null;
+  while (cursor && cursor !== body) {
+    if (cursor instanceof HTMLElement && cursor.hasAttribute("data-block-id")) {
+      blockEl = cursor;
+      break;
+    }
+    cursor = cursor.parentNode;
+  }
+  let headingFragment: string | undefined;
+  let headingLabel: string | undefined;
+  if (blockEl) {
+    const headings = [
+      ...body.querySelectorAll<HTMLElement>("h2[id], h3[id], h4[id]"),
+    ];
+    let lastHeading: HTMLElement | null = null;
+    for (const h of headings) {
+      const pos = h.compareDocumentPosition(blockEl);
+      if (h !== blockEl && pos & Node.DOCUMENT_POSITION_PRECEDING) {
+        break;
+      }
+      lastHeading = h;
+      if (h === blockEl) break;
+    }
+    if (lastHeading) {
+      headingFragment = lastHeading.id;
+      const clone = lastHeading.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll("[data-grove-ignore]").forEach((n) => n.remove());
+      headingLabel = (clone.textContent ?? "").replace(/\s+/g, " ").trim();
+    } else {
+      const hAnchor = blockEl.getAttribute("data-grove-heading-anchor");
+      if (hAnchor) {
+        headingFragment = hAnchor;
+      }
+    }
+  }
+  return { quote: raw, headingFragment, headingLabel };
+}
+
 function buildArticleCitationFromDom(
   doc: Document,
   headingFragment?: string,
   headingLabel?: string,
+  includeSelectionQuote = false,
 ): {
+  readonly url: string;
   readonly markdownCitation: string;
   readonly fallbackLabel: string | null;
 } | null {
@@ -148,15 +222,27 @@ function buildArticleCitationFromDom(
   const verifiedFragments = readJsonArray(
     articleEl.getAttribute("data-verified-fragments"),
   );
+  const selected =
+    includeSelectionQuote && !headingFragment
+      ? readSelectedQuoteInsideArticle(doc)
+      : {
+          quote: undefined,
+          headingFragment: undefined,
+          headingLabel: undefined,
+        };
+  const effectiveFrag = headingFragment ?? selected.headingFragment;
+  const effectiveHeading = headingLabel ?? selected.headingLabel;
   const result = buildCitationTarget({
     articleId,
     title,
     basePath,
-    ...(headingLabel !== undefined ? { heading: headingLabel } : {}),
-    ...(headingFragment !== undefined ? { headingFragment } : {}),
+    ...(effectiveHeading !== undefined ? { heading: effectiveHeading } : {}),
+    ...(effectiveFrag !== undefined ? { headingFragment: effectiveFrag } : {}),
+    ...(selected.quote !== undefined ? { quote: selected.quote } : {}),
     verifiedFragments,
   });
   return {
+    url: result.url,
     markdownCitation: result.markdownCitation,
     fallbackLabel: result.fallbackLabel,
   };
@@ -296,6 +382,18 @@ export function bindCopyAndFootnotes(): CopyAndFootnoteController {
     });
   };
 
+  // Preserve active text selection inside the article when clicking "Copy citation".
+  document.addEventListener(
+    "mousedown",
+    (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('button[data-grove-copy-citation="article"]')) {
+        event.preventDefault();
+      }
+    },
+    true,
+  );
+
   // Intercept footnote reference clicks in the capture phase so Astro's
   // ClientRouter never navigates to #fn-* or scrolls #viewport.
   document.addEventListener(
@@ -354,17 +452,48 @@ export function bindCopyAndFootnotes(): CopyAndFootnoteController {
       return;
     }
 
+    // RT-02 article / section link copy button.
+    const linkBtn = target.closest<HTMLElement>("button[data-grove-copy-link]");
+    if (linkBtn) {
+      const frag = linkBtn.getAttribute("data-grove-copy-fragment");
+      const heading = linkBtn.getAttribute("data-grove-copy-heading");
+      const citation = buildArticleCitationFromDom(
+        document,
+        frag || undefined,
+        heading || undefined,
+        false,
+      );
+      if (citation) {
+        event.preventDefault();
+        event.stopPropagation();
+        void attemptClipboardCopy(
+          citation.url,
+          linkBtn,
+          openFallback,
+          citation.fallbackLabel,
+        ).then((ok) => {
+          if (ok && citation.fallbackLabel) {
+            linkBtn.textContent = "Copied (article fallback)";
+            linkBtn.setAttribute("data-copy-fallback", "article-fallback");
+          }
+        });
+      }
+      return;
+    }
+
     // RT-02 article / section citation copy button.
     const citationBtn = target.closest<HTMLElement>(
       "button[data-grove-copy-citation]",
     );
     if (citationBtn) {
+      const kind = citationBtn.getAttribute("data-grove-copy-citation");
       const frag = citationBtn.getAttribute("data-grove-copy-fragment");
       const heading = citationBtn.getAttribute("data-grove-copy-heading");
       const citation = buildArticleCitationFromDom(
         document,
         frag || undefined,
         heading || undefined,
+        kind === "article",
       );
       if (citation) {
         event.preventDefault();
@@ -374,7 +503,12 @@ export function bindCopyAndFootnotes(): CopyAndFootnoteController {
           citationBtn,
           openFallback,
           citation.fallbackLabel,
-        );
+        ).then((ok) => {
+          if (ok && citation.fallbackLabel) {
+            citationBtn.textContent = "Copied (article fallback)";
+            citationBtn.setAttribute("data-copy-fallback", "article-fallback");
+          }
+        });
       }
       return;
     }

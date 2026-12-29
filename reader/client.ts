@@ -5,7 +5,6 @@ import {
   validateDiscoveryEnvelope,
   type BlockKind,
   type CanonicalBlock,
-  type ScopedPreviewRecord,
   type ScopedPreviewShard,
   type SectionMappingEntry,
   type StaticDiscoveryManifest,
@@ -25,9 +24,27 @@ import {
   type ReadingAnchorPoint,
 } from "./reading-state.js";
 import { bindCopyAndFootnotes } from "./copy-and-footnotes.js";
+import { bindImageViewerUi } from "./image-viewer-ui.js";
 import { bindLocalFindUi } from "./local-find-ui.js";
+import { bindPreviewUi, type PreviewLoadOutcome } from "./preview-ui.js";
+import {
+  renderReadLaterList,
+  syncArticleReadLaterButton,
+  toggleArticleReadLater,
+  type ReadLaterViewState,
+} from "./read-later-ui.js";
+import {
+  computeRemainingSeconds,
+  formatRemainingTimeLabel,
+  type BlockReadingWeight,
+} from "./remaining-time.js";
 import { bindSearchUi } from "./search-ui.js";
-import { createScopedStaticStore, type ScopedStaticStore } from "./storage.js";
+import {
+  DEFAULT_VIEW_PREFERENCES,
+  createScopedStaticStore,
+  type ScopedStaticStore,
+  type ViewPreferences,
+} from "./storage.js";
 
 interface CatalogEntry {
   readonly articleId: string;
@@ -42,6 +59,22 @@ interface CatalogEntry {
   readonly tags: readonly string[];
 }
 
+interface RetiredNoticeEntry {
+  readonly articleId: string;
+  readonly formerUrl: string;
+  readonly route: string;
+  readonly retiredAt: string;
+  readonly replacementTitle: string | null;
+  readonly replacementRoute: string | null;
+}
+
+interface RandomGroupEntry {
+  readonly groupId: string | null;
+  readonly defaultArticleId: string;
+  readonly defaultRoute: string;
+  readonly versions: readonly { readonly id: string; readonly route: string }[];
+}
+
 interface ActiveOverlay {
   readonly el: HTMLElement;
   readonly trigger: HTMLElement | null;
@@ -53,14 +86,6 @@ interface PendingNavState {
   readonly popVisitId: string | null;
   readonly hash: string;
   readonly queryIntent: string | null;
-}
-
-interface PreviewLoadOutcome {
-  readonly ok: boolean;
-  readonly stale: boolean;
-  readonly record: ScopedPreviewRecord | null;
-  readonly sectionExcerpt: string | null;
-  readonly error: string | null;
 }
 
 const NARROW_MEDIA = "(max-width: 760px)";
@@ -229,6 +254,72 @@ function syncFocusButton(): void {
   );
 }
 
+function syncTreeGroupVersions(store: ScopedStaticStore): void {
+  const sidebar = document.getElementById("grove-sidebar");
+  if (!sidebar) return;
+  const lastVersions = store.readLastGroupVersions();
+  sidebar
+    .querySelectorAll<HTMLAnchorElement>("a[data-grove-topic-versions]")
+    .forEach((anchor) => {
+      const groupId = anchor.getAttribute("data-grove-group-id");
+      if (!groupId) return;
+      const preferredId = lastVersions[groupId];
+      if (!preferredId) return;
+      const raw = anchor.getAttribute("data-grove-topic-versions");
+      if (!raw) return;
+      let versions: { id: string; route: string; title: string }[];
+      try {
+        versions = JSON.parse(raw) as {
+          id: string;
+          route: string;
+          title: string;
+        }[];
+      } catch {
+        return;
+      }
+      const match = versions.find((v) => v.id === preferredId);
+      if (!match) return;
+      anchor.setAttribute("href", match.route);
+      anchor.setAttribute("data-grove-preview-target", match.id);
+      const labelSpan = anchor.querySelector("span");
+      if (labelSpan) labelSpan.textContent = match.title;
+      const previewBtn = anchor
+        .closest(".grove-tree-topic-row")
+        ?.querySelector<HTMLButtonElement>("button[data-grove-preview-btn]");
+      if (previewBtn) {
+        previewBtn.setAttribute("data-grove-preview-target", match.id);
+        previewBtn.setAttribute("aria-label", `Preview ${match.title}`);
+      }
+    });
+}
+
+function syncReadingSettingsChips(prefs: ViewPreferences): void {
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-grove-pref-size]")
+    .forEach((btn) => {
+      const val = Number(btn.getAttribute("data-grove-pref-size"));
+      const active = val === prefs.readingSizePx;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.classList.toggle("is-active", active);
+    });
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-grove-pref-leading]")
+    .forEach((btn) => {
+      const val = Number(btn.getAttribute("data-grove-pref-leading"));
+      const active = Math.abs(val - prefs.readingLeading) < 0.01;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.classList.toggle("is-active", active);
+    });
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-grove-pref-width]")
+    .forEach((btn) => {
+      const val = Number(btn.getAttribute("data-grove-pref-width"));
+      const active = val === prefs.readingWidthPx;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.classList.toggle("is-active", active);
+    });
+}
+
 function hydrateHomeContinueAndOverview(store: ScopedStaticStore): void {
   const meta = readPageMeta(document);
   const records = readAllReadingRecords(store);
@@ -281,20 +372,27 @@ function hydrateHomeContinueAndOverview(store: ScopedStaticStore): void {
       const title = document.createElement("strong");
       title.textContent = entry.title;
 
-      const farthestPct =
-        computeDocumentProgressPercent(rec.farthestActivePoint) ?? 0;
+      const versionChanged = rec.contentVersion !== entry.contentVersion;
       const metaLine = document.createElement("span");
       metaLine.className = "grove-continue-meta";
-      metaLine.textContent = `Farthest position · ${String(farthestPct)}%`;
 
-      const track = document.createElement("div");
-      track.className = "grove-progress-track";
-      const fill = document.createElement("div");
-      fill.className = "grove-progress-fill";
-      fill.style.width = `${String(farthestPct)}%`;
-      track.appendChild(fill);
+      if (versionChanged) {
+        metaLine.textContent = "Needs relocation";
+        card.append(kicker, title, metaLine);
+      } else {
+        const farthestPct =
+          computeDocumentProgressPercent(rec.farthestActivePoint) ?? 0;
+        metaLine.textContent = `Farthest position · ${String(farthestPct)}%`;
 
-      card.append(kicker, title, metaLine, track);
+        const track = document.createElement("div");
+        track.className = "grove-progress-track";
+        const fill = document.createElement("div");
+        fill.className = "grove-progress-fill";
+        fill.style.width = `${String(farthestPct)}%`;
+        track.appendChild(fill);
+
+        card.append(kicker, title, metaLine, track);
+      }
       grid.appendChild(card);
     }
     section.hidden = false;
@@ -306,8 +404,14 @@ function hydrateHomeContinueAndOverview(store: ScopedStaticStore): void {
     const items = Object.values(records)
       .map((rec) => {
         const entry = byId.get(rec.articleId);
-        const pct = computeDocumentProgressPercent(rec.farthestActivePoint);
-        return entry && pct !== null ? { rec, entry, pct } : null;
+        if (!entry) return null;
+        const versionChanged = rec.contentVersion !== entry.contentVersion;
+        const pct = versionChanged
+          ? null
+          : computeDocumentProgressPercent(rec.farthestActivePoint);
+        return versionChanged || pct !== null
+          ? { rec, entry, pct, versionChanged }
+          : null;
       })
       .filter(
         (
@@ -315,10 +419,11 @@ function hydrateHomeContinueAndOverview(store: ScopedStaticStore): void {
         ): x is {
           rec: ArticleReadingRecord;
           entry: CatalogEntry;
-          pct: number;
+          pct: number | null;
+          versionChanged: boolean;
         } => x !== null,
       )
-      .sort((a, b) => b.pct - a.pct);
+      .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
 
     if (items.length === 0) return;
     container.innerHTML = "";
@@ -334,7 +439,9 @@ function hydrateHomeContinueAndOverview(store: ScopedStaticStore): void {
       title.textContent = item.entry.title;
       const metaEl = document.createElement("span");
       metaEl.className = "grove-list-row-meta";
-      metaEl.textContent = `Farthest ${String(item.pct)}%`;
+      metaEl.textContent = item.versionChanged
+        ? "Needs relocation"
+        : `Farthest ${String(item.pct)}%`;
       a.append(title, metaEl);
       list.appendChild(a);
     }
@@ -342,7 +449,11 @@ function hydrateHomeContinueAndOverview(store: ScopedStaticStore): void {
   }
 }
 
-function renderListHydration(store: ScopedStaticStore): void {
+function renderListHydration(
+  store: ScopedStaticStore,
+  readLaterState: ReadLaterViewState,
+  onReadLaterStateChange: (next: ReadLaterViewState) => void,
+): void {
   const meta = readPageMeta(document);
   if (meta.routeKind !== "list") return;
   const container = document.getElementById("grove-dynamic-list");
@@ -392,19 +503,91 @@ function renderListHydration(store: ScopedStaticStore): void {
   };
 
   if (meta.listKind === "favorites") {
-    const items = store
-      .readFavorites()
+    const retired = readJsonScript<RetiredNoticeEntry[]>(
+      document,
+      "grove-retired-catalog",
+      [],
+    );
+    const retiredById = new Map(retired.map((r) => [r.articleId, r]));
+    const favorites = store.readFavorites();
+    const visibleFavs = favorites
       .map((fav) => {
         const entry = byId.get(fav.articleId);
-        return entry ? { entry, metaText: entry.categoryLabel } : null;
+        if (entry) {
+          return { kind: "active" as const, entry };
+        }
+        const notice = retiredById.get(fav.articleId);
+        if (notice) {
+          return { kind: "retired" as const, notice };
+        }
+        return null;
       })
-      .filter(
-        (x): x is { entry: CatalogEntry; metaText: string } => x !== null,
-      );
-    renderRows(
-      items,
-      "No favorites saved in this browser yet. Open an article and select the star button to bookmark it.",
-    );
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    container.innerHTML = "";
+    if (visibleFavs.length === 0) {
+      const box = document.createElement("div");
+      box.className = "grove-empty-state";
+      const p = document.createElement("p");
+      p.textContent =
+        "No favorites saved in this browser yet. Open an article and select the star button to bookmark it.";
+      box.appendChild(p);
+      container.appendChild(box);
+      return;
+    }
+
+    const list = document.createElement("div");
+    list.className = "grove-list-rows";
+    for (const item of visibleFavs) {
+      if (item.kind === "active") {
+        const a = document.createElement("a");
+        a.className = "grove-list-row";
+        a.href = item.entry.route;
+        a.setAttribute("data-grove-intent", "ordinary");
+        const title = document.createElement("span");
+        title.className = "grove-list-row-title";
+        title.textContent = item.entry.title;
+        const metaEl = document.createElement("span");
+        metaEl.className = "grove-list-row-meta";
+        metaEl.textContent = item.entry.categoryLabel;
+        a.append(title, metaEl);
+        list.appendChild(a);
+      } else {
+        const row = document.createElement("div");
+        row.className = "grove-list-row grove-retired-favorite";
+        row.setAttribute("data-retired-favorite-id", item.notice.articleId);
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "grove-list-row-title";
+        const badge = document.createElement("span");
+        badge.className = "grove-retired-badge";
+        badge.textContent = "Retired · Inactive";
+        const noticeLink = document.createElement("a");
+        noticeLink.className = "grove-inline-link";
+        noticeLink.href = item.notice.route;
+        noticeLink.setAttribute("data-grove-intent", "ordinary");
+        noticeLink.textContent = item.notice.formerUrl;
+        titleWrap.append(badge, document.createTextNode(" "), noticeLink);
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "grove-copy-btn";
+        removeBtn.textContent = "Remove";
+        removeBtn.setAttribute(
+          "aria-label",
+          `Remove retired favorite ${item.notice.formerUrl}`,
+        );
+        removeBtn.addEventListener("click", () => {
+          store.setFavorite(
+            item.notice.articleId,
+            false,
+            new Date().toISOString(),
+          );
+          renderListHydration(store, readLaterState, onReadLaterStateChange);
+        });
+        row.append(titleWrap, removeBtn);
+        list.appendChild(row);
+      }
+    }
+    container.appendChild(list);
   } else if (meta.listKind === "recent") {
     const items = store
       .readRecent()
@@ -425,24 +608,12 @@ function renderListHydration(store: ScopedStaticStore): void {
       "No recently viewed articles in this session yet. Foreground article displays are recorded here (up to 100 entries).",
     );
   } else if (meta.listKind === "read-later") {
-    const items = store
-      .readReadLater()
-      .map((id) => {
-        const entry = byId.get(id);
-        return entry
-          ? {
-              entry,
-              metaText:
-                formatReadMinutes(entry.readSeconds) || entry.categoryLabel,
-            }
-          : null;
-      })
-      .filter(
-        (x): x is { entry: CatalogEntry; metaText: string } => x !== null,
-      );
-    renderRows(
-      items,
-      "Your Read Later queue is empty in this browser. Static Mode keeps Read Later strictly local.",
+    renderReadLaterList(
+      container,
+      store,
+      catalog,
+      readLaterState,
+      onReadLaterStateChange,
     );
   }
 }
@@ -453,12 +624,180 @@ function collectArticleBlockElements(): HTMLElement[] {
   return [...body.querySelectorAll<HTMLElement>("[data-block-id]")];
 }
 
+function readCleanBlockText(el: HTMLElement): string {
+  const hasIgnored = el.querySelector("[data-grove-ignore]") !== null;
+  if (!hasIgnored) {
+    return (el.textContent ?? "").replace(/\s+/g, " ").trim();
+  }
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll("[data-grove-ignore]").forEach((n) => n.remove());
+  return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+function extractHeadingPath(blockEl: HTMLElement): string[] {
+  const body = document.getElementById("grove-article-body");
+  if (!body) return [];
+  const headings = [...body.querySelectorAll<HTMLElement>("h2, h3, h4")];
+  const stack: { level: number; text: string }[] = [];
+  for (const h of headings) {
+    const pos = h.compareDocumentPosition(blockEl);
+    // Stop once the heading comes strictly after blockEl.
+    if (h !== blockEl && pos & Node.DOCUMENT_POSITION_PRECEDING) {
+      break;
+    }
+    const level = Number(h.tagName.slice(1));
+    const text = readCleanBlockText(h);
+    if (!text) continue;
+    while (stack.length > 0 && stack[stack.length - 1]!.level >= level) {
+      stack.pop();
+    }
+    stack.push({ level, text });
+    if (h === blockEl) break;
+  }
+  return stack.map((item) => item.text);
+}
+
+const PARTIAL_SPLITTABLE_KINDS = new Set<string>([
+  "paragraph",
+  "li",
+  "summary",
+  "footnote",
+  "table-cell",
+]);
+
+function collectBlockReadingWeights(): BlockReadingWeight[] {
+  return collectArticleBlockElements().map((el, idx) => {
+    const kind = el.getAttribute("data-block-kind") ?? "paragraph";
+    const rawSec = Number(el.getAttribute("data-read-seconds") ?? "0");
+    const text = readCleanBlockText(el);
+    return {
+      blockId: el.getAttribute("data-block-id") ?? `blk-${String(idx)}`,
+      readSeconds: Number.isFinite(rawSec) && rawSec > 0 ? rawSec : 0,
+      totalCodePoints: [...text].length,
+      isPartialSplittable: PARTIAL_SPLITTABLE_KINDS.has(kind),
+    };
+  });
+}
+
+function measureCurrentCodePointOffset(
+  blockEl: HTMLElement,
+  headerBottom: number,
+): number {
+  const rect = blockEl.getBoundingClientRect();
+  if (rect.height <= 0) return 0;
+  const targetY = headerBottom + 6;
+  if (targetY <= rect.top + 2) return 0;
+  const text = readCleanBlockText(blockEl);
+  const totalCodePoints = [...text].length;
+  if (totalCodePoints === 0) return 0;
+  if (targetY >= rect.bottom - 1) return totalCodePoints;
+
+  const probeX = rect.left + Math.min(24, Math.max(2, rect.width / 2));
+  const clampedY = Math.max(rect.top + 1, Math.min(rect.bottom - 1, targetY));
+
+  let caretNode: Node | null = null;
+  let caretOffset = 0;
+
+  const docWithCaret = document as Document & {
+    caretPositionFromPoint?: (
+      x: number,
+      y: number,
+    ) => { offsetNode: Node; offset: number } | null;
+    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+  };
+  if (typeof docWithCaret.caretPositionFromPoint === "function") {
+    const pos = docWithCaret.caretPositionFromPoint(probeX, clampedY);
+    if (pos && blockEl.contains(pos.offsetNode)) {
+      caretNode = pos.offsetNode;
+      caretOffset = pos.offset;
+    }
+  } else if (typeof docWithCaret.caretRangeFromPoint === "function") {
+    const range = docWithCaret.caretRangeFromPoint(probeX, clampedY);
+    if (range && blockEl.contains(range.startContainer)) {
+      caretNode = range.startContainer;
+      caretOffset = range.startOffset;
+    }
+  }
+
+  if (caretNode) {
+    try {
+      const prefix = document.createRange();
+      prefix.setStart(blockEl, 0);
+      prefix.setEnd(caretNode, caretOffset);
+      const frag = prefix.cloneContents();
+      frag.querySelectorAll("[data-grove-ignore]").forEach((n) => n.remove());
+      const prefixText = (frag.textContent ?? "").replace(/\s+/g, " ").trim();
+      return Math.max(0, Math.min(totalCodePoints, [...prefixText].length));
+    } catch {
+      // Fall through to linear estimate below.
+    }
+  }
+
+  const ratio = Math.max(0, Math.min(1, (targetY - rect.top) / rect.height));
+  return Math.round(ratio * totalCodePoints);
+}
+
+function findDomPositionForCodePoint(
+  blockEl: HTMLElement,
+  targetOffset: number,
+): { readonly node: Text; readonly offset: number } | null {
+  if (targetOffset <= 0) return null;
+  const walker = document.createTreeWalker(blockEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (parent?.closest("[data-grove-ignore]")) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  let consumed = 0;
+  let seenNonSpace = false;
+  let pendingSpace = false;
+  let lastText: Text | null = null;
+  let current = walker.nextNode();
+  while (current) {
+    const textNode = current as Text;
+    lastText = textNode;
+    const raw = textNode.nodeValue ?? "";
+    const cps = [...raw];
+    let utf16 = 0;
+    for (let i = 0; i < cps.length; i++) {
+      const ch = cps[i]!;
+      if (/\s/.test(ch)) {
+        if (seenNonSpace) {
+          pendingSpace = true;
+        }
+      } else {
+        if (pendingSpace) {
+          consumed += 1;
+          pendingSpace = false;
+          if (consumed >= targetOffset) {
+            return { node: textNode, offset: utf16 };
+          }
+        }
+        seenNonSpace = true;
+        consumed += 1;
+        if (consumed >= targetOffset) {
+          return { node: textNode, offset: utf16 + ch.length };
+        }
+      }
+      utf16 += ch.length;
+    }
+    current = walker.nextNode();
+  }
+  if (lastText) {
+    return { node: lastText, offset: (lastText.nodeValue ?? "").length };
+  }
+  return null;
+}
+
 function collectCanonicalBlocks(): CanonicalBlock[] {
   return collectArticleBlockElements().map((el, idx) => ({
     blockId: el.getAttribute("data-block-id") ?? `blk-${String(idx)}`,
     kind: (el.getAttribute("data-block-kind") ?? "paragraph") as BlockKind,
     order: Number(el.getAttribute("data-block-order") ?? idx),
-    text: (el.textContent ?? "").replace(/\s+/g, " ").trim(),
+    text: readCleanBlockText(el),
   }));
 }
 
@@ -720,6 +1059,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     scopeId: initMeta.scopeId,
   });
   const copyFnController = bindCopyAndFootnotes();
+  const imageViewerUi = bindImageViewerUi();
   w.__groveStaticStore = store;
 
   const manifestCache: { value: StaticDiscoveryManifest | null } = {
@@ -730,14 +1070,45 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
   let currentVisitId: string | null = null;
   let lastKnownPathname = window.location.pathname;
   let readingGestureUntil = 0;
+  let isDraggingViewportScrollbar = false;
   let isProgrammaticPositioning = false;
+  let isAnchorUncertain = false;
   let previewAbort: AbortController | null = null;
   let previewRequestGen = 0;
   let bodyResizeObserver: ResizeObserver | null = null;
+  let readingSettingsTrigger: HTMLElement | null = null;
+  let readLaterViewState: ReadLaterViewState = {
+    maxMinutes: null,
+    sort: "manual",
+  };
   let pinnedAnchor: {
     readonly blockId: string;
     readonly viewportOffsetPx: number;
   } | null = null;
+
+  let previewUiRef: ReturnType<typeof bindPreviewUi> | null = null;
+
+  const isReadingSettingsOpen = (): boolean => {
+    const panel = document.getElementById("grove-reading-settings-panel");
+    return Boolean(panel && !panel.hidden);
+  };
+
+  const closeReadingSettings = (restoreFocus = false): void => {
+    const panel = document.getElementById("grove-reading-settings-panel");
+    const toggle = document.getElementById("grove-reading-settings-toggle");
+    if (panel) panel.hidden = true;
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    const prev = readingSettingsTrigger ?? toggle;
+    readingSettingsTrigger = null;
+    if (restoreFocus && prev) {
+      prev.focus({ preventScroll: true });
+    }
+  };
+
+  const handleReadLaterStateChange = (next: ReadLaterViewState): void => {
+    readLaterViewState = next;
+    renderListHydration(store, readLaterViewState, handleReadLaterStateChange);
+  };
 
   const runProgrammaticScroll = (fn: () => void): void => {
     const prevProg = isProgrammaticPositioning;
@@ -752,6 +1123,178 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
   };
 
   const localFindUi = bindLocalFindUi({ runProgrammaticScroll });
+
+  const updateRemainingTimeBadge = (anchorOverride?: {
+    readonly blockIndex: number;
+    readonly codePointOffset: number;
+  }): void => {
+    const headerBadge = document.getElementById("grove-remaining-time");
+    const settingsBadge = document.getElementById("grove-settings-remaining");
+    const meta = readPageMeta(document);
+    const articleEl = document.querySelector<HTMLElement>(
+      "article.grove-article",
+    );
+    if (meta.routeKind !== "article" || !articleEl) {
+      if (headerBadge) {
+        headerBadge.hidden = true;
+        headerBadge.textContent = "";
+      }
+      if (settingsBadge) {
+        settingsBadge.hidden = true;
+        settingsBadge.textContent = "";
+      }
+      return;
+    }
+
+    const isUncalibratedLanguage =
+      articleEl.getAttribute("data-uncalibrated-language") === "true";
+    const weights = collectBlockReadingWeights();
+    let anchor: {
+      readonly blockIndex: number;
+      readonly codePointOffset: number;
+      readonly isUncertain: boolean;
+    } | null = null;
+
+    if (anchorOverride) {
+      anchor = {
+        blockIndex: anchorOverride.blockIndex,
+        codePointOffset: anchorOverride.codePointOffset,
+        isUncertain: isAnchorUncertain,
+      };
+    } else {
+      const vis = findFirstVisibleBlock();
+      if (vis) {
+        anchor = {
+          blockIndex: vis.index,
+          codePointOffset: measureCurrentCodePointOffset(
+            vis.el,
+            vis.headerBottom,
+          ),
+          isUncertain: isAnchorUncertain,
+        };
+      }
+    }
+
+    const seconds = computeRemainingSeconds(weights, anchor, {
+      isUncalibratedLanguage,
+    });
+    const label = formatRemainingTimeLabel(seconds);
+    if (headerBadge) {
+      if (label) {
+        headerBadge.textContent = label;
+        headerBadge.hidden = false;
+      } else {
+        headerBadge.textContent = "";
+        headerBadge.hidden = true;
+      }
+    }
+    if (settingsBadge) {
+      if (label) {
+        settingsBadge.textContent = `Estimated remaining: ${label}`;
+        settingsBadge.hidden = false;
+      } else {
+        settingsBadge.textContent = "";
+        settingsBadge.hidden = true;
+      }
+    }
+  };
+
+  const openReadingSettings = (trigger: HTMLElement | null): void => {
+    const panel = document.getElementById("grove-reading-settings-panel");
+    const toggle = document.getElementById("grove-reading-settings-toggle");
+    if (!panel) return;
+    previewUiRef?.dismiss(false);
+    copyFnController.dismissAll();
+    if (localFindUi.isOpen()) localFindUi.close();
+    closeOverlay(false);
+    syncReadingSettingsChips(store.readPrefs());
+    updateRemainingTimeBadge();
+    panel.hidden = false;
+    if (toggle) toggle.setAttribute("aria-expanded", "true");
+    readingSettingsTrigger = trigger ?? toggle;
+    readingGestureUntil = 0;
+    document.getElementById("grove-reading-settings-close")?.focus({
+      preventScroll: true,
+    });
+  };
+
+  const preserveReadingPointAcrossReflow = (
+    applyMutation: () => void,
+  ): void => {
+    const viewport = document.getElementById("viewport");
+    const meta = readPageMeta(document);
+    if (!viewport || meta.routeKind !== "article") {
+      applyMutation();
+      return;
+    }
+
+    const wasUncertain = isAnchorUncertain;
+    const vis = findFirstVisibleBlock();
+    const shouldRestore = Boolean(vis && viewport.scrollTop > 0);
+    let capturedOffset = 0;
+    let capturedCaretRelativeTop: number | null = null;
+
+    if (shouldRestore && vis) {
+      capturedOffset = measureCurrentCodePointOffset(vis.el, vis.headerBottom);
+      if (capturedOffset > 0) {
+        const pos = findDomPositionForCodePoint(vis.el, capturedOffset);
+        if (pos) {
+          const range = document.createRange();
+          range.setStart(pos.node, pos.offset);
+          range.setEnd(pos.node, pos.offset);
+          const rect =
+            range.getClientRects()[0] ?? range.getBoundingClientRect();
+          if (rect.height > 0 || rect.top !== 0) {
+            capturedCaretRelativeTop = rect.top - vis.headerBottom;
+          }
+        }
+      }
+    }
+
+    applyMutation();
+    void viewport.offsetHeight;
+
+    runProgrammaticScroll(() => {
+      if (!shouldRestore || !vis) return;
+      const header = document.getElementById("grove-header");
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 56;
+      if (capturedCaretRelativeTop !== null && capturedOffset > 0) {
+        const pos = findDomPositionForCodePoint(vis.el, capturedOffset);
+        if (pos) {
+          const range = document.createRange();
+          range.setStart(pos.node, pos.offset);
+          range.setEnd(pos.node, pos.offset);
+          const rect =
+            range.getClientRects()[0] ?? range.getBoundingClientRect();
+          if (rect.height > 0 || rect.top !== 0) {
+            const delta = rect.top - headerBottom - capturedCaretRelativeTop;
+            if (Math.abs(delta) >= 0.5) {
+              const maxScroll = Math.max(
+                0,
+                viewport.scrollHeight - viewport.clientHeight,
+              );
+              viewport.scrollTop = Math.max(
+                0,
+                Math.min(maxScroll, viewport.scrollTop + delta),
+              );
+            }
+            return;
+          }
+        }
+      }
+      scrollBlockToOffset(vis.el, vis.viewportOffsetPx);
+    });
+
+    isAnchorUncertain = wasUncertain;
+    if (vis) {
+      updateRemainingTimeBadge({
+        blockIndex: vis.index,
+        codePointOffset: shouldRestore ? capturedOffset : 0,
+      });
+    } else {
+      updateRemainingTimeBadge();
+    }
+  };
 
   const compensatePinnedAnchor = (): void => {
     if (isProgrammaticPositioning || !pinnedAnchor) {
@@ -860,6 +1403,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       !meta.contentVersion ||
       document.hidden ||
       activeOverlay !== null ||
+      isReadingSettingsOpen() ||
+      imageViewerUi.isOpen() ||
       localFindUi.isOpen()
     ) {
       return;
@@ -867,11 +1412,16 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     const blocks = collectArticleBlockElements();
     const vis = findFirstVisibleBlock();
     if (!vis || blocks.length === 0) return;
-    const rawText = (vis.el.textContent ?? "").replace(/\s+/g, " ").trim();
+    isAnchorUncertain = false;
+    const rawText = readCleanBlockText(vis.el);
     const text =
       rawText ||
       (vis.el.querySelector("img")?.getAttribute("alt") ?? "").trim();
     const snippet = [...text].slice(0, 24).join("");
+    const codePointOffset = measureCurrentCodePointOffset(
+      vis.el,
+      vis.headerBottom,
+    );
     const point: ReadingAnchorPoint = {
       articleId: meta.articleId,
       contentVersion: meta.contentVersion,
@@ -880,9 +1430,9 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         vis.el.getAttribute("data-block-id") ?? `blk-${String(vis.index)}`,
       blockKind: (vis.el.getAttribute("data-block-kind") ??
         "paragraph") as BlockKind,
-      headingPath: [],
+      headingPath: extractHeadingPath(vis.el),
       headingAnchor: vis.el.getAttribute("data-grove-heading-anchor"),
-      codePointOffset: 0,
+      codePointOffset,
       viewportOffsetPx: vis.viewportOffsetPx,
       selectedSnippet: snippet,
       prefixContext: "",
@@ -901,6 +1451,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       meta.routeKind !== "article" ||
       document.hidden ||
       activeOverlay !== null ||
+      isReadingSettingsOpen() ||
+      imageViewerUi.isOpen() ||
       localFindUi.isOpen()
     ) {
       return;
@@ -941,6 +1493,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
 
     isProgrammaticPositioning = true;
     readingGestureUntil = 0;
+    isAnchorUncertain = false;
     showNotice(null);
 
     try {
@@ -989,6 +1542,9 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
           canonicalBlocks,
           meta.contentVersion,
         );
+        if (outcome.status === "needs-relocation") {
+          isAnchorUncertain = true;
+        }
         if (outcome.notice) showNotice(outcome.notice);
         if (outcome.blockId) {
           const blockEl = document.querySelector<HTMLElement>(
@@ -996,6 +1552,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
           );
           if (blockEl) {
             expandEnclosingDetails(blockEl);
+            updateRemainingTimeBadge({ blockIndex: 0, codePointOffset: 0 });
             scrollBlockToOffset(blockEl, outcome.viewportOffsetPx);
             return;
           }
@@ -1026,6 +1583,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         const targetEl = findArticleTargetElement(target.targetAnchor);
         if (targetEl) {
           expandEnclosingDetails(targetEl);
+          updateRemainingTimeBadge({ blockIndex: 0, codePointOffset: 0 });
           scrollBlockToOffset(targetEl, HEADER_CLEARANCE_PX);
           return;
         }
@@ -1038,6 +1596,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     } finally {
       isProgrammaticPositioning = false;
       refreshPinnedAnchor();
+      updateRemainingTimeBadge();
     }
   };
 
@@ -1047,6 +1606,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       store.recordForegroundDisplay(meta.articleId, new Date().toISOString());
       if (meta.groupId) {
         store.setLastGroupVersion(meta.groupId, meta.articleId);
+        syncTreeGroupVersions(store);
       }
     }
   };
@@ -1054,6 +1614,10 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
   const openOverlay = (modalId: string, trigger: HTMLElement | null): void => {
     const el = document.getElementById(modalId);
     if (!el) return;
+    closeReadingSettings(false);
+    previewUiRef?.dismiss(false);
+    imageViewerUi.close(false);
+    copyFnController.dismissAll();
     if (activeOverlay && activeOverlay.el !== el) {
       const prevId = activeOverlay.el.id;
       activeOverlay.el.hidden = true;
@@ -1134,13 +1698,16 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
   const loadScopedPreview = async (
     articleId: string,
     fragment?: string,
+    showStatusBox = true,
   ): Promise<PreviewLoadOutcome> => {
     previewRequestGen += 1;
     const myGen = previewRequestGen;
     previewAbort?.abort();
     const controller = new AbortController();
     previewAbort = controller;
-    const statusBox = document.getElementById("grove-preview-status");
+    const statusBox = showStatusBox
+      ? document.getElementById("grove-preview-status")
+      : null;
 
     try {
       const manifest = await ensureManifest(controller.signal);
@@ -1271,7 +1838,17 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       };
     }
   };
-  w.__groveLoadPreview = loadScopedPreview;
+  w.__groveLoadPreview = (articleId, fragment) =>
+    loadScopedPreview(articleId, fragment, true);
+
+  previewUiRef = bindPreviewUi({
+    loadPreview: (articleId, fragment) =>
+      loadScopedPreview(articleId, fragment, false),
+    store,
+    onReadLaterChanged: () => {
+      syncArticleReadLaterButton(store);
+    },
+  });
 
   const applyPrefsAndChrome = (): void => {
     const prefs = store.readPrefs();
@@ -1292,13 +1869,18 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       "--grove-reading-width",
       `${prefs.readingWidthPx}px`,
     );
+    syncReadingSettingsChips(prefs);
     updateStorageBanner(store);
     const meta = readPageMeta(document);
     syncSidebarActive(meta.routeKind, meta.articleId);
+    syncTreeGroupVersions(store);
     syncFavoriteButton(store);
+    syncArticleReadLaterButton(store);
     syncFocusButton();
-    renderListHydration(store);
+    renderListHydration(store, readLaterViewState, handleReadLaterStateChange);
     hydrateHomeContinueAndOverview(store);
+    imageViewerUi.enhanceFigures();
+    updateRemainingTimeBadge();
   };
 
   // Capture navigation intent from link clicks BEFORE Astro starts ClientRouter swap.
@@ -1323,6 +1905,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         event.stopPropagation();
         captureCurrentVisitSnapshot(currentVisitId ?? undefined);
         closeOverlay(false);
+        closeReadingSettings(false);
+        previewUiRef?.dismiss(false);
         localFindUi.clearOnNavigate();
         const nextId = newVisitId();
         history.pushState(
@@ -1383,6 +1967,13 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     return false;
   };
 
+  window.addEventListener("pointerup", () => {
+    isDraggingViewportScrollbar = false;
+  });
+  window.addEventListener("pointercancel", () => {
+    isDraggingViewportScrollbar = false;
+  });
+
   // Track active reading gestures only inside #viewport.
   const bindViewportListeners = (): void => {
     const viewport = document.getElementById("viewport");
@@ -1397,21 +1988,34 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     viewport.addEventListener("pointerdown", (e) => {
       const rect = viewport.getBoundingClientRect();
       if (e.clientX >= rect.left + viewport.clientWidth) {
+        isDraggingViewportScrollbar = true;
         markActiveReadingGesture();
       }
     });
     viewport.addEventListener("scroll", () => {
       if (isProgrammaticPositioning) return;
-      if (performance.now() <= readingGestureUntil) {
+      if (
+        isDraggingViewportScrollbar ||
+        performance.now() <= readingGestureUntil
+      ) {
         recordCurrentReadingPoint();
       }
       refreshPinnedAnchor();
+      updateRemainingTimeBadge();
     });
   };
 
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement | null;
     if (!target) return;
+
+    if (
+      isReadingSettingsOpen() &&
+      !target.closest("#grove-reading-settings-panel") &&
+      !target.closest("#grove-reading-settings-toggle")
+    ) {
+      closeReadingSettings(false);
+    }
 
     if (target.id === "grove-shade") {
       closeDrawer();
@@ -1436,6 +2040,110 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     const btn = target.closest<HTMLElement>("button");
     if (!btn) return;
 
+    if (btn.id === "grove-reading-settings-toggle") {
+      if (isReadingSettingsOpen()) {
+        closeReadingSettings(true);
+      } else {
+        openReadingSettings(btn);
+      }
+      return;
+    }
+
+    if (btn.id === "grove-reading-settings-close") {
+      closeReadingSettings(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-grove-pref-size")) {
+      const nextSize = Number(btn.getAttribute("data-grove-pref-size"));
+      if (Number.isFinite(nextSize)) {
+        preserveReadingPointAcrossReflow(() => {
+          const prefs = { ...store.readPrefs(), readingSizePx: nextSize };
+          store.writePrefs(prefs);
+          document.documentElement.style.setProperty(
+            "--grove-reading-size",
+            `${nextSize}px`,
+          );
+          syncReadingSettingsChips(prefs);
+        });
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-grove-pref-leading")) {
+      const nextLeading = Number(btn.getAttribute("data-grove-pref-leading"));
+      if (Number.isFinite(nextLeading)) {
+        preserveReadingPointAcrossReflow(() => {
+          const prefs = { ...store.readPrefs(), readingLeading: nextLeading };
+          store.writePrefs(prefs);
+          document.documentElement.style.setProperty(
+            "--grove-reading-leading",
+            String(nextLeading),
+          );
+          syncReadingSettingsChips(prefs);
+        });
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-grove-pref-width")) {
+      const nextWidth = Number(btn.getAttribute("data-grove-pref-width"));
+      if (Number.isFinite(nextWidth)) {
+        preserveReadingPointAcrossReflow(() => {
+          const prefs = { ...store.readPrefs(), readingWidthPx: nextWidth };
+          store.writePrefs(prefs);
+          document.documentElement.style.setProperty(
+            "--grove-reading-width",
+            `${nextWidth}px`,
+          );
+          syncReadingSettingsChips(prefs);
+        });
+      }
+      return;
+    }
+
+    if (btn.id === "grove-settings-reset") {
+      preserveReadingPointAcrossReflow(() => {
+        const cur = store.readPrefs();
+        const prefs: ViewPreferences = {
+          ...cur,
+          readingSizePx: DEFAULT_VIEW_PREFERENCES.readingSizePx,
+          readingLeading: DEFAULT_VIEW_PREFERENCES.readingLeading,
+          readingWidthPx: DEFAULT_VIEW_PREFERENCES.readingWidthPx,
+        };
+        store.writePrefs(prefs);
+        document.documentElement.style.setProperty(
+          "--grove-reading-size",
+          `${prefs.readingSizePx}px`,
+        );
+        document.documentElement.style.setProperty(
+          "--grove-reading-leading",
+          String(prefs.readingLeading),
+        );
+        document.documentElement.style.setProperty(
+          "--grove-reading-width",
+          `${prefs.readingWidthPx}px`,
+        );
+        syncReadingSettingsChips(prefs);
+      });
+      return;
+    }
+
+    if (btn.id === "grove-settings-locate") {
+      closeReadingSettings(false);
+      locateCurrentInTree();
+      return;
+    }
+
+    if (btn.id === "grove-read-later-toggle") {
+      const articleId = btn.getAttribute("data-grove-read-later-article");
+      if (articleId) {
+        toggleArticleReadLater(store, articleId);
+        previewUiRef?.syncReadLaterState();
+      }
+      return;
+    }
+
     if (btn.id === "grove-sidebar-toggle") {
       if (window.matchMedia(NARROW_MEDIA).matches) {
         const opening =
@@ -1445,17 +2153,19 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         if (shade) shade.hidden = !opening;
         btn.setAttribute("aria-expanded", opening ? "true" : "false");
       } else {
-        document.documentElement.classList.remove("grove-focus-mode");
-        const prefs = store.readPrefs();
-        const nextCollapsed = !document.documentElement.classList.contains(
-          "grove-sidebar-collapsed",
-        );
-        document.documentElement.classList.toggle(
-          "grove-sidebar-collapsed",
-          nextCollapsed,
-        );
-        store.writePrefs({ ...prefs, sidebarCollapsed: nextCollapsed });
-        syncFocusButton();
+        preserveReadingPointAcrossReflow(() => {
+          document.documentElement.classList.remove("grove-focus-mode");
+          const prefs = store.readPrefs();
+          const nextCollapsed = !document.documentElement.classList.contains(
+            "grove-sidebar-collapsed",
+          );
+          document.documentElement.classList.toggle(
+            "grove-sidebar-collapsed",
+            nextCollapsed,
+          );
+          store.writePrefs({ ...prefs, sidebarCollapsed: nextCollapsed });
+          syncFocusButton();
+        });
       }
       return;
     }
@@ -1473,11 +2183,16 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     }
 
     if (btn.id === "grove-focus-toggle") {
-      const nextFocus =
-        !document.documentElement.classList.contains("grove-focus-mode");
-      document.documentElement.classList.toggle("grove-focus-mode", nextFocus);
-      closeDrawer();
-      syncFocusButton();
+      preserveReadingPointAcrossReflow(() => {
+        const nextFocus =
+          !document.documentElement.classList.contains("grove-focus-mode");
+        document.documentElement.classList.toggle(
+          "grove-focus-mode",
+          nextFocus,
+        );
+        closeDrawer();
+        syncFocusButton();
+      });
       return;
     }
 
@@ -1523,9 +2238,45 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     }
 
     if (btn.id === "grove-random-btn") {
+      const meta = readPageMeta(document);
+      const groups = readJsonScript<RandomGroupEntry[]>(
+        document,
+        "grove-random-groups",
+        [],
+      );
+      if (groups.length > 0) {
+        const lastVersions = store.readLastGroupVersions();
+        const resolved = groups.map((g) => {
+          const pref = g.groupId ? lastVersions[g.groupId] : undefined;
+          const match = pref
+            ? g.versions.find((v) => v.id === pref)
+            : undefined;
+          return {
+            groupId: g.groupId,
+            articleId: match?.id ?? g.defaultArticleId,
+            route: match?.route ?? g.defaultRoute,
+          };
+        });
+        const candidates =
+          resolved.length > 1
+            ? resolved.filter((item) => {
+                if (meta.groupId && item.groupId === meta.groupId) return false;
+                if (meta.articleId && item.articleId === meta.articleId)
+                  return false;
+                return true;
+              })
+            : resolved;
+        const pool = candidates.length > 0 ? candidates : resolved;
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        if (picked) {
+          closeDrawer();
+          window.location.assign(picked.route);
+        }
+        return;
+      }
+
       const pool = readJsonScript<string[]>(document, "grove-random-pool", []);
       if (pool.length === 0) return;
-      const meta = readPageMeta(document);
       const candidates =
         pool.length > 1 && meta.articleId
           ? pool.filter((id) => id !== meta.articleId)
@@ -1554,15 +2305,27 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       ].includes(event.key) &&
       !isEditableElement(document.activeElement) &&
       !activeOverlay &&
+      !isReadingSettingsOpen() &&
+      !imageViewerUi.isOpen() &&
       !localFindUi.isOpen()
     ) {
       markActiveReadingGesture();
     }
 
     if (event.key === "Escape") {
+      if (imageViewerUi.isOpen()) {
+        event.preventDefault();
+        imageViewerUi.close(true);
+        return;
+      }
       if (activeOverlay) {
         event.preventDefault();
         closeOverlay();
+        return;
+      }
+      if (isReadingSettingsOpen()) {
+        event.preventDefault();
+        closeReadingSettings(true);
         return;
       }
       if (localFindUi.isOpen()) {
@@ -1598,7 +2361,9 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       !event.metaKey &&
       !event.ctrlKey &&
       !event.altKey &&
-      !isEditableElement(document.activeElement)
+      !isEditableElement(document.activeElement) &&
+      !imageViewerUi.isOpen() &&
+      !previewUiRef?.isOpen()
     ) {
       event.preventDefault();
       openOverlay(
@@ -1630,9 +2395,13 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
 
   document.addEventListener("astro:before-swap", (event) => {
     closeOverlay(false);
+    closeReadingSettings(false);
     closeDrawer();
+    previewUiRef?.dismiss(false);
+    imageViewerUi.close(false);
     localFindUi.clearOnNavigate();
     copyFnController.dismissAll();
+    readLaterViewState = { maxMinutes: null, sort: "manual" };
     const statusBox = document.getElementById("grove-preview-status");
     if (statusBox) statusBox.hidden = true;
     const swapEvent = event as Event & { newDocument?: Document };
@@ -1681,13 +2450,18 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     bindViewportListeners();
     const meta = readPageMeta(document);
     syncSidebarActive(meta.routeKind, meta.articleId);
+    syncTreeGroupVersions(store);
     syncFavoriteButton(store);
+    syncArticleReadLaterButton(store);
+    syncReadingSettingsChips(store.readPrefs());
     updateStorageBanner(store);
-    renderListHydration(store);
+    renderListHydration(store, readLaterViewState, handleReadLaterStateChange);
     hydrateHomeContinueAndOverview(store);
     applyNavigationPositioning(pendingNav);
     pendingNav = null;
     syncFocusButton();
+    imageViewerUi.enhanceFigures();
+    updateRemainingTimeBadge();
     currentVisitId = ensureHistoryVisitId();
     lastKnownPathname = window.location.pathname;
     recordForegroundDisplayIfArticle();

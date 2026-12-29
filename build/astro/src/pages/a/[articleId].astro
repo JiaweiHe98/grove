@@ -109,6 +109,8 @@ const base = siteModel.scope.basePath;
           data-article-id={article.articleId}
           data-article-title={article.title}
           data-verified-fragments={verifiedFragmentsJson}
+          data-read-seconds={article.readSeconds.toFixed(4)}
+          data-uncalibrated-language={article.isUncalibratedLanguage ? "true" : "false"}
         >
           <div class="grove-article-kicker" data-pagefind-ignore="true">
             {article.categoryRoute ? (
@@ -139,6 +141,14 @@ const base = siteModel.scope.basePath;
                 <span>{readLabel}</span>
               </span>
             )}
+            <span
+              id="grove-remaining-time"
+              class="grove-article-meta-item grove-remaining-time"
+              data-grove-ignore="true"
+              data-pagefind-ignore="true"
+              aria-live="polite"
+              hidden
+            ></span>
             <span class="grove-article-meta-item">{article.language.toUpperCase()}</span>
             {article.labels.map((label) => (
               <span class="grove-label-chip">{label}</span>
@@ -162,6 +172,24 @@ const base = siteModel.scope.basePath;
               data-grove-ignore="true"
               data-pagefind-ignore="true"
             >
+              <button
+                type="button"
+                id="grove-read-later-toggle"
+                class="grove-copy-btn"
+                data-grove-read-later-article={article.articleId}
+                aria-pressed="false"
+                aria-label="Add to Read Later"
+              >
+                Read Later
+              </button>
+              <button
+                type="button"
+                class="grove-copy-btn"
+                data-grove-copy-link="article"
+                aria-label="Copy article link"
+              >
+                Copy link
+              </button>
               <button
                 type="button"
                 class="grove-copy-btn"
@@ -188,10 +216,27 @@ const base = siteModel.scope.basePath;
               </summary>
               <ul class="grove-inline-related-list">
                 {article.relatedTopics.map((rel) => (
-                  <li>
-                    <a href={rel.route} data-grove-intent="ordinary">
+                  <li class="grove-link-preview-item">
+                    <a
+                      href={rel.route}
+                      data-grove-intent="ordinary"
+                      data-grove-preview-target={rel.articleId}
+                    >
                       {rel.title}
                     </a>
+                    <button
+                      type="button"
+                      class="grove-preview-btn"
+                      data-grove-preview-btn
+                      data-grove-preview-target={rel.articleId}
+                      aria-label={`Preview ${rel.title}`}
+                      title="Preview page"
+                    >
+                      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                        <circle cx="12" cy="12" r="2.5" />
+                      </svg>
+                    </button>
                     {rel.reason && (
                       <span class="grove-rail-reason">{rel.reason}</span>
                     )}
@@ -261,9 +306,28 @@ const base = siteModel.scope.basePath;
                 <ul class="grove-rail-list">
                   {article.relatedTopics.map((rel) => (
                     <li>
-                      <a href={rel.route} data-grove-intent="ordinary">
-                        {rel.title}
-                      </a>
+                      <div class="grove-link-preview-item">
+                        <a
+                          href={rel.route}
+                          data-grove-intent="ordinary"
+                          data-grove-preview-target={rel.articleId}
+                        >
+                          {rel.title}
+                        </a>
+                        <button
+                          type="button"
+                          class="grove-preview-btn"
+                          data-grove-preview-btn
+                          data-grove-preview-target={rel.articleId}
+                          aria-label={`Preview ${rel.title}`}
+                          title="Preview page"
+                        >
+                          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                            <circle cx="12" cy="12" r="2.5" />
+                          </svg>
+                        </button>
+                      </div>
                       {rel.reason && (
                         <span class="grove-rail-reason">{rel.reason}</span>
                       )}
@@ -307,9 +371,28 @@ const base = siteModel.scope.basePath;
                 <ul class="grove-rail-list">
                   {article.backlinks.map((bl) => (
                     <li>
-                      <a href={bl.route} data-grove-intent="ordinary">
-                        {bl.title}
-                      </a>
+                      <div class="grove-link-preview-item">
+                        <a
+                          href={bl.route}
+                          data-grove-intent="ordinary"
+                          data-grove-preview-target={bl.articleId}
+                        >
+                          {bl.title}
+                        </a>
+                        <button
+                          type="button"
+                          class="grove-preview-btn"
+                          data-grove-preview-btn
+                          data-grove-preview-target={bl.articleId}
+                          aria-label={`Preview ${bl.title}`}
+                          title="Preview page"
+                        >
+                          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                            <circle cx="12" cy="12" r="2.5" />
+                          </svg>
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>

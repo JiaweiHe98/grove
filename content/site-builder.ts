@@ -397,11 +397,21 @@ export function buildScopedSiteModel(
         if (inScopeTarget) {
           linkedTargetIds.push(inScopeTarget.frontmatter.id);
           const baseHref = routeById.get(inScopeTarget.frontmatter.id)!;
+          let decodedFrag: string | null = null;
+          if (fragPart) {
+            try {
+              decodedFrag = decodeURIComponent(fragPart);
+            } catch {
+              decodedFrag = fragPart;
+            }
+          }
           return {
             href: fragPart
               ? `${baseHref}#${encodeURIComponent(fragPart)}`
               : baseHref,
             isExternal: false,
+            articleId: inScopeTarget.frontmatter.id,
+            fragment: decodedFrag,
           };
         }
         // Out-of-scope target in partial build: do NOT leak URL or ID.

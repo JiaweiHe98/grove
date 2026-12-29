@@ -4,13 +4,13 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — none.
+**Active tasks** — M2-04.
 
 **Next task** — M2-04.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-03, M3-01, and M3-02 DONE; M2-03 Search UI baseline confirmed (`m2-search-baseline-20261229-v1`, 32 PNGs + SHA-256 manifest in `visual-baselines/m2-search/`). Independent `@verifier` audit verdict: PASS (0 blocking, 7 non-blocking hardening items). Verified on Node v26.13.1 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests, M2-01 & M2-03 browser suites 2/2 files / 8/8 tests, `0 CSS px` peak/final motion, `0 px` overflow, min contrast `6.39:1`, Han 2–4-gram `308/308` recall) and Node v24.24.0 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests).
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-03, M3-01, and M3-02 DONE; M2-03 baseline confirmed (`m2-search-baseline-20261229-v1`). M2-04 implementation and verification complete at `PENDING APPROVAL` (`m2-04-20261229-v1`: dual-Node `pnpm verify` 27/27 files / 182/182 tests, Chromium & WebKit `m2-04` 4/4 + `m1-03` 4/4, 26/26 captures `0 px` overflow, 25/25 loaded contrast audits >=`6.12:1`, 14/14 motion traces `0 CSS px`). `M3-03` remains `TODO`.
 
-**Blockers and decisions** — M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
+**Blockers and decisions** — Pending user visual approval of M2-04 candidate `m2-04-20261229-v1` before advancing `M3-03`. M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 

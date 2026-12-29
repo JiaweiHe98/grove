@@ -12,6 +12,7 @@ import {
   evaluateMotionTrace,
   type MotionFrameSample,
 } from "./motion-harness/sampler.js";
+import { resolveBrowserExecutable } from "./playwright-launch.js";
 
 const LIB_ALPHA = resolve("tests/fixtures/libraries/lib-alpha");
 const WORK_ROOT = mkdtempSync(join(tmpdir(), "grove-m103-browser-"));
@@ -347,11 +348,16 @@ for (const spec of [
     let browser: Browser;
 
     beforeAll(async () => {
-      browser = await spec.engine.launch(
-        spec.name === "chromium"
-          ? { ignoreDefaultArgs: ["--hide-scrollbars"] }
-          : {},
+      const exe = resolveBrowserExecutable(
+        spec.name,
+        spec.engine.executablePath(),
       );
+      browser = await spec.engine.launch({
+        ...(spec.name === "chromium"
+          ? { ignoreDefaultArgs: ["--hide-scrollbars"] }
+          : {}),
+        ...(exe ? { executablePath: exe } : {}),
+      });
     }, 30_000);
 
     afterAll(async () => {

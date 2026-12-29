@@ -56,6 +56,33 @@ const searchFacetsJson = safeJsonForHtmlScript({
   directories: [...facetDirSet].sort(),
   languages: [...facetLangSet].sort(),
 });
+interface RandomGroupInfo {
+  readonly groupId: string | null;
+  readonly defaultArticleId: string;
+  readonly defaultRoute: string;
+  readonly versions: readonly { readonly id: string; readonly route: string }[];
+}
+const randomGroups: RandomGroupInfo[] = [];
+function collectRandomGroups(
+  nodes: readonly (typeof siteModel.tree.categories)[number][],
+): void {
+  for (const cat of nodes) {
+    for (const topic of cat.topics) {
+      randomGroups.push({
+        groupId: topic.translationGroupId,
+        defaultArticleId: topic.defaultArticleId,
+        defaultRoute: topic.defaultRoute,
+        versions: topic.versions.map((v) => ({
+          id: v.articleId,
+          route: v.route,
+        })),
+      });
+    }
+    collectRandomGroups(cat.children);
+  }
+}
+collectRandomGroups(siteModel.tree.categories);
+const randomGroupsJson = safeJsonForHtmlScript(randomGroups);
 ---
 
 <!doctype html>
@@ -212,6 +239,7 @@ const searchFacetsJson = safeJsonForHtmlScript({
       </footer>
 
       <script is:inline type="application/json" id="grove-random-pool" set:html={randomPoolJson} />
+      <script is:inline type="application/json" id="grove-random-groups" set:html={randomGroupsJson} />
     </aside>
 
     <header
@@ -282,6 +310,18 @@ const searchFacetsJson = safeJsonForHtmlScript({
             <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5L21 21M8 10.5h5" />
             </svg>
+          </button>
+          <button
+            type="button"
+            id="grove-reading-settings-toggle"
+            class="grove-icon-btn grove-aa-btn"
+            aria-label="Reading settings"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="grove-reading-settings-panel"
+            title="Reading settings"
+          >
+            <span aria-hidden="true">Aa</span>
           </button>
           <button
             type="button"
@@ -365,6 +405,97 @@ const searchFacetsJson = safeJsonForHtmlScript({
         </div>
         <slot />
       </main>
+    </div>
+
+    <div
+      id="grove-reading-settings-panel"
+      class="grove-settings-panel"
+      role="dialog"
+      aria-label="Reading settings"
+      data-pagefind-ignore="true"
+      hidden
+    >
+      <div class="grove-popover-header">
+        <strong>Reading settings</strong>
+        <button
+          type="button"
+          class="grove-icon-btn grove-settings-close"
+          id="grove-reading-settings-close"
+          aria-label="Close reading settings"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M5 19L19 5" />
+          </svg>
+        </button>
+      </div>
+      <div class="grove-settings-body">
+        <div class="grove-settings-group">
+          <span class="grove-settings-label">Text size</span>
+          <div class="grove-settings-options" role="group" aria-label="Text size">
+            {[15, 16, 18, 20, 22].map((sz) => (
+              <button
+                type="button"
+                class="grove-settings-chip"
+                data-grove-pref-size={String(sz)}
+                aria-pressed={sz === 18 ? "true" : "false"}
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="grove-settings-group">
+          <span class="grove-settings-label">Line spacing</span>
+          <div class="grove-settings-options" role="group" aria-label="Line spacing">
+            {[1.5, 1.75, 2.0].map((lead) => (
+              <button
+                type="button"
+                class="grove-settings-chip"
+                data-grove-pref-leading={String(lead)}
+                aria-pressed={lead === 1.75 ? "true" : "false"}
+              >
+                {lead}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="grove-settings-group">
+          <span class="grove-settings-label">Text width</span>
+          <div class="grove-settings-options" role="group" aria-label="Text width">
+            {[
+              { label: "Narrow", value: 580 },
+              { label: "Default", value: 680 },
+              { label: "Wide", value: 780 },
+            ].map((opt) => (
+              <button
+                type="button"
+                class="grove-settings-chip"
+                data-grove-pref-width={String(opt.value)}
+                aria-pressed={opt.value === 680 ? "true" : "false"}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="grove-settings-summary" id="grove-settings-remaining" hidden></div>
+        <div class="grove-settings-footer">
+          <button
+            type="button"
+            class="grove-subtle-action"
+            id="grove-settings-locate"
+          >
+            Locate in tree
+          </button>
+          <button
+            type="button"
+            class="grove-subtle-action"
+            id="grove-settings-reset"
+          >
+            Reset defaults
+          </button>
+        </div>
+      </div>
     </div>
 
     <div
@@ -557,6 +688,7 @@ const searchFacetsJson = safeJsonForHtmlScript({
             </svg>
           </button>
         </div>
+        <p class="grove-shortcuts-mode-note">Static reading mode · browser-local controls only</p>
         <table class="grove-shortcut-table">
           <tbody>
             <tr>
@@ -576,16 +708,99 @@ const searchFacetsJson = safeJsonForHtmlScript({
               <td>Browser Find (preserved)</td>
             </tr>
             <tr>
+              <td><kbd>Aa</kbd> button (article bar)</td>
+              <td>Open reading settings (size, spacing, width)</td>
+            </tr>
+            <tr>
+              <td>Preview button / hover</td>
+              <td>Preview internal link, tree item, related link, or backlink</td>
+            </tr>
+            <tr>
+              <td>Click or <kbd>Enter</kbd> on figure</td>
+              <td>Open image and diagram zoom viewer</td>
+            </tr>
+            <tr>
+              <td>Locate / Collapse buttons</td>
+              <td>Reveal current article or collapse category tree</td>
+            </tr>
+            <tr>
               <td><kbd>?</kbd></td>
               <td>Show keyboard shortcuts</td>
             </tr>
             <tr>
               <td><kbd>Esc</kbd></td>
-              <td>Close active overlay, Find bar, or drawer</td>
+              <td>Close active overlay, preview, viewer, Find bar, or drawer</td>
             </tr>
           </tbody>
         </table>
       </div>
+    </div>
+
+    <div
+      id="grove-page-preview"
+      class="grove-page-preview"
+      role="dialog"
+      aria-label="Page preview"
+      data-pagefind-ignore="true"
+      hidden
+    ></div>
+
+    <div
+      id="grove-image-viewer"
+      class="grove-image-viewer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Image viewer"
+      data-pagefind-ignore="true"
+      hidden
+    >
+      <div class="grove-image-viewer-toolbar">
+        <div class="grove-image-viewer-controls">
+          <button
+            type="button"
+            class="grove-icon-btn"
+            id="grove-image-zoom-out"
+            aria-label="Zoom out"
+          >
+            −
+          </button>
+          <span id="grove-image-zoom-level" class="grove-image-zoom-level">100%</span>
+          <button
+            type="button"
+            class="grove-icon-btn"
+            id="grove-image-zoom-in"
+            aria-label="Zoom in"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            class="grove-subtle-action"
+            id="grove-image-zoom-reset"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            class="grove-subtle-action"
+            id="grove-image-fullscreen"
+          >
+            Fullscreen
+          </button>
+        </div>
+        <button
+          type="button"
+          class="grove-icon-btn"
+          id="grove-image-close"
+          aria-label="Close image viewer"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M5 19L19 5" />
+          </svg>
+        </button>
+      </div>
+      <div id="grove-image-viewer-stage" class="grove-image-viewer-stage"></div>
+      <p id="grove-image-viewer-caption" class="grove-image-viewer-caption" hidden></p>
     </div>
 
     <div

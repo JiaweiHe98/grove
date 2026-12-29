@@ -87,6 +87,8 @@ export interface MarkdownRenderContext {
   readonly resolveHref: (rawHref: string) => {
     readonly href: string;
     readonly isExternal: boolean;
+    readonly articleId?: string;
+    readonly fragment?: string | null;
   };
   readonly resolveAsset: (rawSrc: string) => {
     readonly src: string;
@@ -775,6 +777,15 @@ export function renderMarkdownDocument(
     counts: createMutableCounts(),
   };
   const refSectionAccumulators = [currentRefSection];
+  let activeBlockCounts: ReturnType<typeof createMutableCounts> | null = null;
+
+  const blockReadSecondsAttr = (
+    counts: ReturnType<typeof createMutableCounts>,
+  ): string =>
+    (isUncalibratedLanguage
+      ? 0
+      : calculateReadingSeconds(counts, ctx.readingParameters)
+    ).toFixed(4);
 
   const addProse = (
     lang: string,
@@ -791,6 +802,11 @@ export function renderMarkdownDocument(
       currentRefSection.counts.zhChars += han;
       if (segLang === "fr") currentRefSection.counts.frWords += nonHanWords;
       else currentRefSection.counts.enWords += nonHanWords;
+    }
+    if (activeBlockCounts) {
+      activeBlockCounts.zhChars += han;
+      if (segLang === "fr") activeBlockCounts.frWords += nonHanWords;
+      else activeBlockCounts.enWords += nonHanWords;
     }
   };
 
@@ -972,9 +988,17 @@ export function renderMarkdownDocument(
         isAnchorOnly,
         fragment,
       });
+      const previewAttrs: Record<string, string> = {};
+      if (!resolved.isExternal && resolved.articleId) {
+        previewAttrs["data-grove-preview-target"] = resolved.articleId;
+        if (resolved.fragment) {
+          previewAttrs["data-grove-preview-fragment"] = resolved.fragment;
+        }
+      }
       node.properties = {
         ...props,
         href: resolved.href,
+        ...previewAttrs,
         ...(resolved.isExternal
           ? { rel: ["noopener", "noreferrer"], target: "_blank" }
           : {}),
@@ -988,9 +1012,11 @@ export function renderMarkdownDocument(
       if (isComplex) {
         totalCounts.complexFigures += 1;
         currentRefSection.counts.complexFigures += 1;
+        if (activeBlockCounts) activeBlockCounts.complexFigures += 1;
       } else {
         totalCounts.ordinaryFigures += 1;
         currentRefSection.counts.ordinaryFigures += 1;
+        if (activeBlockCounts) activeBlockCounts.ordinaryFigures += 1;
       }
       const resolvedAsset = ctx.resolveAsset(rawSrc);
       assetRefs.push({
@@ -1059,6 +1085,8 @@ export function renderMarkdownDocument(
           mathBlockEntries.push({ display: true, tex: entry.tex });
           totalCounts.displayMathCount += 1;
           currentRefSection.counts.displayMathCount += 1;
+          const mathBlockCounts = createMutableCounts();
+          mathBlockCounts.displayMathCount = 1;
           const renderedMath = renderKatexMath(
             entry.tex,
             true,
@@ -1070,7 +1098,7 @@ export function renderMarkdownDocument(
           out.push({
             type: "raw",
             value:
-              `<div class="grove-math-display" data-grove-math="display" data-grove-math-source="${escapedTex}" data-block-id="${blockId}" data-block-kind="display-math" data-block-order="${orderStr}">` +
+              `<div class="grove-math-display" data-grove-math="display" data-grove-math-source="${escapedTex}" data-block-id="${blockId}" data-block-kind="display-math" data-block-order="${orderStr}" data-read-seconds="${blockReadSecondsAttr(mathBlockCounts)}">` +
               `<div class="grove-math-toolbar" data-grove-ignore="true"><span class="grove-math-lang">Math</span><button type="button" class="grove-copy-btn" data-grove-copy-kind="display-math" data-grove-copy-source="${escapedTex}" aria-label="Copy display formula">Copy</button></div>` +
               `<div class="grove-math-rendered">${renderedMath}</div>` +
               `</div>`,
@@ -1088,16 +1116,20 @@ export function renderMarkdownDocument(
             ? img.properties["alt"]
             : "";
         const isComplex = registerComplexCandidate(rawSrc);
+        const figCounts = createMutableCounts();
         if (isComplex) {
           totalCounts.complexFigures += 1;
           currentRefSection.counts.complexFigures += 1;
+          figCounts.complexFigures = 1;
         } else {
           totalCounts.ordinaryFigures += 1;
           currentRefSection.counts.ordinaryFigures += 1;
+          figCounts.ordinaryFigures = 1;
         }
 
         const resolvedAsset = ctx.resolveAsset(rawSrc);
         const figBlockId = pushBlock("figure", alt || rawSrc, collapsed);
+        const figOrder = String(blockOrder - 1);
         assetRefs.push({
           rawSrc,
           alt,
@@ -1146,7 +1178,11 @@ export function renderMarkdownDocument(
             : null;
         if (captionText !== null) {
           const capBlockId = pushBlock("caption", captionText, collapsed);
+          const capCounts = createMutableCounts();
+          const prevBlockCounts = activeBlockCounts;
+          activeBlockCounts = capCounts;
           addProse(ctx.language, captionText);
+          activeBlockCounts = prevBlockCounts;
           figureChildren.push({
             type: "element",
             tagName: "figcaption",
@@ -1154,6 +1190,7 @@ export function renderMarkdownDocument(
               "data-block-id": capBlockId,
               "data-block-kind": "caption",
               "data-block-order": String(blockOrder - 1),
+              "data-read-seconds": blockReadSecondsAttr(capCounts),
             },
             children: [{ type: "text", value: captionText }],
           });
@@ -1167,7 +1204,8 @@ export function renderMarkdownDocument(
             className: ["grove-figure"],
             "data-block-id": figBlockId,
             "data-block-kind": "figure",
-            "data-block-order": String(blockOrder - 1),
+            "data-block-order": figOrder,
+            "data-read-seconds": blockReadSecondsAttr(figCounts),
           },
           children: figureChildren,
         });
@@ -1177,11 +1215,15 @@ export function renderMarkdownDocument(
       // Headings h2..h6.
       if (/^h[2-6]$/.test(child.tagName)) {
         const level = Number(child.tagName[1]);
+        const headingCounts = createMutableCounts();
+        const prevBlockCounts = activeBlockCounts;
+        activeBlockCounts = headingCounts;
         const transformed = transformInlineAndMath(
           child,
           ctx.language,
           true,
         ) as Element;
+        activeBlockCounts = prevBlockCounts;
         const map = extractBlockTextMap(
           hastToCoordinateNode(transformed),
           "heading",
@@ -1219,7 +1261,51 @@ export function renderMarkdownDocument(
           "data-block-kind": "heading",
           "data-block-order": String(blockOrder - 1),
           "data-grove-heading-anchor": anchor,
+          "data-read-seconds": blockReadSecondsAttr(headingCounts),
         };
+        // Append RT-02 section copy controls AFTER canonical block text extraction
+        // so contentVersion hashes and block coordinates remain strictly unchanged.
+        if (level <= 4) {
+          transformed.children.push({
+            type: "element",
+            tagName: "span",
+            properties: {
+              className: ["grove-heading-actions"],
+              "data-grove-ignore": "true",
+              "data-pagefind-ignore": "true",
+            },
+            children: [
+              {
+                type: "element",
+                tagName: "button",
+                properties: {
+                  type: "button",
+                  className: ["grove-heading-action-btn"],
+                  "data-grove-copy-link": "section",
+                  "data-grove-copy-fragment": anchor,
+                  "data-grove-copy-heading": text,
+                  "aria-label": `Copy link to ${text}`,
+                  title: "Copy section link",
+                },
+                children: [{ type: "text", value: "#" }],
+              },
+              {
+                type: "element",
+                tagName: "button",
+                properties: {
+                  type: "button",
+                  className: ["grove-heading-action-btn"],
+                  "data-grove-copy-citation": "section",
+                  "data-grove-copy-fragment": anchor,
+                  "data-grove-copy-heading": text,
+                  "aria-label": `Copy citation for ${text}`,
+                  title: "Copy section citation",
+                },
+                children: [{ type: "text", value: "Cite" }],
+              },
+            ],
+          });
+        }
         out.push(transformed);
         continue;
       }
@@ -1256,12 +1342,15 @@ export function renderMarkdownDocument(
               : null;
 
           const isComplex = registerComplexCandidate(captionText);
+          const figCounts = createMutableCounts();
           if (isComplex) {
             totalCounts.complexFigures += 1;
             currentRefSection.counts.complexFigures += 1;
+            figCounts.complexFigures = 1;
           } else {
             totalCounts.ordinaryFigures += 1;
             currentRefSection.counts.ordinaryFigures += 1;
+            figCounts.ordinaryFigures = 1;
           }
 
           const sanitizedSvg = renderMermaidDiagram(
@@ -1278,14 +1367,18 @@ export function renderMarkdownDocument(
           let captionHtml = "";
           if (captionText !== null) {
             const capBlockId = pushBlock("caption", captionText, collapsed);
+            const capCounts = createMutableCounts();
+            const prevBlockCounts = activeBlockCounts;
+            activeBlockCounts = capCounts;
             addProse(ctx.language, captionText);
-            captionHtml = `<figcaption data-block-id="${capBlockId}" data-block-kind="caption" data-block-order="${String(blockOrder - 1)}">${escapeHtml(captionText)}</figcaption>`;
+            activeBlockCounts = prevBlockCounts;
+            captionHtml = `<figcaption data-block-id="${capBlockId}" data-block-kind="caption" data-block-order="${String(blockOrder - 1)}" data-read-seconds="${blockReadSecondsAttr(capCounts)}">${escapeHtml(captionText)}</figcaption>`;
             i = lookIdx;
           }
           out.push({
             type: "raw",
             value:
-              `<figure class="grove-figure grove-mermaid-figure" data-block-id="${blockId}" data-block-kind="mermaid-diagram" data-block-order="${orderStr}">` +
+              `<figure class="grove-figure grove-mermaid-figure" data-block-id="${blockId}" data-block-kind="mermaid-diagram" data-block-order="${orderStr}" data-read-seconds="${blockReadSecondsAttr(figCounts)}">` +
               `<div class="grove-mermaid-stage">${sanitizedSvg}</div>` +
               captionHtml +
               `</figure>`,
@@ -1297,6 +1390,8 @@ export function renderMarkdownDocument(
           }
           totalCounts.codeNonBlankLines += nonBlankLines;
           currentRefSection.counts.codeNonBlankLines += nonBlankLines;
+          const codeCounts = createMutableCounts();
+          codeCounts.codeNonBlankLines = nonBlankLines;
 
           const highlighted = highlightCodeToHast(normalizedCode, codeLang);
           const blockId = pushBlock("code", normalizedCode, collapsed);
@@ -1350,6 +1445,7 @@ export function renderMarkdownDocument(
                   "data-block-kind": "code",
                   "data-block-order": String(blockOrder - 1),
                   "data-grove-lang": highlighted.resolvedLang,
+                  "data-read-seconds": blockReadSecondsAttr(codeCounts),
                 },
                 children: [highlighted.codeElement],
               },
@@ -1370,7 +1466,20 @@ export function renderMarkdownDocument(
         const rebuilt: ElementContent[] = [];
         if (summaryEl) {
           summaryItems.add(normalizeTermKey(nodeText(summaryEl)));
-          rebuilt.push(transformInlineAndMath(summaryEl, ctx.language, true));
+          const sumCounts = createMutableCounts();
+          const prevBlockCounts = activeBlockCounts;
+          activeBlockCounts = sumCounts;
+          const sumNode = transformInlineAndMath(
+            summaryEl,
+            ctx.language,
+            true,
+          ) as Element;
+          activeBlockCounts = prevBlockCounts;
+          sumNode.properties = {
+            ...(sumNode.properties ?? {}),
+            "data-read-seconds": blockReadSecondsAttr(sumCounts),
+          };
+          rebuilt.push(sumNode);
         }
         rebuilt.push(...processContainerChildren(inner, true));
         out.push({
@@ -1456,11 +1565,15 @@ export function renderMarkdownDocument(
 
       // Tables wrapped in horizontally scrollable container.
       if (child.tagName === "table") {
+        const tableCounts = createMutableCounts();
+        const prevBlockCounts = activeBlockCounts;
+        activeBlockCounts = tableCounts;
         const tableTransformed = transformInlineAndMath(
           child,
           ctx.language,
           true,
         ) as Element;
+        activeBlockCounts = prevBlockCounts;
         const map = extractBlockTextMap(
           hastToCoordinateNode(tableTransformed),
           "table-cell",
@@ -1474,6 +1587,7 @@ export function renderMarkdownDocument(
             "data-block-id": blockId,
             "data-block-kind": "table-cell",
             "data-block-order": String(blockOrder - 1),
+            "data-read-seconds": blockReadSecondsAttr(tableCounts),
           },
           children: [tableTransformed],
         });
@@ -1493,11 +1607,15 @@ export function renderMarkdownDocument(
           const rawLiText = nodeText(li).split("\n")[0] ?? "";
           if (rawLiText.trim())
             topLevelListItems.add(normalizeTermKey(rawLiText));
+          const liCounts = createMutableCounts();
+          const prevBlockCounts = activeBlockCounts;
+          activeBlockCounts = liCounts;
           const transformed = transformInlineAndMath(
             li,
             ctx.language,
             true,
           ) as Element;
+          activeBlockCounts = prevBlockCounts;
           const map = extractBlockTextMap(
             hastToCoordinateNode(transformed),
             "paragraph",
@@ -1513,6 +1631,7 @@ export function renderMarkdownDocument(
               "data-block-id": blockId,
               "data-block-kind": "paragraph",
               "data-block-order": String(blockOrder - 1),
+              "data-read-seconds": blockReadSecondsAttr(liCounts),
             };
           }
           return transformed;
@@ -1523,11 +1642,15 @@ export function renderMarkdownDocument(
 
       // Regular paragraph blocks.
       if (child.tagName === "p") {
+        const paraCounts = createMutableCounts();
+        const prevBlockCounts = activeBlockCounts;
+        activeBlockCounts = paraCounts;
         const transformed = transformInlineAndMath(
           child,
           ctx.language,
           true,
         ) as Element;
+        activeBlockCounts = prevBlockCounts;
         const map = extractBlockTextMap(
           hastToCoordinateNode(transformed),
           collapsed ? "disclosure" : "paragraph",
@@ -1540,6 +1663,7 @@ export function renderMarkdownDocument(
             "data-block-id": blockId,
             "data-block-kind": kind,
             "data-block-order": String(blockOrder - 1),
+            "data-read-seconds": blockReadSecondsAttr(paraCounts),
           };
         }
         out.push(transformed);
@@ -1573,9 +1697,14 @@ export function renderMarkdownDocument(
   for (const fnId of usedFootnoteOrder) {
     const rawText = footnoteDefs.get(fnId) ?? "";
     // Footnotes count once in document total (not attributed to the final ## section).
+    const fnCounts = createMutableCounts();
+    const prevBlockCounts: ReturnType<typeof createMutableCounts> | null =
+      activeBlockCounts;
+    activeBlockCounts = fnCounts;
     addProse(ctx.language, rawText, false);
+    activeBlockCounts = prevBlockCounts;
     const fnBlockId = pushBlock("footnote", rawText, false);
-    const fnHtml = `<li id="fn-${encodeURIComponent(fnId)}" data-block-id="${fnBlockId}" data-block-kind="footnote">${escapeHtml(rawText)} <a href="#fnref-${encodeURIComponent(fnId)}-1" data-grove-ignore="true" aria-label="Return to reference">↩</a></li>`;
+    const fnHtml = `<li id="fn-${encodeURIComponent(fnId)}" data-block-id="${fnBlockId}" data-block-kind="footnote" data-read-seconds="${blockReadSecondsAttr(fnCounts)}">${escapeHtml(rawText)} <a href="#fnref-${encodeURIComponent(fnId)}-1" data-grove-ignore="true" aria-label="Return to reference">↩</a></li>`;
     footnotes.push({
       id: fnId,
       label: fnId,

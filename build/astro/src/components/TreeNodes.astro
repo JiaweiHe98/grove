@@ -56,18 +56,44 @@ const { categories } = Astro.props;
         {cat.topics.length > 0 && (
           <ul class="grove-tree-list">
             {cat.topics.map((topic) => (
-              <li>
+              <li class="grove-tree-topic-row">
                 <a
                   href={topic.defaultRoute}
                   class="grove-tree-topic"
                   data-grove-intent="ordinary"
                   data-grove-topic-ids={topic.versions.map((v) => v.articleId).join(" ")}
+                  data-grove-preview-target={topic.defaultArticleId}
+                  data-grove-group-id={topic.translationGroupId ?? undefined}
+                  data-grove-topic-versions={
+                    topic.versions.length > 1
+                      ? JSON.stringify(
+                          topic.versions.map((v) => ({
+                            id: v.articleId,
+                            route: v.route,
+                            title: v.title,
+                          })),
+                        )
+                      : undefined
+                  }
                 >
                   <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M5 3h9l5 5v13H5zM14 3v6h5" />
                   </svg>
                   <span>{topic.defaultTitle}</span>
                 </a>
+                <button
+                  type="button"
+                  class="grove-preview-btn"
+                  data-grove-preview-btn
+                  data-grove-preview-target={topic.defaultArticleId}
+                  aria-label={`Preview ${topic.defaultTitle}`}
+                  title="Preview page"
+                >
+                  <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </svg>
+                </button>
               </li>
             ))}
           </ul>

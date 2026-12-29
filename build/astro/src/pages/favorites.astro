@@ -4,6 +4,7 @@ import { safeJsonForHtmlScript, siteModel } from "../lib/site-data.js";
 
 const listModel = siteModel.lists.find((l) => l.kind === "favorites")!;
 const catalogJson = safeJsonForHtmlScript(listModel.catalogEntries);
+const retiredJson = safeJsonForHtmlScript(siteModel.retiredNotices);
 ---
 
 <Shell
@@ -29,4 +30,5 @@ const catalogJson = safeJsonForHtmlScript(listModel.catalogEntries);
     </div>
   </div>
   <script is:inline type="application/json" id="grove-list-catalog" set:html={catalogJson} />
+  <script is:inline type="application/json" id="grove-retired-catalog" set:html={retiredJson} />
 </Shell>

@@ -18,6 +18,11 @@ export function buildHeadBootstrapScript(): string {
   } catch (_err) {
     storageOk = false;
   }
+  window.addEventListener("popstate", function(ev) {
+    if (typeof window.__groveHandlePopState === "function" && window.__groveHandlePopState(ev) === true) {
+      ev.stopImmediatePropagation();
+    }
+  });
   root.setAttribute("data-storage-fallback", storageOk ? "none" : "session");
   if (!storageOk) {
     if (!root.getAttribute("data-theme")) root.setAttribute("data-theme", "light");
@@ -47,10 +52,5 @@ export function buildHeadBootstrapScript(): string {
   if (!root.getAttribute("data-theme")) {
     root.setAttribute("data-theme", "light");
   }
-  window.addEventListener("popstate", function(ev) {
-    if (typeof window.__groveHandlePopState === "function" && window.__groveHandlePopState(ev) === true) {
-      ev.stopImmediatePropagation();
-    }
-  });
 })();`;
 }
