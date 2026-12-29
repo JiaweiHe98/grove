@@ -4,13 +4,13 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — none.
+**Active tasks** — M2-03.
 
-**Next task** — M2-01. Await explicit user authorization before starting M2 (or M3-01).
+**Next task** — M2-03.
 
-**Last verified state** — M0-01..M0-10 and M1-01..M1-04 DONE; first M1 static visual baseline confirmed (`m1-baseline-20261229-v1`, candidate `m1-04-20261229-v1`, 66 synthetic PNGs and SHA-256 manifest in `visual-baselines/m1-static/`, 32/32 motion traces 0 CSS px peak/final, min contrast 6.42:1, 0 overflow, 0 unexpected requests). Verified on Node v26.13.1 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests, pnpm test:browser 5/5 files / 20/20 tests) and Node v24.24.0 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests).
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01, M2-02, M3-01, and M3-02 DONE; M2-03 PENDING APPROVAL (`m2-03-20261229-v1`, 32 synthetic Search/Find PNGs + `index.json` under `/tmp/grove-m2-03-20261229-v1`, 18 M2-01 rich-content PNGs under `/tmp/grove-m2-01-20261229-v1`). Independent `@verifier` audit verdict: PASS (0 blocking, 7 non-blocking hardening items). Verified on Node v26.13.1 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests, M2-01 & M2-03 browser suites 2/2 files / 8/8 tests, `0 CSS px` peak/final motion, `0 px` overflow, min contrast `6.39:1`, Han 2–4-gram `308/308` recall) and Node v24.24.0 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests).
 
-**Blockers and decisions** — M1 visual baseline gate completed with `m1-baseline-20261229-v1` (excluding Notes/Personal). M2-01 is READY; do not start M2 or M3 without explicit authorization. ADR 0002, ADR 0003 and ADR 0004 accepted. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
+**Blockers and decisions** — M2-03 awaits explicit user visual confirmation of `m2-03-20261229-v1` before starting M2-04 and M3-03. M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
@@ -18,8 +18,8 @@ The contributor toolchain and documentation are available. Setup grants no produ
 |---|---|---|
 | [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | Complete |
 | [M1](M1-reader.md) | Deliver the first static reading flow | Complete |
-| [M2](M2-content.md) | Complete content and search | Not started |
-| [M3](M3-personal.md) | Add the personal service and notes | Not started |
+| [M2](M2-content.md) | Complete content and search | In progress |
+| [M3](M3-personal.md) | Add the personal service and notes | In progress |
 | [M4](M4-export.md) | Exercise exports and operating workflows | Not started |
 | [M5](M5-release.md) | Audit release evidence | Not started |
 
