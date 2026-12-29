@@ -1,9 +1,9 @@
 ---
 import Shell from "../layouts/Shell.astro";
-import { siteModel } from "../lib/site-data.js";
+import { safeJsonForHtmlScript, siteModel } from "../lib/site-data.js";
 
 const listModel = siteModel.lists.find((l) => l.kind === "recent")!;
-const catalogJson = JSON.stringify(listModel.catalogEntries);
+const catalogJson = safeJsonForHtmlScript(listModel.catalogEntries);
 ---
 
 <Shell

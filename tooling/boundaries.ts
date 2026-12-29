@@ -48,6 +48,8 @@ const PUBLIC_ENTRY_POINTS = new Set<string>([
   "search/browser",
   "reader/index",
   "reader/personal",
+  "reader/styles/tokens.css",
+  "reader/styles/shell.css",
   "build/index",
   "personal/index",
   "cli/index",
@@ -130,13 +132,17 @@ function packageBase(specifier: string): string {
   return specifier.split("/")[0] ?? specifier;
 }
 
-function extractSpecifiers(fileName: string, sourceText: string): string[] {
+function extractScriptSpecifiers(
+  fileName: string,
+  sourceText: string,
+  scriptKind: ts.ScriptKind,
+): string[] {
   const sf = ts.createSourceFile(
     fileName,
     sourceText,
     ts.ScriptTarget.ES2023,
     true,
-    fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+    scriptKind,
   );
   const found: string[] = [];
 
@@ -172,6 +178,42 @@ function extractSpecifiers(fileName: string, sourceText: string): string[] {
   return found;
 }
 
+function extractSpecifiers(fileName: string, sourceText: string): string[] {
+  if (fileName.endsWith(".astro")) {
+    const found: string[] = [];
+    const fm = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(sourceText);
+    const body = fm ? sourceText.slice(fm[0].length) : sourceText;
+    if (fm?.[1]) {
+      found.push(
+        ...extractScriptSpecifiers(
+          fileName + ".frontmatter.ts",
+          fm[1],
+          ts.ScriptKind.TS,
+        ),
+      );
+    }
+    for (const sm of body.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      const attrs = sm[1] ?? "";
+      if (/\btype\s*=\s*["']application\/json["']/i.test(attrs)) continue;
+      if (sm[2]) {
+        found.push(
+          ...extractScriptSpecifiers(
+            fileName + ".script.ts",
+            sm[2],
+            ts.ScriptKind.TS,
+          ),
+        );
+      }
+    }
+    return found;
+  }
+  return extractScriptSpecifiers(
+    fileName,
+    sourceText,
+    fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+}
+
 function resolveRelativeTarget(
   fromFile: string,
   specifier: string,
@@ -184,6 +226,7 @@ function resolveRelativeTarget(
     noExt + ".ts",
     noExt + ".tsx",
     noExt + ".js",
+    noExt + ".astro",
     noExt + "/index.ts",
     noExt + "/index.tsx",
   ]) {
@@ -362,7 +405,10 @@ export function scanWorkspaceModules(rootDir = "."): Record<string, string> {
   for (const mod of MODULES) {
     const dir = rootDir === "." ? mod : posix.join(rootDir, mod);
     if (!existsSync(dir)) continue;
-    const matches = globSync(mod + "/**/*.{ts,tsx,js,mjs}", { cwd: rootDir });
+    const matches = globSync(mod + "/**/*.{ts,tsx,js,mjs,astro}", {
+      cwd: rootDir,
+      exclude: ["**/.astro/**"],
+    });
     for (const rel of matches) {
       const full = rootDir === "." ? rel : posix.join(rootDir, rel);
       files[normalizePath(rel)] = readFileSync(full, "utf8");

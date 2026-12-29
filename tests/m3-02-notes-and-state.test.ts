@@ -23,6 +23,8 @@ import {
   acquireLock,
   bindLibrary,
   createPersonalServer,
+  getLibraryOperationsDir,
+  NotesService,
   resolveLockPath,
   sortNoteLockTargets,
   withOrderedLocks,
@@ -1280,4 +1282,103 @@ describe("M3-02 notes CRUD, views, drafts, favorites, reading state, and locks",
       expect(exit).toBe(enter.replace("enter:", "exit:"));
     }
   }, 30000);
+
+  test("hardening: serializes cross-note same-operationId conflicts and recovers createNote from preparing journal without duplicates", async () => {
+    const root = makeTempDir("grove-m3-02-op-harden-");
+    const groveHome = join(root, "home");
+    const personalRoot = join(root, "pers-alpha");
+    cpSync(FIXTURE_ALPHA_PERSONAL, personalRoot, { recursive: true });
+    const reqAnchor = {
+      scope: ARTICLE_ANCHOR.scope,
+      contentVersion: ARTICLE_ANCHOR.contentVersion,
+      textVersion: ARTICLE_ANCHOR.textVersion,
+    };
+
+    let seq = 0;
+    const svc = new NotesService({
+      groveHome,
+      libraryId: "lib-alpha",
+      personalRoot,
+      generateId: () => `note-prep-${++seq}`,
+    });
+
+    // 1. Concurrent cross-note operations sharing one operationId: exactly one succeeds, one fails with OPERATION_CONFLICT.
+    const [r1, r2] = await Promise.allSettled([
+      svc.createNote({
+        operationId: "op-shared-race",
+        articleId: "kb-aperture",
+        category: "Question",
+        body: "First note payload",
+        anchor: reqAnchor,
+      }),
+      svc.updateProtection("note-a-005", {
+        operationId: "op-shared-race",
+        expectedRevision: 2,
+        agentKeepOut: true,
+      }),
+    ]);
+    const fulfilled = [r1, r2].filter((r) => r.status === "fulfilled");
+    const rejected = [r1, r2].filter((r) => r.status === "rejected");
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(
+      isGroveError((rejected[0] as PromiseRejectedResult).reason) &&
+        ((rejected[0] as PromiseRejectedResult).reason as { code: string })
+          .code === GROVE_ERROR_CODES.OPERATION_CONFLICT,
+    ).toBe(true);
+
+    // 2. Crash after note file write, before receipt/journal result-recorded write.
+    let crashOnce = true;
+    let allocated = 0;
+    const crashingDrafts = {
+      deleteDraftIfRevisionMatches: async () => {
+        if (crashOnce) {
+          crashOnce = false;
+          throw new Error("Simulated crash after note write before receipt");
+        }
+      },
+    };
+    const crashingSvc = new NotesService({
+      groveHome,
+      libraryId: "lib-alpha",
+      personalRoot,
+      draftsService: crashingDrafts as never,
+      generateId: () => `note-crash-${++allocated}`,
+    });
+    const payload = {
+      operationId: "op-crash-after-note",
+      articleId: "kb-aperture",
+      category: "Question" as const,
+      body: "Crash-safe note creation",
+      draftId: "draft-crash-1",
+      expectedDraftRevision: 1,
+      anchor: reqAnchor,
+    };
+    await expect(crashingSvc.createNote(payload)).rejects.toThrow(
+      "Simulated crash after note write before receipt",
+    );
+    expect(
+      existsSync(
+        join(personalRoot, "active", "kb-aperture", "note-crash-1.json"),
+      ),
+    ).toBe(true);
+    const journalPath = join(
+      getLibraryOperationsDir(groveHome, "lib-alpha"),
+      "op-crash-after-note.json",
+    );
+    expect(existsSync(journalPath)).toBe(true);
+    expect(JSON.parse(readFileSync(journalPath, "utf8")).stage).toBe(
+      "preparing",
+    );
+
+    // Retrying with the same operationId recovers the exact pre-allocated note without creating a duplicate!
+    const recovered = await crashingSvc.createNote(payload);
+    expect(recovered.statusCode).toBe(201);
+    expect(recovered.body.noteId).toBe("note-crash-1");
+    expect(allocated).toBe(1);
+
+    // Replay returns the exact same record.
+    const replayed = await crashingSvc.createNote(payload);
+    expect(replayed.body.noteId).toBe("note-crash-1");
+  });
 });

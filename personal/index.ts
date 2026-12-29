@@ -50,6 +50,7 @@ export {
   knowledgeCommitLockKey,
   libraryLockKey,
   noteLockKey,
+  operationLockKey,
   resolveLockPath,
   sortNoteLockTargets,
   withLock,
@@ -69,6 +70,7 @@ export {
   computeRequestFingerprint,
   executeIdempotentOperation,
   type IdempotentResult,
+  type OperationExecutionContext,
   type OperationReceipt,
 } from "./operations.js";
 
@@ -126,6 +128,7 @@ export {
 
 export {
   createPersonalServer,
+  sanitizePublicMessage,
   type PersonalServer,
   type PersonalServerOptions,
   type RebindMeta,

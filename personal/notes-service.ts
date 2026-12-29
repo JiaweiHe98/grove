@@ -673,11 +673,31 @@ export class NotesService {
           libraryId: this.libraryId,
           operationId: input.operationId,
           targetId: input.articleId,
+          prepareTargetId: () => assertEntityId(this.generateId(), "noteId"),
+          isPersisted: (candidateNoteId) =>
+            this.locateNoteFiles(candidateNoteId).length > 0,
           expectedRevision: 0,
           requestFingerprint: fingerprint,
           nowIso,
           ...(this.hooks !== undefined ? { hooks: this.hooks } : {}),
-          execute: async () => {
+          execute: async ({ targetId: noteId, recoveringPreparing }) => {
+            if (recoveringPreparing) {
+              const recovered = this.locateNoteFiles(noteId);
+              if (recovered.length === 1) {
+                if (
+                  this.draftsService !== undefined &&
+                  input.draftId !== undefined &&
+                  input.expectedDraftRevision !== undefined
+                ) {
+                  await this.draftsService.deleteDraftIfRevisionMatches(
+                    input.draftId,
+                    input.expectedDraftRevision,
+                  );
+                }
+                return { statusCode: 201, body: recovered[0]!.record };
+              }
+            }
+
             let effectiveKeepOut = input.agentKeepOut ?? false;
             if (input.parentNoteId !== undefined) {
               const parentMatches = this.locateNoteFiles(input.parentNoteId);
@@ -695,7 +715,6 @@ export class NotesService {
               }
             }
 
-            const noteId = assertEntityId(this.generateId(), "noteId");
             if (this.locateNoteFiles(noteId).length > 0) {
               throw new GroveError(
                 GROVE_ERROR_CODES.PERSISTENCE_ERROR,

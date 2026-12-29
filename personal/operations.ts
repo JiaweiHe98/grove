@@ -11,12 +11,14 @@ import {
 import {
   atomicWriteJson,
   readJsonFile,
+  unlinkFileIfExists,
   type AtomicWriteHooks,
 } from "./fs-atomic.js";
 import {
   getLibraryOperationReceiptsDir,
   getLibraryOperationsDir,
 } from "./home.js";
+import { operationLockKey, withLock } from "./locks.js";
 import { operationJournalSchema } from "./schemas.js";
 
 export interface OperationReceipt<T = unknown> {
@@ -33,6 +35,11 @@ export interface IdempotentResult<T> {
   readonly replayed: boolean;
   readonly statusCode: number;
   readonly body: T;
+}
+
+export interface OperationExecutionContext {
+  readonly targetId: string;
+  readonly recoveringPreparing: boolean;
 }
 
 export function computeRequestFingerprint(payload: unknown): string {
@@ -136,19 +143,24 @@ function readReceiptIfExists<T>(
 }
 
 /**
- * Executes a mutation with durable idempotency inside the caller's lock.
- * Must be called only AFTER auth, binding, permission, and input schema checks.
+ * Executes a mutation with durable idempotency serialized by an `operationId` lock.
+ * Caller note/library locks must always be acquired before calling this helper so
+ * lock ordering remains strictly `(note/library) -> operation` and deadlock-free.
  */
 export async function executeIdempotentOperation<T>(options: {
   readonly groveHome: string;
   readonly libraryId: string;
   readonly operationId: string;
   readonly targetId: string;
+  readonly prepareTargetId?: () => string;
+  readonly isPersisted?: (targetId: string) => boolean;
   readonly expectedRevision: number;
   readonly requestFingerprint: string;
   readonly nowIso: string;
   readonly hooks?: AtomicWriteHooks;
-  readonly execute: () =>
+  readonly execute: (
+    context: OperationExecutionContext,
+  ) =>
     | Promise<{ readonly statusCode: number; readonly body: T }>
     | { readonly statusCode: number; readonly body: T };
   readonly onReplay?: (body: T) => Promise<void> | void;
@@ -164,73 +176,119 @@ export async function executeIdempotentOperation<T>(options: {
     options.operationId,
   );
 
-  const existing = readJournalIfExists(journalPath, options.libraryId);
-  if (existing !== undefined) {
-    if (existing.requestFingerprint !== options.requestFingerprint) {
-      throw new GroveError(
-        GROVE_ERROR_CODES.OPERATION_CONFLICT,
-        "Operation ID was already used with a different request payload",
-        { field: "operationId" },
-      );
-    }
-    const receipt = readReceiptIfExists<T>(
-      receiptPath,
-      options.requestFingerprint,
-      options.libraryId,
-      options.operationId,
-    );
-    if (receipt !== undefined) {
-      if (options.onReplay !== undefined) {
-        await options.onReplay(receipt.body);
+  return withLock(
+    {
+      groveHome: options.groveHome,
+      libraryId: options.libraryId,
+      lockKey: operationLockKey(options.libraryId, options.operationId),
+    },
+    async () => {
+      const existing = readJournalIfExists(journalPath, options.libraryId);
+      if (existing !== undefined) {
+        if (existing.requestFingerprint !== options.requestFingerprint) {
+          throw new GroveError(
+            GROVE_ERROR_CODES.OPERATION_CONFLICT,
+            "Operation ID was already used with a different request payload",
+            { field: "operationId" },
+          );
+        }
+        const receipt = readReceiptIfExists<T>(
+          receiptPath,
+          options.requestFingerprint,
+          options.libraryId,
+          options.operationId,
+        );
+        if (receipt !== undefined) {
+          if (options.onReplay !== undefined) {
+            await options.onReplay(receipt.body);
+          }
+          return {
+            replayed: true,
+            statusCode: receipt.statusCode,
+            body: receipt.body,
+          };
+        }
+        if (existing.stage !== "registered" && existing.stage !== "preparing") {
+          throw new GroveError(
+            GROVE_ERROR_CODES.PERSISTENCE_ERROR,
+            "Operation completed earlier without a replay receipt",
+            { field: "operationId" },
+          );
+        }
       }
-      return {
-        replayed: true,
-        statusCode: receipt.statusCode,
-        body: receipt.body,
+
+      const resolvedTargetId =
+        existing !== undefined
+          ? existing.targetId
+          : options.prepareTargetId !== undefined
+            ? options.prepareTargetId()
+            : options.targetId;
+      let wroteFreshPreparing = false;
+      if (existing === undefined) {
+        const preparingJournal: OperationJournalRecord = {
+          schemaVersion: 1,
+          operationId: options.operationId,
+          libraryId: options.libraryId,
+          targetId: resolvedTargetId,
+          expectedRevision: options.expectedRevision,
+          requestFingerprint: options.requestFingerprint,
+          stage: "preparing",
+          updatedAt: options.nowIso,
+        };
+        atomicWriteJson(journalPath, preparingJournal);
+        wroteFreshPreparing = true;
+      }
+
+      let outcome: { readonly statusCode: number; readonly body: T };
+      try {
+        outcome = await options.execute({
+          targetId: resolvedTargetId,
+          recoveringPreparing: existing !== undefined,
+        });
+      } catch (err) {
+        const persisted =
+          options.isPersisted !== undefined
+            ? options.isPersisted(resolvedTargetId)
+            : false;
+        if (wroteFreshPreparing && !persisted) {
+          unlinkFileIfExists(journalPath);
+        }
+        throw err;
+      }
+
+      const receipt: OperationReceipt<T> = {
+        schemaVersion: 1,
+        operationId: options.operationId,
+        libraryId: options.libraryId,
+        requestFingerprint: options.requestFingerprint,
+        statusCode: outcome.statusCode,
+        body: outcome.body,
+        recordedAt: options.nowIso,
       };
-    }
-    if (existing.stage !== "registered" && existing.stage !== "preparing") {
-      throw new GroveError(
-        GROVE_ERROR_CODES.PERSISTENCE_ERROR,
-        "Operation completed earlier without a replay receipt",
-        { field: "operationId" },
-      );
-    }
-  }
+      const journal: OperationJournalRecord = {
+        schemaVersion: 1,
+        operationId: options.operationId,
+        libraryId: options.libraryId,
+        targetId: resolvedTargetId,
+        expectedRevision: options.expectedRevision,
+        requestFingerprint: options.requestFingerprint,
+        stage: "result-recorded",
+        resultRef: `receipts/${options.operationId}.json`,
+        updatedAt: options.nowIso,
+      };
 
-  const outcome = await options.execute();
+      atomicWriteJson(receiptPath, receipt);
+      atomicWriteJson(journalPath, journal);
 
-  const receipt: OperationReceipt<T> = {
-    schemaVersion: 1,
-    operationId: options.operationId,
-    libraryId: options.libraryId,
-    requestFingerprint: options.requestFingerprint,
-    statusCode: outcome.statusCode,
-    body: outcome.body,
-    recordedAt: options.nowIso,
-  };
-  const journal: OperationJournalRecord = {
-    schemaVersion: 1,
-    operationId: options.operationId,
-    libraryId: options.libraryId,
-    targetId: options.targetId,
-    expectedRevision: options.expectedRevision,
-    requestFingerprint: options.requestFingerprint,
-    stage: "result-recorded",
-    resultRef: `receipts/${options.operationId}.json`,
-    updatedAt: options.nowIso,
-  };
+      if (options.hooks?.afterWriteBeforeReply !== undefined) {
+        options.hooks.afterWriteBeforeReply({ targetPath: journalPath });
+      }
 
-  atomicWriteJson(receiptPath, receipt);
-  atomicWriteJson(journalPath, journal);
-
-  if (options.hooks?.afterWriteBeforeReply !== undefined) {
-    options.hooks.afterWriteBeforeReply({ targetPath: journalPath });
-  }
-
-  return {
-    replayed: false,
-    statusCode: outcome.statusCode,
-    body: outcome.body,
-  };
+      return {
+        replayed: false,
+        statusCode: outcome.statusCode,
+        body: outcome.body,
+      };
+    },
+  );
 }

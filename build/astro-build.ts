@@ -32,6 +32,7 @@ import {
   buildScopedSiteModel,
   checkKnowledgeLibrary,
   loadKnowledgeLibrary,
+  sanitizeSvg,
 } from "../content/index.js";
 import { buildPagefindIndex } from "../search/index.js";
 
@@ -151,9 +152,43 @@ function collectScannableFiles(dir: string, out: string[]): void {
   }
 }
 
+const UNUSED_PAGEFIND_UI_FILES = new Set([
+  "pagefind-ui.js",
+  "pagefind-ui.css",
+  "pagefind-modular-ui.js",
+  "pagefind-modular-ui.css",
+  "pagefind-component-ui.js",
+  "pagefind-component-ui.css",
+  "pagefind-highlight.js",
+]);
+
+function collectUnusedPagefindBundles(
+  stagingDir: string,
+  dir: string,
+  violations: { file: string; reason: string }[],
+): void {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectUnusedPagefindBundles(stagingDir, full, violations);
+    } else if (
+      entry.isFile() &&
+      UNUSED_PAGEFIND_UI_FILES.has(entry.name.toLowerCase())
+    ) {
+      const rel = relative(stagingDir, full).split(sep).join("/");
+      violations.push({
+        file: rel,
+        reason: `Unused Pagefind UI bundle '${entry.name}' emitted in static output`,
+      });
+    }
+  }
+}
+
 /**
  * Verifies a staged static site contains zero personal routes, personal API
- * references, personal code paths, or leaked machine paths before publication.
+ * references, personal code paths, unused Pagefind UI bundles, or leaked machine
+ * paths before publication.
  */
 export function verifyStaticOutputHygiene(
   stagingDir: string,
@@ -162,6 +197,7 @@ export function verifyStaticOutputHygiene(
   const files: string[] = [];
   collectScannableFiles(stagingDir, files);
   const violations: { file: string; reason: string }[] = [];
+  collectUnusedPagefindBundles(stagingDir, stagingDir, violations);
   const forbiddenPatterns = [
     {
       needle: "/api/libraries/",
@@ -268,11 +304,20 @@ function writeDiscoveryAssets(
   }
 
   // Copy ONLY in-scope assets independently into `_grove/assets/...`.
+  // Re-sanitize SVG files so emitted static assets never carry active content or external fetches.
   for (const asset of siteModel.assetsToCopy) {
     const src = join(libraryRealDir, asset.sourceRelativePath);
     const dest = join(stagingDir, asset.outputRelativePath);
     mkdirSync(dirname(dest), { recursive: true });
-    copyFileSync(src, dest);
+    if (asset.sourceRelativePath.toLowerCase().endsWith(".svg")) {
+      const rawSvg = readFileSync(src, "utf8");
+      const sanitized = sanitizeSvg(rawSvg, {
+        sourcePath: asset.sourceRelativePath,
+      });
+      writeFileSync(dest, sanitized, "utf8");
+    } else {
+      copyFileSync(src, dest);
+    }
   }
 }
 
@@ -305,25 +350,45 @@ async function withAstroBuildLock<T>(fn: () => Promise<T>): Promise<T> {
   const lockKey = sha256Hex(resolve(process.cwd())).slice(0, 12);
   const lockPath = join(tmpdir(), `grove-astro-build-${lockKey}.lock`);
   const deadline = Date.now() + 120_000;
-  let fd: number | null = null;
+  let ownRaw = "";
+  let ownStat: { readonly dev: number; readonly ino: number } | null = null;
 
-  while (fd === null) {
+  while (ownStat === null) {
+    let fd: number | null = null;
     try {
+      const payload = JSON.stringify({
+        pid: process.pid,
+        at: Date.now(),
+        token: randomBytes(8).toString("hex"),
+      });
       fd = openSync(lockPath, "wx");
-      writeSync(fd, JSON.stringify({ pid: process.pid, at: Date.now() }));
+      writeSync(fd, payload, undefined, "utf8");
+      const st = statSync(lockPath);
       closeSync(fd);
+      fd = null;
+      ownRaw = payload;
+      ownStat = { dev: st.dev, ino: st.ino };
     } catch (err) {
+      if (fd !== null) {
+        try {
+          closeSync(fd);
+        } catch {
+          // Ignore close failure.
+        }
+      }
       const code = (err as NodeJS.ErrnoException).code;
       if (code !== "EEXIST") throw err;
       try {
-        const raw = JSON.parse(readFileSync(lockPath, "utf8")) as {
+        const beforeStat = statSync(lockPath);
+        const beforeRaw = readFileSync(lockPath, "utf8");
+        const parsed = JSON.parse(beforeRaw) as {
           pid?: number;
           at?: number;
         };
         let pidAlive = false;
-        if (typeof raw.pid === "number" && raw.pid > 0) {
+        if (typeof parsed.pid === "number" && parsed.pid > 0) {
           try {
-            process.kill(raw.pid, 0);
+            process.kill(parsed.pid, 0);
             pidAlive = true;
           } catch {
             pidAlive = false;
@@ -331,10 +396,18 @@ async function withAstroBuildLock<T>(fn: () => Promise<T>): Promise<T> {
         }
         if (
           !pidAlive ||
-          (typeof raw.at === "number" && Date.now() - raw.at > 120_000)
+          (typeof parsed.at === "number" && Date.now() - parsed.at > 120_000)
         ) {
-          unlinkSync(lockPath);
-          continue;
+          const checkStat = statSync(lockPath);
+          const checkRaw = readFileSync(lockPath, "utf8");
+          if (
+            checkStat.dev === beforeStat.dev &&
+            checkStat.ino === beforeStat.ino &&
+            checkRaw === beforeRaw
+          ) {
+            unlinkSync(lockPath);
+            continue;
+          }
         }
       } catch {
         // Lock disappeared or is mid-write; retry briefly.
@@ -352,9 +425,17 @@ async function withAstroBuildLock<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } finally {
     try {
-      unlinkSync(lockPath);
+      const curStat = statSync(lockPath);
+      const curRaw = readFileSync(lockPath, "utf8");
+      if (
+        curStat.dev === ownStat.dev &&
+        curStat.ino === ownStat.ino &&
+        curRaw === ownRaw
+      ) {
+        unlinkSync(lockPath);
+      }
     } catch {
-      // Ignore already-removed lock.
+      // Ignore already-removed or replaced lock.
     }
   }
 }

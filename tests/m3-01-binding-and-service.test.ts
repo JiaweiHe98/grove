@@ -18,6 +18,7 @@ import {
   createPersonalServer,
   getBindingsPath,
   loadBindingsRegistry,
+  sanitizePublicMessage,
   type PersonalServer,
 } from "../personal/index.js";
 import { validateGroveHomeBindings } from "./schemas/validators.js";
@@ -723,4 +724,23 @@ describe("M3-01 binding validation and loopback personal service", () => {
     expect(startJson.libraryId).toBe("lib-alpha");
     expect(startJson.port).toBe(port);
   }, 60000);
+
+  test("sanitizePublicMessage redacts paths preceded by punctuation or UNC prefixes", () => {
+    const redacted = "Request failed due to a local service error";
+    expect(sanitizePublicMessage('ENOENT: "/home/user/secret/note.json"')).toBe(
+      redacted,
+    );
+    expect(sanitizePublicMessage("Failed at path=/tmp/grove-test/file")).toBe(
+      redacted,
+    );
+    expect(sanitizePublicMessage("Error (C:\\Users\\alice\\note.json)")).toBe(
+      redacted,
+    );
+    expect(sanitizePublicMessage("UNC error \\\\server\\share\\file")).toBe(
+      redacted,
+    );
+    expect(sanitizePublicMessage("Invalid note payload")).toBe(
+      "Invalid note payload",
+    );
+  });
 });

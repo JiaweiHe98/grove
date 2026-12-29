@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { buildStaticSite } from "../build/index.js";
+import { buildStaticSite, verifyStaticOutputHygiene } from "../build/index.js";
 import { runCheckCommand } from "../cli/check.js";
 import { GROVE_ERROR_CODES, GroveError } from "../core/index.js";
 import {
@@ -631,4 +631,69 @@ describe("M2-02 grove check scopes, f02NegativeControls, and retired routes", ()
       notice: null,
     });
   });
+
+  test("hardening: sanitizes emitted SVG assets, escapes </script> in inline JSON, and rejects unused Pagefind UI bundles", async () => {
+    const dir = writeLib(makeTempDir("m202-harden-"), {
+      "content/cat/doc.md": [
+        "---",
+        "id: kb-script-title",
+        'title: "Break </script><script>alert(1)</script> test"',
+        "language: en",
+        "type: concept",
+        "summary: Escaped JSON script test.",
+        'tags: ["tag</script>"]',
+        "---",
+        "Image ![diagram](assets/fig.svg).",
+      ].join("\n"),
+      "content/cat/assets/fig.svg":
+        '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20" width="40" height="20"><!-- strip me --><rect width="40" height="20" fill="#eee"/></svg>',
+    });
+    const out = join(makeTempDir("m202-harden-out-"), "site");
+    await buildStaticSite({ libraryDir: dir, outDir: out });
+
+    const html = readFileSync(
+      join(out, "a/kb-script-title/index.html"),
+      "utf8",
+    );
+    const facetsMatch =
+      /<script[^>]*id="grove-search-facets"[^>]*>([\s\S]*?)<\/script>/.exec(
+        html,
+      );
+    expect(facetsMatch?.[1]).toBeTruthy();
+    expect(facetsMatch![1]).not.toContain("</script>");
+    expect(facetsMatch![1]).toContain("\\u003c/script>");
+    expect(JSON.parse(facetsMatch![1]!)).toMatchObject({
+      tags: ["tag</script>"],
+    });
+
+    const overviewHtml = readFileSync(join(out, "overview/index.html"), "utf8");
+    const catalogMatch =
+      /<script[^>]*id="grove-list-catalog"[^>]*>([\s\S]*?)<\/script>/.exec(
+        overviewHtml,
+      );
+    expect(catalogMatch?.[1]).toBeTruthy();
+    expect(catalogMatch![1]).not.toContain("</script>");
+    expect(catalogMatch![1]).toContain("\\u003c/script>");
+
+    // Emitted SVG was re-serialized through sanitizeSvg (XML prolog and comment stripped).
+    const model = buildScopedSiteModel(loadKnowledgeLibrary(dir));
+    const svgRef = model.assetsToCopy[0]!;
+    const emittedSvg = readFileSync(
+      join(out, svgRef.outputRelativePath),
+      "utf8",
+    );
+    expect(emittedSvg).not.toContain("<?xml");
+    expect(emittedSvg).not.toContain("<!-- strip me -->");
+    expect(emittedSvg).toContain("<svg");
+
+    // Injecting an unused Pagefind UI bundle fails hygiene check.
+    writeFileSync(join(out, "_grove/pagefind/pagefind-ui.js"), "/* unused */");
+    const report = verifyStaticOutputHygiene(out, { forbiddenPaths: [dir] });
+    expect(report.ok).toBe(false);
+    expect(
+      report.violations.some((v) =>
+        v.reason.includes("Unused Pagefind UI bundle"),
+      ),
+    ).toBe(true);
+  }, 60_000);
 });

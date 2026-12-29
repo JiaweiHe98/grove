@@ -5,7 +5,7 @@ import {
   type RetiredArticleNotice,
 } from "../../../../../core/index.js";
 import Shell from "../../layouts/Shell.astro";
-import { siteModel } from "../../lib/site-data.js";
+import { safeJsonForHtmlScript, siteModel } from "../../lib/site-data.js";
 
 export function getStaticPaths() {
   const articlePaths = siteModel.articles.map((article) => ({
@@ -80,7 +80,7 @@ const base = siteModel.scope.basePath;
   const hasOutline = article.headings.length > 0;
   const hasBacklinks = article.backlinks.length > 0;
   const hasRail = hasRelated || hasOutline || hasBacklinks;
-  const sectionMappingsJson = JSON.stringify(article.sectionMappings);
+  const sectionMappingsJson = safeJsonForHtmlScript(article.sectionMappings);
   const verifiedFragmentsJson = JSON.stringify(
     article.headings.map((h) => h.anchor),
   );

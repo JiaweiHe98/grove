@@ -70,6 +70,15 @@ export function deviceBindingsLockKey(): string {
   return "device:bindings";
 }
 
+export function operationLockKey(
+  libraryId: string,
+  operationId: string,
+): string {
+  assertEntityId(libraryId, "libraryId");
+  assertEntityId(operationId, "operationId");
+  return `operation:${libraryId}:${operationId}`;
+}
+
 export function resolveLockPath(groveHome: string, lockKey: string): string {
   const safePrefix = lockKey
     .replace(/[^a-zA-Z0-9_-]+/g, "-")

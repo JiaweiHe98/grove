@@ -506,6 +506,24 @@ describe("M2-01 rich content, safety, and D17/D37 reading budgets", () => {
     expect(clean).not.toContain("https://evil");
     expect(clean).not.toContain("javascript:");
     expect(clean).toContain('marker-end="url(#arr)"');
+
+    // Paint-ref external url() and <feImage> must be flagged by validateSvgSafety and stripped by sanitizeSvg.
+    const paintDirty = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">',
+      '<defs><filter id="f"><feImage href="https://evil/img.png"/></filter></defs>',
+      '<rect width="10" height="10" fill="url(https://evil/grad.svg#g)" filter="url( https://evil/f.svg#f )" stroke="url(#ok)"/>',
+      "</svg>",
+    ].join("");
+    const paintViolations = validateSvgSafety(paintDirty, "paint-dirty.svg");
+    expect(paintViolations.some((v) => v.includes("<feimage>"))).toBe(true);
+    expect(paintViolations.some((v) => v.includes("'fill'"))).toBe(true);
+    expect(paintViolations.some((v) => v.includes("'filter'"))).toBe(true);
+    expect(paintViolations.some((v) => v.includes("'stroke'"))).toBe(false);
+
+    const paintClean = sanitizeSvg(paintDirty);
+    expect(paintClean).not.toMatch(/feImage/i);
+    expect(paintClean).not.toContain("https://evil");
+    expect(paintClean).toContain('stroke="url(#ok)"');
   });
 
   test("enforces strict F10 safety rejections outside code spans/fences", () => {

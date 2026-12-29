@@ -166,11 +166,12 @@ function statusCodeForError(err: GroveError): number {
   }
 }
 
-function sanitizePublicMessage(message: string): string {
-  // Never echo absolute POSIX or Windows paths in HTTP error responses.
+export function sanitizePublicMessage(message: string): string {
+  // Never echo absolute POSIX, Windows drive, or UNC paths in HTTP error responses.
   if (
-    /(?:^|\s)\/[a-zA-Z0-9._-]+\//.test(message) ||
-    /[A-Za-z]:\\/.test(message)
+    /(?:^|[\s"'`(=:,;[\]{}])\/[a-zA-Z0-9._-]+\//.test(message) ||
+    /[A-Za-z]:\\/.test(message) ||
+    /\\\\[a-zA-Z0-9._-]+\\/.test(message)
   ) {
     return "Request failed due to a local service error";
   }

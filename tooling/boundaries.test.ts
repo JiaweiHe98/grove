@@ -128,3 +128,48 @@ test("rejects direct and transitive static paths into personal code", () => {
     ),
   ).toBe(true);
 });
+
+test("scans .astro frontmatter and non-JSON <script> blocks for leaks", () => {
+  const cleanAstro = checkModuleBoundaries({
+    "reader/index.ts": "export const boot = 1;\n",
+    "reader/styles/tokens.css": "",
+    "reader/styles/shell.css": "",
+    "build/astro/src/layouts/Shell.astro": [
+      "---",
+      'import "../../../../reader/styles/tokens.css";',
+      'import "../../../../reader/styles/shell.css";',
+      "---",
+      '<script type="application/json">{"note":"../personal/index.js"}</script>',
+      "<script>",
+      'import { boot } from "../../../../reader/index.js";',
+      "boot();",
+      "</script>",
+    ].join("\n"),
+  });
+  expect(cleanAstro).toEqual([]);
+
+  const fmLeak = checkModuleBoundaries({
+    "personal/index.ts": "export const svc = 1;\n",
+    "build/astro/src/pages/bad.astro": [
+      "---",
+      'import { svc } from "../../../../personal/index.js";',
+      "---",
+      "<div>{svc}</div>",
+    ].join("\n"),
+  });
+  expect(fmLeak.some((v) => v.kind === "static-to-personal-leak")).toBe(true);
+
+  const scriptLeak = checkModuleBoundaries({
+    "reader/personal.ts": "export const init = 1;\n",
+    "build/astro/src/pages/bad-script.astro": [
+      "<div>hi</div>",
+      "<script>",
+      'import { init } from "../../../../reader/personal.js";',
+      "init();",
+      "</script>",
+    ].join("\n"),
+  });
+  expect(scriptLeak.some((v) => v.kind === "static-to-personal-leak")).toBe(
+    true,
+  );
+});

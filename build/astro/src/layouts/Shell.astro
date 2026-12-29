@@ -5,7 +5,7 @@ import { buildHeadBootstrapScript } from "../../../../reader/index.js";
 import "katex/dist/katex.min.css";
 import "../../../../reader/styles/tokens.css";
 import "../../../../reader/styles/shell.css";
-import { siteModel } from "../lib/site-data.js";
+import { safeJsonForHtmlScript, siteModel } from "../lib/site-data.js";
 import TreeNodes from "../components/TreeNodes.astro";
 
 interface Props {
@@ -37,7 +37,7 @@ const isEmpty = siteModel.tree.isEmptyLibrary;
 const headBootstrap = buildHeadBootstrapScript();
 const favicon =
   "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23286247%22/%3E%3Cpath%20fill%3D%22%23f7f7ed%22%20d%3D%22M11%2025%2020%205l9%2020Z%22/%3E%3Cpath%20fill%3D%22%23b9dfbe%22%20stroke%3D%22%23286247%22%20stroke-width%3D%222%22%20d%3D%22M2%2026%2010%209l8%2017Z%22/%3E%3C/svg%3E";
-const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
+const randomPoolJson = safeJsonForHtmlScript(siteModel.tree.randomPoolIds);
 const facetTagSet = new Set<string>();
 const facetDirSet = new Set<string>();
 const facetLangSet = new Set<string>();
@@ -51,7 +51,7 @@ for (const art of siteModel.articles) {
     }
   }
 }
-const searchFacetsJson = JSON.stringify({
+const searchFacetsJson = safeJsonForHtmlScript({
   tags: [...facetTagSet].sort(),
   directories: [...facetDirSet].sort(),
   languages: [...facetLangSet].sort(),

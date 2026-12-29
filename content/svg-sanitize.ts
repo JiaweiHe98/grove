@@ -46,6 +46,7 @@ const FORBIDDEN_SVG_TAGS = new Set([
   "base",
   "a",
   "image",
+  "feimage",
 ]);
 
 const ALLOWED_SVG_ATTRS = new Set([
@@ -137,6 +138,7 @@ const PAINT_REF_ATTRS = new Set([
   "marker-mid",
   "marker-end",
   "mask",
+  "filter",
 ]);
 
 const SYSTEM_SANS_STACK =
@@ -348,6 +350,25 @@ export function validateSvgSafety(
         violations.push(
           `Forbidden external/unsafe SVG reference in '${attr.name}' (${sourcePath})`,
         );
+      } else if (PAINT_REF_ATTRS.has(attrLower)) {
+        const decoded = decodeXmlEntities(attr.value).trim();
+        if (/url\s*\(/i.test(decoded)) {
+          for (const urlMatch of decoded.matchAll(/url\s*\(([^)]*)\)/gi)) {
+            const inner = String(urlMatch[1])
+              .trim()
+              .replace(/^["']|["']$/g, "");
+            if (!/^#[A-Za-z0-9_.:-]+$/.test(inner)) {
+              violations.push(
+                `Forbidden external/unsafe url() in SVG '${attr.name}' (${sourcePath})`,
+              );
+            }
+          }
+        }
+        if (hasUnsafeUrlScheme(decoded)) {
+          violations.push(
+            `Forbidden external/unsafe SVG paint reference in '${attr.name}' (${sourcePath})`,
+          );
+        }
       } else if (attrLower === "style") {
         const decoded = decodeXmlEntities(attr.value);
         if (
@@ -553,7 +574,7 @@ export function sanitizeSvg(
 
       if (PAINT_REF_ATTRS.has(attrLower)) {
         const decoded = decodeXmlEntities(attr.value).trim();
-        if (decoded.toLowerCase().includes("url(")) {
+        if (/url\s*\(/i.test(decoded)) {
           let bad = false;
           for (const um of decoded.matchAll(/url\s*\(([^)]*)\)/gi)) {
             const inner = String(um[1])

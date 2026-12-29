@@ -1,11 +1,11 @@
 ---
 import { formatReadMinutes } from "../../../../core/index.js";
 import Shell from "../layouts/Shell.astro";
-import { siteModel } from "../lib/site-data.js";
+import { safeJsonForHtmlScript, siteModel } from "../lib/site-data.js";
 
 const { home, config, scope } = siteModel;
 const base = scope.basePath;
-const catalogJson = JSON.stringify(
+const catalogJson = safeJsonForHtmlScript(
   siteModel.lists.find((l) => l.kind === "overview")?.catalogEntries ?? [],
 );
 ---
