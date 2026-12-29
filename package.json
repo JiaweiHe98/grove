@@ -7,12 +7,12 @@
     "node": "^24.24.0 || ^26.13.1"
   },
   "scripts": {
-    "format": "prettier --write package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts tests/search-feasibility tests/privacy-sim",
-    "format:check": "prettier --check package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts tests/search-feasibility tests/privacy-sim",
+    "format": "prettier --write package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts tests/search-feasibility tests/privacy-sim tests/motion-harness",
+    "format:check": "prettier --check package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts tests/search-feasibility tests/privacy-sim tests/motion-harness",
     "lint": "eslint core tooling eslint.config.js tests",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.browser.json --noEmit",
     "test": "vitest run --exclude '**/*.browser.test.ts' core tooling tests",
-    "test:browser": "vitest run --no-file-parallelism tests/search-feasibility/pagefind.browser.test.ts tests/search-feasibility/m0-06-filters-and-landing.browser.test.ts",
+    "test:browser": "vitest run --no-file-parallelism tests/search-feasibility/pagefind.browser.test.ts tests/search-feasibility/m0-06-filters-and-landing.browser.test.ts tests/motion-harness/motion.browser.test.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {

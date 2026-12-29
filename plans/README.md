@@ -6,11 +6,11 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M0-08. M0-07 is DONE; M0-08 and M0-09 are ready.
+**Next task** — M0-09. M0-08 is DONE; M0-09 is ready.
 
-**Last verified state** — M0-01 through M0-07 DONE and independently verified on Node v26.13.1 and v24.24.0.
+**Last verified state** — M0-01 through M0-08 DONE and independently verified on Node v26.13.1 and v24.24.0 with Chromium 161.0.8219.4 and WebKit 27.2.
 
-**Blockers and decisions** — No blocker. ADR 0002, ADR 0003 and ADR 0004 accepted.
+**Blockers and decisions** — No blocker. ADR 0002, ADR 0003 and ADR 0004 accepted. V03 mobile software keyboard remains Blocked.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
