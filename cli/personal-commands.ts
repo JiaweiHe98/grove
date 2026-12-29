@@ -15,6 +15,7 @@ import {
   resolveGroveHome,
   type PersonalServer,
 } from "../personal/index.js";
+import { buildPersonalReaderAssets } from "./personal-assets.js";
 
 export interface CliResult {
   readonly exitCode: number;
@@ -217,12 +218,16 @@ export async function startGroveService(flags: {
     mode: "full",
   });
 
+  const personalAssets =
+    binding.mode === "personal" ? await buildPersonalReaderAssets() : undefined;
+
   const server = createPersonalServer({
     binding,
     buildId: buildResult.buildId,
     scopeId: buildResult.scopeId,
     groveHome,
     staticDir: previewDir,
+    ...(personalAssets !== undefined ? { personalAssets } : {}),
   });
 
   const listened = await server.listen();

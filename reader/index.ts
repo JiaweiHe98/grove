@@ -1,6 +1,12 @@
 export { buildHeadBootstrapScript } from "./bootstrap.js";
 
-export { bootStaticReader, type StaticReaderHooks } from "./client.js";
+export {
+  bootStaticReader,
+  type HostFavoriteEntry,
+  type HostRecentEntry,
+  type ReaderHostBridge,
+  type StaticReaderHooks,
+} from "./client.js";
 
 export {
   DEFAULT_VIEW_PREFERENCES,

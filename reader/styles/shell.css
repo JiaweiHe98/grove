@@ -2185,6 +2185,9 @@ html.grove-focus-mode #grove-right-rail {
 
 .grove-remaining-time {
   font-variant-numeric: tabular-nums;
+  min-width: 84px;
+  justify-content: center;
+  white-space: nowrap;
   padding: 1px 8px;
   border-radius: 99px;
   border: 1px solid var(--grove-border);

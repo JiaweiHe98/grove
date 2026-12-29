@@ -1,0 +1,966 @@
+/* Personal Mode styles layered cleanly atop reader/styles/tokens.css & shell.css.
+ * Loaded strictly by the local personal service — never emitted in static builds.
+ * Every text, badge, highlight, overlap, and focus color pair is calibrated >= 4.5:1. */
+
+:root,
+html[data-theme="light"] {
+  --grove-hl-yellow-bg: rgba(247, 224, 118, 0.56);
+  --grove-hl-yellow-line: #996d00;
+  --grove-hl-green-bg: rgba(169, 223, 182, 0.55);
+  --grove-hl-green-line: #1e623d;
+  --grove-hl-blue-bg: rgba(168, 209, 247, 0.55);
+  --grove-hl-blue-line: #144e86;
+  --grove-hl-purple-bg: rgba(212, 187, 246, 0.55);
+  --grove-hl-purple-line: #5b2f94;
+  --grove-hl-note-bg: rgba(226, 232, 226, 0.65);
+  --grove-hl-note-line: #3e5245;
+  --grove-hl-question-bg: rgba(249, 222, 168, 0.58);
+  --grove-hl-question-line: #7a4c00;
+  --grove-hl-correction-bg: rgba(249, 198, 204, 0.55);
+  --grove-hl-correction-line: #8f1d2c;
+  --grove-hl-improvement-bg: rgba(182, 226, 197, 0.56);
+  --grove-hl-improvement-line: #1b5e3a;
+  --grove-hl-discussion-bg: rgba(210, 196, 245, 0.55);
+  --grove-hl-discussion-line: #4f2c8d;
+  --grove-hl-bookmark-bg: rgba(182, 212, 242, 0.55);
+  --grove-hl-bookmark-line: #164e82;
+  --grove-protected-bg: #2c2616;
+  --grove-protected-ink: #f4df9e;
+  --grove-badge-yellow-bg: #f6e7a6;
+  --grove-badge-yellow-ink: #4f3900;
+  --grove-badge-green-bg: #d7eedc;
+  --grove-badge-green-ink: #17492d;
+  --grove-badge-blue-bg: #d9eafb;
+  --grove-badge-blue-ink: #123e6d;
+  --grove-badge-purple-bg: #eadcf9;
+  --grove-badge-purple-ink: #462375;
+  --grove-badge-danger-bg: #f9e3e5;
+  --grove-badge-danger-ink: #7d1923;
+}
+
+html[data-theme="dark"] {
+  --grove-hl-yellow-bg: rgba(168, 130, 18, 0.36);
+  --grove-hl-yellow-line: #f0cf65;
+  --grove-hl-green-bg: rgba(45, 118, 75, 0.4);
+  --grove-hl-green-line: #8cdbb0;
+  --grove-hl-blue-bg: rgba(42, 98, 158, 0.42);
+  --grove-hl-blue-line: #8fc7f9;
+  --grove-hl-purple-bg: rgba(114, 72, 168, 0.42);
+  --grove-hl-purple-line: #d4b4fc;
+  --grove-hl-note-bg: rgba(92, 108, 96, 0.38);
+  --grove-hl-note-line: #c7d5c9;
+  --grove-hl-question-bg: rgba(154, 108, 22, 0.38);
+  --grove-hl-question-line: #f5cd7b;
+  --grove-hl-correction-bg: rgba(158, 52, 64, 0.4);
+  --grove-hl-correction-line: #f7a8b2;
+  --grove-hl-improvement-bg: rgba(42, 114, 72, 0.4);
+  --grove-hl-improvement-line: #8ed8ad;
+  --grove-hl-discussion-bg: rgba(102, 68, 156, 0.42);
+  --grove-hl-discussion-line: #ceb5f8;
+  --grove-hl-bookmark-bg: rgba(46, 98, 152, 0.42);
+  --grove-hl-bookmark-line: #93c8f8;
+  --grove-protected-bg: #3b3014;
+  --grove-protected-ink: #f4df9e;
+  --grove-badge-yellow-bg: #46370f;
+  --grove-badge-yellow-ink: #f6dc8a;
+  --grove-badge-green-bg: #1c3a29;
+  --grove-badge-green-ink: #9be0b9;
+  --grove-badge-blue-bg: #1b334d;
+  --grove-badge-blue-ink: #9ecefa;
+  --grove-badge-purple-bg: #322249;
+  --grove-badge-purple-ink: #dabefa;
+  --grove-badge-danger-bg: #421f23;
+  --grove-badge-danger-ink: #f9b3ba;
+}
+
+/* Header add-note icon + compact count badge (zero width jump). */
+.grove-note-header-btn {
+  position: relative;
+}
+
+.grove-note-count-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--grove-accent-btn);
+  color: var(--grove-accent-btn-ink);
+  font: 600 10px/14px var(--grove-font-sans);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Zero-reflow annotation marks (never alter padding, border, margin, or line height). */
+#grove-article-body mark.grove-hl-mark {
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-color: var(--grove-hl-yellow-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-yellow-line);
+}
+
+#grove-article-body mark.grove-hl-yellow {
+  background-color: var(--grove-hl-yellow-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-yellow-line);
+}
+
+#grove-article-body mark.grove-hl-green {
+  background-color: var(--grove-hl-green-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-green-line);
+}
+
+#grove-article-body mark.grove-hl-blue {
+  background-color: var(--grove-hl-blue-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-blue-line);
+}
+
+#grove-article-body mark.grove-hl-purple {
+  background-color: var(--grove-hl-purple-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-purple-line);
+}
+
+#grove-article-body mark.grove-hl-note {
+  background-color: var(--grove-hl-note-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-note-line);
+}
+
+#grove-article-body mark.grove-hl-question {
+  background-color: var(--grove-hl-question-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-question-line);
+}
+
+#grove-article-body mark.grove-hl-correction {
+  background-color: var(--grove-hl-correction-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-correction-line);
+}
+
+#grove-article-body mark.grove-hl-improvement {
+  background-color: var(--grove-hl-improvement-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-improvement-line);
+}
+
+#grove-article-body mark.grove-hl-discussion {
+  background-color: var(--grove-hl-discussion-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-discussion-line);
+}
+
+#grove-article-body mark.grove-hl-bookmark {
+  background-color: var(--grove-hl-bookmark-bg);
+  box-shadow: inset 0 -2px 0 var(--grove-hl-bookmark-line);
+}
+
+/* Non-color overlap cues: distinct stripes + double inset line. */
+#grove-article-body mark.grove-hl-pattern-hatched {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(31, 42, 35, 0.14) 4px,
+    rgba(31, 42, 35, 0.14) 5px
+  );
+  box-shadow:
+    inset 0 -2px 0 var(--grove-accent-text),
+    inset 0 1px 0 var(--grove-accent-text);
+}
+
+html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-hatched {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(243, 245, 242, 0.18) 4px,
+    rgba(243, 245, 242, 0.18) 5px
+  );
+}
+
+#grove-article-body mark.grove-hl-pattern-crosshatch,
+#grove-article-body mark.grove-hl-pattern-multi {
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 4px,
+      rgba(31, 42, 35, 0.18) 4px,
+      rgba(31, 42, 35, 0.18) 5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 4px,
+      rgba(31, 42, 35, 0.14) 4px,
+      rgba(31, 42, 35, 0.14) 5px
+    );
+  box-shadow:
+    inset 0 -3px 0 var(--grove-title),
+    inset 0 1px 0 var(--grove-title);
+}
+
+html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-crosshatch,
+html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 4px,
+      rgba(243, 245, 242, 0.22) 4px,
+      rgba(243, 245, 242, 0.22) 5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 4px,
+      rgba(243, 245, 242, 0.16) 4px,
+      rgba(243, 245, 242, 0.16) 5px
+    );
+}
+
+#grove-article-body mark.grove-hl-mark:focus-visible {
+  outline: 2px solid var(--grove-accent);
+  outline-offset: 1px;
+}
+
+/* Absolute gutter note pins — zero impact on paragraph geometry or width. */
+#grove-article-body [data-block-id] {
+  position: relative;
+}
+
+.grove-note-pin {
+  position: absolute;
+  left: -24px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--grove-border);
+  border-radius: 999px;
+  background: var(--grove-surface);
+  color: var(--grove-title);
+  font: 700 11px/18px var(--grove-font-sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.grove-note-pin:hover,
+.grove-note-pin[aria-expanded="true"] {
+  border-color: var(--grove-accent);
+  background: var(--grove-tint);
+}
+
+.grove-pin-yellow {
+  background: var(--grove-badge-yellow-bg);
+  color: var(--grove-badge-yellow-ink);
+}
+.grove-pin-green {
+  background: var(--grove-badge-green-bg);
+  color: var(--grove-badge-green-ink);
+}
+.grove-pin-blue {
+  background: var(--grove-badge-blue-bg);
+  color: var(--grove-badge-blue-ink);
+}
+.grove-pin-purple {
+  background: var(--grove-badge-purple-bg);
+  color: var(--grove-badge-purple-ink);
+}
+
+.grove-block-note-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+  font: 500 12px/1.4 var(--grove-font-sans);
+  cursor: pointer;
+  opacity: 0.92;
+  z-index: 3;
+}
+
+.grove-block-note-btn:hover {
+  border-color: var(--grove-accent);
+  background: var(--grove-tint);
+}
+
+.grove-section-note-btn {
+  font-size: 12px;
+}
+
+/* Selection floating toolbar (fixed, never shifts prose). */
+#grove-selection-toolbar {
+  position: fixed;
+  z-index: 62;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+  box-shadow: 0 8px 24px rgba(16, 32, 25, 0.16);
+}
+
+#grove-selection-toolbar[hidden] {
+  display: none;
+}
+
+.grove-sel-btn {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--grove-radius-sm);
+  background: transparent;
+  color: var(--grove-text);
+  font: 500 12px/1 var(--grove-font-sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.grove-sel-btn:hover {
+  background: var(--grove-surface);
+  border-color: var(--grove-border);
+}
+
+.grove-sel-palette {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 124px;
+  padding: 4px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-bg);
+  box-shadow: 0 8px 20px rgba(16, 32, 25, 0.16);
+}
+
+.grove-sel-palette[hidden] {
+  display: none;
+}
+
+.grove-sel-palette.is-above {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.grove-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 42, 35, 0.35);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.grove-color-dot.is-yellow {
+  background: #f0cf65;
+}
+.grove-color-dot.is-green {
+  background: #67bf8c;
+}
+.grove-color-dot.is-blue {
+  background: #67a9ea;
+}
+.grove-color-dot.is-purple {
+  background: #aa82ea;
+}
+
+/* Inline annotation popover / mobile bottom sheet. */
+#grove-note-popover {
+  position: fixed;
+  z-index: 65;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(460px, calc(100vh - 88px));
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+  box-shadow: 0 12px 32px rgba(16, 32, 25, 0.22);
+  font-family: var(--grove-font-sans);
+}
+
+#grove-note-popover[hidden] {
+  display: none;
+}
+
+#grove-note-popover.is-sheet {
+  left: 0 !important;
+  right: 0 !important;
+  top: auto !important;
+  bottom: 0 !important;
+  width: 100%;
+  max-height: 70dvh;
+  border-radius: var(--grove-radius-lg) var(--grove-radius-lg) 0 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.grove-note-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.grove-note-overlap-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.grove-note-overlap-tab {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--grove-border);
+  border-radius: 999px;
+  background: var(--grove-side);
+  color: var(--grove-text);
+  font: 500 12px/1 var(--grove-font-sans);
+  cursor: pointer;
+}
+
+.grove-note-overlap-tab.is-active {
+  background: var(--grove-accent-btn);
+  color: var(--grove-accent-btn-ink);
+  border-color: var(--grove-accent-btn);
+}
+
+.grove-note-pop-quote {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--grove-accent);
+  background: var(--grove-side);
+  color: var(--grove-text);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.grove-note-pop-body {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.grove-note-pop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* Badges (high contrast in both light & dark themes). */
+.grove-note-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.grove-note-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--grove-surface);
+  color: var(--grove-title);
+  border: 1px solid var(--grove-border);
+  font: 600 11px/1.4 var(--grove-font-sans);
+}
+
+.grove-note-badge.is-yellow {
+  background: var(--grove-badge-yellow-bg);
+  color: var(--grove-badge-yellow-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-green {
+  background: var(--grove-badge-green-bg);
+  color: var(--grove-badge-green-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-blue {
+  background: var(--grove-badge-blue-bg);
+  color: var(--grove-badge-blue-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-purple {
+  background: var(--grove-badge-purple-bg);
+  color: var(--grove-badge-purple-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-protected {
+  background: var(--grove-protected-bg);
+  color: var(--grove-protected-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-detached {
+  background: var(--grove-badge-danger-bg);
+  color: var(--grove-badge-danger-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-commit {
+  background: var(--grove-tint);
+  color: var(--grove-accent-text);
+  border-color: transparent;
+}
+.grove-note-badge.is-answer {
+  background: var(--grove-badge-blue-bg);
+  color: var(--grove-badge-blue-ink);
+  border-color: transparent;
+}
+
+/* Shared note editor & reattach modal overlays (fixed, visualViewport-aware). */
+.grove-personal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: calc(16px + var(--grove-vv-bottom, 0px));
+  background: var(--grove-shade);
+}
+
+.grove-personal-modal-backdrop[hidden] {
+  display: none;
+}
+
+.grove-personal-modal {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px - var(--grove-vv-bottom, 0px));
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-lg);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.28);
+  font-family: var(--grove-font-sans);
+}
+
+.grove-editor-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.grove-editor-row[hidden],
+.grove-note-pop-actions [hidden] {
+  display: none;
+}
+
+.grove-editor-label {
+  font: 600 12px/1.3 var(--grove-font-sans);
+  color: var(--grove-muted);
+}
+
+.grove-editor-select,
+.grove-editor-textarea,
+.grove-filter-input,
+.grove-filter-select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+  font: 400 14px/1.45 var(--grove-font-sans);
+  padding: 8px 10px;
+}
+
+.grove-editor-textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.grove-editor-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--grove-muted);
+}
+
+.grove-editor-protection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-side);
+  margin-bottom: 12px;
+}
+
+.grove-editor-protection label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px/1.3 var(--grove-font-sans);
+  color: var(--grove-title);
+  cursor: pointer;
+}
+
+.grove-editor-conflict {
+  padding: 10px;
+  border: 1px solid var(--grove-warn-border);
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-warn-bg);
+  color: var(--grove-warn-text);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.grove-editor-conflict pre {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--grove-font-sans);
+}
+
+.grove-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grove-editor-status {
+  font-size: 12px;
+  color: var(--grove-muted);
+}
+
+.grove-editor-status.is-error {
+  color: var(--grove-badge-danger-ink);
+  font-weight: 600;
+}
+
+.grove-primary-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--grove-accent-btn);
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-accent-btn);
+  color: var(--grove-accent-btn-ink);
+  font: 600 13px/1 var(--grove-font-sans);
+  cursor: pointer;
+}
+
+.grove-primary-btn:hover {
+  background: var(--grove-accent-btn-hover);
+}
+
+.grove-primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.grove-reattach-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 10px 0 12px;
+}
+
+.grove-reattach-option {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-side);
+  color: var(--grove-text);
+  font: 400 13px/1.45 var(--grove-font-sans);
+  cursor: pointer;
+}
+
+.grove-reattach-option:hover {
+  border-color: var(--grove-accent);
+  background: var(--grove-tint);
+}
+
+/* Five Notes workspace views (/notes/, /notes/highlights/, etc.). */
+.grove-notes-page {
+  max-width: 920px;
+  margin: 0 auto;
+  font-family: var(--grove-font-sans);
+}
+
+.grove-notes-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--grove-border);
+}
+
+.grove-notes-tab {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--grove-border);
+  border-radius: 999px;
+  background: var(--grove-side);
+  color: var(--grove-text);
+  text-decoration: none;
+  font: 500 13px/32px var(--grove-font-sans);
+}
+
+.grove-notes-tab:hover {
+  border-color: var(--grove-accent);
+}
+
+.grove-notes-tab.is-active {
+  background: var(--grove-accent-btn);
+  color: var(--grove-accent-btn-ink);
+  border-color: var(--grove-accent-btn);
+}
+
+.grove-notes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.grove-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 132px;
+  flex: 0 1 168px;
+}
+
+.grove-filter-field label {
+  font: 600 11px/1.2 var(--grove-font-sans);
+  color: var(--grove-muted);
+}
+
+.grove-notes-status {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--grove-muted);
+}
+
+.grove-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grove-note-card {
+  padding: 14px 16px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+}
+
+.grove-note-card:target,
+.grove-note-card.is-highlighted {
+  border-color: var(--grove-accent);
+  box-shadow: 0 0 0 2px var(--grove-tint);
+}
+
+.grove-note-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.grove-note-card-date {
+  font-size: 12px;
+  color: var(--grove-muted);
+}
+
+.grove-note-card-resolution {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: var(--grove-radius-sm);
+  background: var(--grove-side);
+  border: 1px solid var(--grove-border);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.grove-note-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--grove-border);
+}
+
+.grove-notes-pager {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0 8px;
+}
+
+.grove-notes-pager[hidden] {
+  display: none;
+}
+
+/* Detached article alert & SSE live notice banner (fixed toast, zero shift). */
+.grove-personal-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 75;
+  max-width: min(380px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-bg);
+  color: var(--grove-text);
+  box-shadow: 0 10px 28px rgba(16, 32, 25, 0.22);
+  font: 500 13px/1.4 var(--grove-font-sans);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.grove-personal-toast[hidden] {
+  display: none;
+}
+
+.grove-personal-toast.is-error {
+  border-color: var(--grove-warn-border);
+  background: var(--grove-warn-bg);
+  color: var(--grove-warn-text);
+}
+
+.grove-detached-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 1100px) {
+  .grove-note-pin {
+    left: -18px;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .grove-note-pin {
+    left: 0;
+    top: -12px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .grove-personal-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+    padding-bottom: var(--grove-vv-bottom, 0px);
+  }
+
+  .grove-personal-modal {
+    width: 100%;
+    max-height: calc(85dvh - var(--grove-vv-bottom, 0px));
+    border-radius: var(--grove-radius-lg) var(--grove-radius-lg) 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  .grove-sel-btn,
+  .grove-note-overlap-tab,
+  .grove-notes-tab,
+  .grove-primary-btn,
+  .grove-editor-select,
+  .grove-filter-input,
+  .grove-filter-select {
+    min-height: 44px;
+  }
+
+  .grove-notes-tab {
+    line-height: 42px;
+  }
+
+  .grove-filter-field {
+    flex: 1 1 calc(50% - 10px);
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 520px) {
+  #grove-header {
+    padding: 0 6px;
+    gap: 2px;
+  }
+
+  .grove-header-right,
+  .grove-article-actions {
+    gap: 0;
+  }
+
+  .grove-header-brand,
+  .grove-breadcrumbs {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .grove-filter-field {
+    flex: 1 1 100%;
+  }
+
+  #grove-header .grove-icon-btn {
+    min-width: 36px;
+    width: 36px;
+    min-height: 44px;
+  }
+}

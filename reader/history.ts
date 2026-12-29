@@ -27,6 +27,7 @@ export interface VisitSnapshot {
   readonly activeElementId: string | null;
   readonly savedAt: string;
   readonly searchState?: SearchOverlaySnapshot | null;
+  readonly extraState?: Readonly<Record<string, unknown>> | null;
 }
 
 export interface VisitSnapshotStore {

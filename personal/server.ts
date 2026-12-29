@@ -15,6 +15,12 @@ import {
 import { DraftsService, RevisionConflictError } from "./drafts-service.js";
 import { FavoritesService } from "./favorites-service.js";
 import type { AtomicWriteHooks } from "./fs-atomic.js";
+import {
+  composePersonalNotesPageHtml,
+  enhanceHtmlForPersonalMode,
+  resolveNotesRouteView,
+  type PersonalReaderAssets,
+} from "./html-compose.js";
 import { isSubPathOrSame, resolveGroveHome } from "./home.js";
 import { NotesService } from "./notes-service.js";
 import { ReadingService } from "./reading-service.js";
@@ -51,6 +57,12 @@ const MIME_TYPES: Readonly<Record<string, string>> = {
   ".ttf": "font/ttf",
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".pf_meta": "application/octet-stream",
+  ".pf_index": "application/octet-stream",
+  ".pf_fragment": "application/octet-stream",
+  ".pf_filter": "application/octet-stream",
+  ".pagefind": "application/octet-stream",
 };
 
 export interface PersonalServerOptions {
@@ -59,6 +71,7 @@ export interface PersonalServerOptions {
   readonly scopeId: string;
   readonly groveHome?: string;
   readonly staticDir?: string;
+  readonly personalAssets?: PersonalReaderAssets;
   readonly hooks?: AtomicWriteHooks;
   readonly now?: () => number;
   readonly generateId?: () => string;
@@ -76,6 +89,7 @@ export interface RebindMeta {
   readonly buildId?: string;
   readonly scopeId?: string;
   readonly staticDir?: string;
+  readonly personalAssets?: PersonalReaderAssets | undefined;
 }
 
 export interface PersonalServer {
@@ -341,6 +355,7 @@ export function createPersonalServer(
   let buildId = options.buildId;
   let scopeId = options.scopeId;
   let staticDir = options.staticDir;
+  let personalAssets = options.personalAssets;
 
   let activeSessionToken = randomBytes(32).toString("hex");
   let activeCsrfToken = randomBytes(32).toString("hex");
@@ -843,6 +858,11 @@ export function createPersonalServer(
 
   // --- Reading state & Recent ---
 
+  app.get("/api/libraries/:libraryId/reading", async (req, reply) => {
+    validateApiRequest(req, reply, "read");
+    return services.reading.getAllState();
+  });
+
   app.get(
     "/api/libraries/:libraryId/reading/:articleId",
     async (req, reply) => {
@@ -887,6 +907,38 @@ export function createPersonalServer(
     return services.reading.getRecent(limit);
   });
 
+  // --- Personal Mode reader assets (served from memory; never written into staticDir) ---
+
+  app.get("/_grove/personal/personal-reader.js", async (req, reply) => {
+    assertHostAndOrigin(req, false);
+    reply.header("Cache-Control", "no-store");
+    if (activeBinding.mode !== "personal" || personalAssets === undefined) {
+      return reply.code(404).send({
+        error: {
+          code: GROVE_ERROR_CODES.NOT_FOUND,
+          message: "Resource not found",
+        },
+      });
+    }
+    reply.header("Content-Type", "text/javascript; charset=utf-8");
+    return reply.code(200).send(personalAssets.scriptJs);
+  });
+
+  app.get("/_grove/personal/personal-reader.css", async (req, reply) => {
+    assertHostAndOrigin(req, false);
+    reply.header("Cache-Control", "no-store");
+    if (activeBinding.mode !== "personal" || personalAssets === undefined) {
+      return reply.code(404).send({
+        error: {
+          code: GROVE_ERROR_CODES.NOT_FOUND,
+          message: "Resource not found",
+        },
+      });
+    }
+    reply.header("Content-Type", "text/css; charset=utf-8");
+    return reply.code(200).send(personalAssets.styleCss);
+  });
+
   // --- Static site fallback (when staticDir is configured) ---
 
   app.setNotFoundHandler(async (req, reply) => {
@@ -921,6 +973,40 @@ export function createPersonalServer(
       });
     }
 
+    const usePersonalComposition =
+      activeBinding.mode === "personal" && personalAssets !== undefined;
+
+    if (usePersonalComposition) {
+      const notesView = resolveNotesRouteView(rawUrl, "");
+      if (notesView === "redirect-slash") {
+        const qs = req.url.includes("?")
+          ? req.url.slice(req.url.indexOf("?"))
+          : "";
+        return reply.redirect(`${rawUrl}/${qs}`, 302);
+      }
+      if (notesView !== null) {
+        const favTemplatePath = join(staticDir, "favorites", "index.html");
+        const indexTemplatePath = join(staticDir, "index.html");
+        const templatePath = existsSync(favTemplatePath)
+          ? favTemplatePath
+          : existsSync(indexTemplatePath)
+            ? indexTemplatePath
+            : undefined;
+        if (templatePath !== undefined) {
+          const templateHtml = readFileSync(templatePath, "utf8");
+          const composed = composePersonalNotesPageHtml(
+            templateHtml,
+            notesView,
+            "",
+          );
+          reply.header("Content-Type", "text/html; charset=utf-8");
+          reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
+          reply.header("Cache-Control", "no-store");
+          return reply.code(200).send(composed);
+        }
+      }
+    }
+
     const resolved = resolveStaticFile(staticDir, rawUrl);
     if (resolved === "escape") {
       return reply.code(403).send({
@@ -934,7 +1020,10 @@ export function createPersonalServer(
     if (resolved === "not-found") {
       const fallback404 = join(staticDir, "404.html");
       if (existsSync(fallback404)) {
-        const html = readFileSync(fallback404);
+        const rawHtml = readFileSync(fallback404, "utf8");
+        const html = usePersonalComposition
+          ? enhanceHtmlForPersonalMode(rawHtml, "")
+          : rawHtml;
         reply.header("Content-Type", "text/html; charset=utf-8");
         reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
         return reply.code(404).send(html);
@@ -953,6 +1042,10 @@ export function createPersonalServer(
     if (resolved.isHtml) {
       reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
       reply.header("Cache-Control", "no-store");
+      if (usePersonalComposition) {
+        const rawHtml = readFileSync(resolved.filePath, "utf8");
+        return reply.code(200).send(enhanceHtmlForPersonalMode(rawHtml, ""));
+      }
     }
     const content = readFileSync(resolved.filePath);
     return reply.code(200).send(content);
@@ -1021,6 +1114,9 @@ export function createPersonalServer(
       if (meta?.buildId !== undefined) buildId = meta.buildId;
       if (meta?.scopeId !== undefined) scopeId = meta.scopeId;
       if (meta?.staticDir !== undefined) staticDir = meta.staticDir;
+      if (meta && "personalAssets" in meta) {
+        personalAssets = meta.personalAssets;
+      }
 
       activeSessionToken = randomBytes(32).toString("hex");
       activeCsrfToken = randomBytes(32).toString("hex");

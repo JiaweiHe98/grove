@@ -97,8 +97,20 @@ async function wheelScrollViewportToFraction(
     await page.mouse.wheel(0, stepDelta);
     await page.waitForTimeout(35);
   }
-  await page.waitForTimeout(120);
-  return page.evaluate(() => document.getElementById("viewport")!.scrollTop);
+  let prevTop = await page.evaluate(
+    () => document.getElementById("viewport")!.scrollTop,
+  );
+  for (let i = 0; i < 10; i++) {
+    await page.waitForTimeout(60);
+    const curTop = await page.evaluate(
+      () => document.getElementById("viewport")!.scrollTop,
+    );
+    if (Math.abs(curTop - prevTop) <= 0.5) {
+      return curTop;
+    }
+    prevTop = curTop;
+  }
+  return prevTop;
 }
 
 async function runDelayedImageMotionCheck(

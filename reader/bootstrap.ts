@@ -9,7 +9,8 @@ export function buildHeadBootstrapScript(): string {
   var root = document.documentElement;
   var lib = root.getAttribute("data-grove-library-id") || "default";
   var scope = root.getAttribute("data-grove-scope-id") || "full";
-  var prefix = "grove:static:" + lib + ":" + scope + ":";
+  var mode = root.getAttribute("data-grove-store-mode") || "static";
+  var prefix = "grove:" + mode + ":" + lib + ":" + scope + ":";
   var storageOk = true;
   try {
     var probeKey = prefix + "__probe__";

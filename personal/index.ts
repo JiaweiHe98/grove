@@ -135,4 +135,12 @@ export {
   type SessionInfoResponse,
 } from "./server.js";
 
+export {
+  composePersonalNotesPageHtml,
+  enhanceHtmlForPersonalMode,
+  resolveNotesRouteView,
+  type PersonalNotesRouteView,
+  type PersonalReaderAssets,
+} from "./html-compose.js";
+
 export { SseHub } from "./sse.js";

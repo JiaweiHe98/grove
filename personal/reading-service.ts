@@ -199,6 +199,10 @@ export class ReadingService {
     return state.lastGroupVersions ?? {};
   }
 
+  getAllState(): DeviceReadingState {
+    return this.loadState();
+  }
+
   async putReading(
     articleId: string,
     input: PutReadingRequest,

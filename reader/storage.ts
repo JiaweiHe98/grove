@@ -26,7 +26,7 @@ export interface ScopedRecentEntry {
 export interface StaticStorePartition {
   readonly libraryId: string;
   readonly scopeId: string;
-  readonly mode: "static";
+  readonly mode: string;
 }
 
 export interface KeyValueStorage {
