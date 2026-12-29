@@ -8,6 +8,7 @@
 
 ### Development
 
+- Complete M0-10: record M0 feasibility review, selected strategies (ADR 0002/0003/0004), measured 1k/10k benchmarks, open gaps and rollback notes; close M0 and mark M1-01 READY awaiting explicit authorization.
 - Complete M0-09: add deterministic 1,000/10,000 synthetic load generator, strict D39 validator, `pnpm probe:scale`, ADR 0003 256-bucket `previews/` and `block-map/` sharding with clean-vs-incremental parity (10,515 files, 0 mismatches), and explicit probe caveats; document M0 test suites in `tests/AGENTS.md`.
 - Complete M0-08: add Playwright Chromium and WebKit frame-by-frame motion harness in `tests/motion-harness/` enforcing `<= 1 CSS px` peak displacement, `MISSING_FRAME` continuity and `50 ms` gap detection (verified via injected 24 px jump-and-return and real ~120 ms long-task drops), and serialize `test:browser` with `--no-file-parallelism`.
 - Complete M0-07: add program-only Agent Keep Out protection simulation in `tests/privacy-sim/` with isolated temp copies, code-unit sorting, temporary `GIT_INDEX_FILE` staging preservation, and zero-leak audits across all seven forbidden channels (12/12 passed).

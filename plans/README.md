@@ -6,17 +6,17 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M0-10. M0-01 through M0-09 are DONE.
+**Next task** — M1-01. Obtain explicit user authorization before starting M1-01.
 
-**Last verified state** — M0-01 through M0-09 DONE and independently verified on Node v26.13.1 and v24.24.0.
+**Last verified state** — M0-01 through M0-10 DONE and independently verified on Node v26.13.1 (pnpm peers check clean, pnpm verify 18/18 files / 126/126 tests, pnpm test:browser 3/3 files / 12/12 tests, run-m0-05-report.ts 22/22, pnpm probe:scale 1k/10k parity true) and Node v24.24.0 (pnpm peers check clean, pnpm verify 18/18 files / 126/126 tests, identical 1k/10k manifest digests).
 
-**Blockers and decisions** — No blocker. ADR 0002, ADR 0003 and ADR 0004 accepted.
+**Blockers and decisions** — No blocker. ADR 0002, ADR 0003 and ADR 0004 accepted. M0 feasibility gate PASS; M1-01 awaits explicit user authorization. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
 | Phase | Goal | Status |
 |---|---|---|
-| [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | In progress |
+| [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | Complete |
 | [M1](M1-reader.md) | Deliver the first static reading flow | Not started |
 | [M2](M2-content.md) | Complete content and search | Not started |
 | [M3](M3-personal.md) | Add the personal service and notes | Not started |
