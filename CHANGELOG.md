@@ -8,6 +8,7 @@
 
 ### Development
 
+- Complete M0-06: verify D23 filter intersections, alias filtering, zero-result offer-clear semantics, `page.route` delayed stale A->B discard through `rankSearchResults`, cross-library isolation, HTTP 500 index-failure fallback with real nav and DOM `TreeWalker` local Find, pre-UI IME smoke check, and nested-`basePath` target landing.
 - Complete M0-05: pin `pagefind@1.6.0`, add data-driven F03 v1.0.1 search evaluation comparing unified `forceLanguage: "zh"` vs parallel per-language indexes (22/22 passed for both, auto-split control failed from `<html lang="en">`), separate index-data vs runtime bytes, and record ADR 0004.
 - Clarify M0-01 `f03-search-and-navigation.json` to `expectationSetVersion: 1.0.1`: align `d15-*` expectations with `docs/09` `rankingContract` by splitting `expectedRequiredTargets` and `expectedOrderedTopHits` (user-authorized resolution of independent M0-05 review finding B1).
 - Complete M0-04: add zero-dependency `core/` module (errors, pure-TS FIPS 180-4 SHA-256 and canonical JSON with code-unit ordering, entity identity, NFC POSIX paths, routes, scope/build IDs, `contentVersion` vs `metaVersion` vs `resourceVersion`, Unicode code-point coordinates, `data-grove-ignore` DOM mapping, indivisible block anchors, overlapping highlight segments and contextual relocation with `Detached` fallback), `core/AGENTS.md`, dual TS config inclusion and `tests/core-contracts/`.

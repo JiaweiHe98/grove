@@ -12,7 +12,7 @@
     "lint": "eslint core tooling eslint.config.js tests",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.browser.json --noEmit",
     "test": "vitest run --exclude '**/*.browser.test.ts' core tooling tests",
-    "test:browser": "vitest run --no-file-parallelism tests/search-feasibility/pagefind.browser.test.ts",
+    "test:browser": "vitest run --no-file-parallelism tests/search-feasibility/pagefind.browser.test.ts tests/search-feasibility/m0-06-filters-and-landing.browser.test.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
