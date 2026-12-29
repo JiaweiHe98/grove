@@ -1,0 +1,187 @@
+---
+import { formatReadMinutes } from "../../../../core/index.js";
+import Shell from "../layouts/Shell.astro";
+import { siteModel } from "../lib/site-data.js";
+
+const { home, config, scope } = siteModel;
+const base = scope.basePath;
+const catalogJson = JSON.stringify(
+  siteModel.lists.find((l) => l.kind === "overview")?.catalogEntries ?? [],
+);
+---
+
+<Shell title={config.name} routeKind="home" breadcrumbs={[{ label: config.name, route: home.route }]}>
+  <h1 class="grove-page-title">
+    <span class="grove-page-title-group">
+      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 4v16M8 4v16M12 6v14M16 4l5 15" />
+      </svg>
+      <span>{config.name}</span>
+    </span>
+    <a
+      href={`${base}/read-later/`}
+      class="grove-subtle-action"
+      data-grove-intent="ordinary"
+    >
+      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2" />
+      </svg>
+      <span>Read Later</span>
+    </a>
+  </h1>
+
+  {home.isEmptyLibrary ? (
+    <section class="grove-empty-state" aria-label="Empty library">
+      <p>
+        This library has no published articles yet. Random article selection is disabled until at least one article is published.
+      </p>
+    </section>
+  ) : (
+    <>
+      {home.feature ? (
+        <section class="grove-home-feature" aria-label="Featured overview">
+          <div class="grove-home-feature-eyebrow">
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 3C17 6 4 3 5 14c1 8 17 7 15-11zM3 21L15 10" />
+            </svg>
+            <span>Featured</span>
+          </div>
+          <h2>{home.feature.title}</h2>
+          <p>{home.feature.summary}</p>
+          <div class="grove-home-feature-body" set:html={home.feature.html} />
+        </section>
+      ) : (
+        <section aria-label="Category guide">
+          <h2 class="grove-section-heading">Category guide</h2>
+          <div class="grove-grid-pair">
+            {home.categoryGuide.map((cat) => (
+              <div class="grove-continue-card">
+                <strong>
+                  {cat.categoryRoute ? (
+                    <a href={cat.categoryRoute} data-grove-intent="ordinary">
+                      {cat.label}
+                    </a>
+                  ) : (
+                    cat.label
+                  )}
+                </strong>
+                <span class="grove-continue-meta">
+                  {cat.topics.length} {cat.topics.length === 1 ? "topic" : "topics"}
+                </span>
+                {cat.topics.length > 0 && (
+                  <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
+                    {cat.topics.slice(0, 3).map((t) => (
+                      <a
+                        href={t.defaultRoute}
+                        data-grove-intent="ordinary"
+                        style="color: var(--grove-accent-text); font-size: 13px;"
+                      >
+                        {t.defaultTitle}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section id="grove-home-continue-section" aria-label="Continue reading" hidden>
+        <h2 class="grove-section-heading">
+          <span>Continue reading</span>
+        </h2>
+        <div id="grove-home-continue-grid" class="grove-grid-pair"></div>
+      </section>
+
+      <div class="grove-grid-pair" style="margin-top: 8px;">
+        <section aria-label="Recently added">
+          <h2 class="grove-section-heading">
+            <span>Recently added</span>
+            <a href={`${base}/changelog/`} data-grove-intent="ordinary">
+              View all →
+            </a>
+          </h2>
+          {home.recentlyAdded.length > 0 ? (
+            <div class="grove-list-rows">
+              {home.recentlyAdded.map((ev) => (
+                <a
+                  href={ev.targetRoute}
+                  class="grove-list-row"
+                  data-grove-intent="ordinary"
+                >
+                  <span class="grove-list-row-title">{ev.targetTitle}</span>
+                  <span class="grove-list-row-meta">{ev.time.slice(0, 10)}</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div class="grove-empty-state">
+              <p>{home.historyOmittedReason ?? "No addition events recorded in this scope."}</p>
+            </div>
+          )}
+        </section>
+
+        <section aria-label="Recently updated">
+          <h2 class="grove-section-heading">
+            <span>Recently updated</span>
+            <a href={`${base}/changelog/`} data-grove-intent="ordinary">
+              View all →
+            </a>
+          </h2>
+          {home.recentlyUpdated.length > 0 ? (
+            <div class="grove-list-rows">
+              {home.recentlyUpdated.map((ev) => (
+                <a
+                  href={ev.targetRoute}
+                  class="grove-list-row"
+                  data-grove-intent="ordinary"
+                >
+                  <span class="grove-list-row-title">{ev.targetTitle}</span>
+                  <span class="grove-list-row-meta">{ev.time.slice(0, 10)}</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div class="grove-empty-state">
+              <p>{home.historyOmittedReason ?? "No content updates recorded in this scope."}</p>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {home.feature && home.categoryGuide.length > 0 && (
+        <section aria-label="Categories">
+          <h2 class="grove-section-heading">Categories</h2>
+          <div class="grove-list-rows">
+            {home.categoryGuide.map((cat) => (
+              <div class="grove-list-row">
+                <span class="grove-list-row-title">
+                  {cat.categoryRoute ? (
+                    <a
+                      href={cat.categoryRoute}
+                      data-grove-intent="ordinary"
+                      style="color: var(--grove-accent-text);"
+                    >
+                      {cat.label}
+                    </a>
+                  ) : (
+                    <span>{cat.label}</span>
+                  )}
+                </span>
+                <span class="grove-list-row-meta">
+                  {cat.topics.length} {cat.topics.length === 1 ? "topic" : "topics"}
+                  {cat.topics[0]?.versions[0]?.readSeconds
+                    ? ` · ${formatReadMinutes(cat.topics[0].versions[0].readSeconds)}`
+                    : ""}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  )}
+
+  <script is:inline type="application/json" id="grove-list-catalog" set:html={catalogJson} />
+</Shell>

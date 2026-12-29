@@ -6,6 +6,10 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": []
   },
-  "include": ["core/**/*.ts", "tests/browser-env/browser-globals.ts"],
-  "exclude": ["core/**/*.test.ts"]
+  "include": [
+    "core/**/*.ts",
+    "reader/**/*.ts",
+    "tests/browser-env/browser-globals.ts"
+  ],
+  "exclude": ["core/**/*.test.ts", "reader/**/*.test.ts"]
 }

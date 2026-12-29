@@ -8,6 +8,8 @@
   "include": [
     "core/**/*.ts",
     "content/**/*.ts",
+    "build/**/*.ts",
+    "cli/**/*.ts",
     "tooling/**/*.ts",
     "tests/**/*.ts"
   ],

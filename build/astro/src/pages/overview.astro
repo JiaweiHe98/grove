@@ -1,0 +1,77 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { siteModel } from "../lib/site-data.js";
+
+const listModel = siteModel.lists.find((l) => l.kind === "overview")!;
+const catalogJson = JSON.stringify(listModel.catalogEntries);
+---
+
+<Shell
+  title="Library Overview"
+  routeKind="list"
+  listKind="overview"
+  breadcrumbs={[
+    { label: siteModel.config.name, route: `${siteModel.scope.basePath}/` },
+    { label: "Overview", route: null },
+  ]}
+>
+  <h1 class="grove-page-title">
+    <span class="grove-page-title-group">
+      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 20V11h3v9zM11 20V4h3v16zM18 20v-6h3v6z" />
+      </svg>
+      <span>Library Overview</span>
+    </span>
+  </h1>
+
+  <p style="color: var(--grove-muted); margin: 0 0 18px;">
+    {listModel.topicCount} {listModel.topicCount === 1 ? "topic" : "topics"} ·{" "}
+    {listModel.versionCount} {listModel.versionCount === 1 ? "version" : "versions"} across{" "}
+    {listModel.categoryStats.length}{" "}
+    {listModel.categoryStats.length === 1 ? "category" : "categories"} · Home feature and category indexes excluded.
+  </p>
+
+  {listModel.categoryStats.length > 0 ? (
+    <section aria-label="Category distribution">
+      <h2 class="grove-section-heading">Categories</h2>
+      <div class="grove-list-rows">
+        {listModel.categoryStats.map((stat) => (
+          <div class="grove-list-row">
+            <span class="grove-list-row-title">
+              {stat.categoryRoute ? (
+                <a
+                  href={stat.categoryRoute}
+                  data-grove-intent="ordinary"
+                  style="color: var(--grove-accent-text);"
+                >
+                  {stat.label}
+                </a>
+              ) : (
+                <span>{stat.label}</span>
+              )}
+            </span>
+            <span class="grove-list-row-meta">
+              {stat.topicCount} {stat.topicCount === 1 ? "topic" : "topics"} ({stat.versionCount}{" "}
+              {stat.versionCount === 1 ? "version" : "versions"})
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  ) : (
+    <div class="grove-empty-state">
+      <p>No published categories available in this scope.</p>
+    </div>
+  )}
+
+  <section aria-label="Farthest positions" style="margin-top: 24px;">
+    <h2 class="grove-section-heading">Farthest positions</h2>
+    <div id="grove-overview-farthest">
+      <div class="grove-empty-state">
+        <p>Active reading positions recorded in this browser appear here.</p>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline type="application/json" id="grove-list-catalog" set:html={catalogJson} />
+</Shell>

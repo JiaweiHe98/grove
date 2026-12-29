@@ -1,0 +1,27 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { siteModel } from "../lib/site-data.js";
+---
+
+<Shell
+  title="Page not found"
+  routeKind="not-found"
+  breadcrumbs={[
+    { label: siteModel.config.name, route: siteModel.notFound.homeRoute },
+    { label: "Not found", route: null },
+  ]}
+>
+  <h1 class="grove-page-title">Page not found</h1>
+  <div class="grove-empty-state">
+    <p style="margin-bottom: 12px;">
+      This page is not part of the current library scope.
+    </p>
+    <a
+      href={siteModel.notFound.homeRoute}
+      class="grove-subtle-action"
+      data-grove-intent="ordinary"
+    >
+      Return to {siteModel.config.name}
+    </a>
+  </div>
+</Shell>

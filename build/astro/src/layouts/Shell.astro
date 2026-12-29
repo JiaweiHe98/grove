@@ -1,0 +1,420 @@
+---
+import { ClientRouter } from "astro:transitions";
+import type { BreadcrumbItem } from "../../../../core/index.js";
+import { buildHeadBootstrapScript } from "../../../../reader/index.js";
+import "../../../../reader/styles/tokens.css";
+import "../../../../reader/styles/shell.css";
+import { siteModel } from "../lib/site-data.js";
+import TreeNodes from "../components/TreeNodes.astro";
+
+interface Props {
+  title: string;
+  routeKind: "home" | "category" | "article" | "list" | "not-found";
+  breadcrumbs?: readonly BreadcrumbItem[];
+  articleId?: string | null;
+  contentVersion?: string | null;
+  groupId?: string | null;
+  listKind?: string | null;
+  pageLang?: string;
+}
+
+const {
+  title,
+  routeKind,
+  breadcrumbs = [],
+  articleId = null,
+  contentVersion = null,
+  groupId = null,
+  listKind = null,
+  pageLang = "en",
+} = Astro.props;
+
+const base = siteModel.scope.basePath;
+const homeUrl = `${base}/`;
+const manifestUrl = `${base}/_grove/manifest.json`;
+const isEmpty = siteModel.tree.isEmptyLibrary;
+const headBootstrap = buildHeadBootstrapScript();
+const favicon =
+  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23286247%22/%3E%3Cpath%20fill%3D%22%23f7f7ed%22%20d%3D%22M11%2025%2020%205l9%2020Z%22/%3E%3Cpath%20fill%3D%22%23b9dfbe%22%20stroke%3D%22%23286247%22%20stroke-width%3D%222%22%20d%3D%22M2%2026%2010%209l8%2017Z%22/%3E%3C/svg%3E";
+const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-theme="light"
+  data-grove-library-id={siteModel.config.libraryId}
+  data-grove-scope-id={siteModel.scope.scopeId}
+  data-grove-build-id={siteModel.buildId}
+  data-grove-base-path={base}
+  data-grove-manifest-url={manifestUrl}
+  transition:animate="none"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <title>{title} · {siteModel.config.name}</title>
+    <script is:inline set:html={headBootstrap} />
+    <ClientRouter />
+  </head>
+  <body data-page-lang={pageLang}>
+    <a class="grove-skip-link" href="#grove-main">Skip to content</a>
+    <div id="grove-shade" hidden></div>
+
+    <aside
+      id="grove-sidebar"
+      aria-label="Library navigation"
+      transition:persist="grove-sidebar"
+    >
+      <a href={homeUrl} class="grove-brand" data-grove-intent="ordinary">
+        <svg class="grove-brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="var(--grove-accent-btn)" />
+          <path fill="#f7f7ed" d="M11 25 20 5l9 20Z" />
+          <path
+            fill="#b9dfbe"
+            stroke="var(--grove-accent-btn)"
+            stroke-width="2"
+            d="M2 26 10 9l8 17Z"
+          />
+        </svg>
+        <span>Grove</span>
+      </a>
+
+      <button
+        type="button"
+        id="grove-search-trigger"
+        class="grove-search-trigger"
+        aria-label="Search library"
+        aria-haspopup="dialog"
+      >
+        <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" />
+        </svg>
+        <span>Search</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <nav aria-label="Primary library links">
+        <a
+          href={homeUrl}
+          class="grove-nav-item"
+          data-grove-intent="ordinary"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4v16M8 4v16M12 6v14M16 4l5 15" />
+          </svg>
+          <span>{siteModel.config.name}</span>
+        </a>
+        <a
+          href={`${base}/favorites/`}
+          class="grove-nav-item"
+          data-grove-intent="ordinary"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l2.9 6 6.6 1-4.8 4.6 1.2 6.5-5.9-3-5.9 3 1.2-6.5L2.5 10 9 9z" />
+          </svg>
+          <span>Favorites</span>
+        </a>
+        <a
+          href={`${base}/recent/`}
+          class="grove-nav-item"
+          data-grove-intent="ordinary"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-8 5M3 3v6h6M12 7v5l3 2" />
+          </svg>
+          <span>Recent</span>
+        </a>
+      </nav>
+
+      <div class="grove-tree-header">
+        <h2 class="grove-section-label">Categories</h2>
+        <div class="grove-tree-actions">
+          <button
+            type="button"
+            id="grove-tree-locate"
+            class="grove-icon-btn"
+            aria-label="Locate current page in tree"
+            title="Locate in tree"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 8v8m-4-4h8" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="grove-tree-collapse-all"
+            class="grove-icon-btn"
+            aria-label="Collapse all categories"
+            title="Collapse all"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3l6 6 6-6M6 21l6-6 6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="grove-tree-scroll" aria-label="Category tree">
+        {siteModel.tree.categories.length > 0 ? (
+          <TreeNodes categories={siteModel.tree.categories} />
+        ) : (
+          <p style="padding: 0 10px; font-size: 13px; color: var(--grove-muted);">
+            No published categories yet.
+          </p>
+        )}
+      </div>
+
+      <footer class="grove-sidebar-footer">
+        <button
+          type="button"
+          id="grove-random-btn"
+          class="grove-nav-item"
+          disabled={isEmpty}
+          aria-disabled={isEmpty ? "true" : "false"}
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-7q2-2 4-2h3m-3-3 3 3-3 3" />
+          </svg>
+          <span>Random article</span>
+        </button>
+        <a
+          href={`${base}/overview/`}
+          class="grove-nav-item"
+          data-grove-intent="ordinary"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20V11h3v9zM11 20V4h3v16zM18 20v-6h3v6z" />
+          </svg>
+          <span>Overview</span>
+        </a>
+      </footer>
+
+      <script is:inline type="application/json" id="grove-random-pool" set:html={randomPoolJson} />
+    </aside>
+
+    <header id="grove-header" transition:persist="grove-header">
+      <div class="grove-header-left">
+        <button
+          type="button"
+          id="grove-sidebar-toggle"
+          class="grove-icon-btn"
+          aria-label="Toggle sidebar"
+          aria-controls="grove-sidebar"
+          aria-expanded="true"
+          title="Toggle sidebar"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h18v16H3zM9 4v16" />
+          </svg>
+        </button>
+        <a
+          href={homeUrl}
+          class="grove-header-brand"
+          data-grove-intent="ordinary"
+        >
+          {siteModel.config.name}
+        </a>
+        <nav
+          id="grove-breadcrumbs"
+          class="grove-breadcrumbs"
+          aria-label="Breadcrumb"
+        >
+          {breadcrumbs.slice(1).map((crumb) => (
+            <>
+              <span class="grove-breadcrumb-sep" aria-hidden="true">›</span>
+              {crumb.route ? (
+                <a
+                  href={crumb.route}
+                  class="grove-breadcrumb-link"
+                  data-grove-intent="ordinary"
+                >
+                  {crumb.label}
+                </a>
+              ) : (
+                <span class="grove-breadcrumb-current">{crumb.label}</span>
+              )}
+            </>
+          ))}
+        </nav>
+      </div>
+
+      <div class="grove-header-right">
+        <span
+          id="grove-article-actions"
+          class="grove-article-actions"
+          hidden={routeKind !== "article"}
+        >
+          <button
+            type="button"
+            id="grove-favorite-toggle"
+            class="grove-icon-btn"
+            aria-label="Add to favorites"
+            aria-pressed="false"
+            title="Add to favorites"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l2.9 6 6.6 1-4.8 4.6 1.2 6.5-5.9-3-5.9 3 1.2-6.5L2.5 10 9 9z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="grove-focus-toggle"
+            class="grove-icon-btn"
+            aria-label="Enter focus mode"
+            aria-pressed="false"
+            title="Enter focus mode"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+            </svg>
+          </button>
+        </span>
+        <button
+          type="button"
+          id="grove-shortcuts-trigger"
+          class="grove-icon-btn"
+          aria-label="Keyboard shortcuts"
+          aria-haspopup="dialog"
+          title="Keyboard shortcuts (?)"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 5 2.2c-1 .8-2 1-2 2.5M12 17h.01" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="grove-theme-toggle"
+          class="grove-icon-btn"
+          aria-label="Switch to dark theme"
+          title="Switch to dark theme"
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="viewport" tabindex="-1">
+      <main
+        id="grove-main"
+        data-grove-route-kind={routeKind}
+        data-grove-article-id={articleId ?? undefined}
+        data-grove-content-version={contentVersion ?? undefined}
+        data-grove-group-id={groupId ?? undefined}
+        data-grove-list-kind={listKind ?? undefined}
+      >
+        <div
+          id="grove-storage-banner"
+          class="grove-storage-banner"
+          role="status"
+          hidden
+        >
+          <span>
+            Session-only mode: browser storage is restricted. Favorites, recent history, and reading positions will not persist after closing this tab.
+          </span>
+        </div>
+        <div
+          id="grove-notice-banner"
+          class="grove-notice-banner"
+          role="status"
+          hidden
+        >
+          <span id="grove-notice-text"></span>
+        </div>
+        <slot />
+      </main>
+    </div>
+
+    <div
+      id="grove-search-modal"
+      class="grove-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="grove-search-modal-title"
+      hidden
+    >
+      <div class="grove-modal-panel">
+        <div class="grove-modal-header">
+          <h2 id="grove-search-modal-title" class="grove-modal-title">Search {siteModel.config.name}</h2>
+          <button
+            type="button"
+            class="grove-icon-btn"
+            data-grove-close-modal
+            aria-label="Close search"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5l14 14M5 19L19 5" />
+            </svg>
+          </button>
+        </div>
+        <input
+          type="search"
+          class="grove-modal-input"
+          aria-label="Search query"
+          placeholder="Full-text search index connects in M2…"
+        />
+        <p style="margin: 0; font-size: 13px; color: var(--grove-muted);">
+          Static reading skeleton preview. Use the category tree or direct links to browse articles. Press <kbd>Esc</kbd> to return.
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="grove-shortcuts-modal"
+      class="grove-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="grove-shortcuts-modal-title"
+      hidden
+    >
+      <div class="grove-modal-panel">
+        <div class="grove-modal-header">
+          <h2 id="grove-shortcuts-modal-title" class="grove-modal-title">Keyboard shortcuts</h2>
+          <button
+            type="button"
+            class="grove-icon-btn"
+            data-grove-close-modal
+            aria-label="Close keyboard shortcuts"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5l14 14M5 19L19 5" />
+            </svg>
+          </button>
+        </div>
+        <table class="grove-shortcut-table">
+          <tbody>
+            <tr>
+              <td><kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></td>
+              <td>Open Search</td>
+            </tr>
+            <tr>
+              <td><kbd>?</kbd></td>
+              <td>Show keyboard shortcuts</td>
+            </tr>
+            <tr>
+              <td><kbd>Esc</kbd></td>
+              <td>Close active overlay or drawer</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div
+      id="grove-preview-status"
+      class="grove-preview-status"
+      role="region"
+      aria-label="Link preview"
+      aria-live="polite"
+      hidden
+    ></div>
+
+    <script>
+      import { bootStaticReader } from "../../../../reader/index.js";
+      bootStaticReader();
+    </script>
+  </body>
+</html>

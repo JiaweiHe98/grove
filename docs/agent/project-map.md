@@ -13,6 +13,9 @@
 | Tests and fixtures | [Test instructions](../../tests/AGENTS.md), [frozen expectations](../../tests/expectations/README.md), [frozen schemas](../../tests/schemas/README.md) and [synthetic libraries](../../tests/fixtures/README.md) | Synthetic expectation sets, frozen v1 schemas, browser TS isolation, smoke controls and dual reproducible test libraries |
 | Core domain contracts | [Core instructions](../../core/AGENTS.md) and [entry point](../../core/index.ts) | Zero-dependency errors, SHA-256 hashing, entity IDs, NFC POSIX paths, routing, version invariance, Unicode coordinates, `data-grove-ignore` mapping, relocation, scope-aware page models and citation targets |
 | Content and site model | [Content instructions](../../content/AGENTS.md) and [entry point](../../content/index.ts) | Zod v4 schemas, single unified/remark/rehype/sanitize AST pipeline, safe library loading, D18/D20/D21/D22 rules and 256-bucket static discovery shards |
+| Static reader UI | [Reader instructions](../../reader/AGENTS.md) and [entry point](../../reader/index.ts) | Browser-safe light/dark design tokens, fixed header/sidebar shell, `#viewport` scrolling, scoped browser storage, and Astro `ClientRouter` guards |
+| Static build pipeline | [Build instructions](../../build/AGENTS.md) and [entry point](../../build/index.ts) | Programmatic Astro 7 static build, `_grove/` shard emission, output hygiene verification and atomic swap with rollback |
+| CLI | [CLI instructions](../../cli/AGENTS.md) and [entry point](../../cli/index.ts) | Minimal static build CLI executable on Node 24/26 |
 | Design preview | [Preview guide](../../prototypes/AGENTS.md) and [comparison](../../prototypes/design-review.md) | Standalone offline style and interaction mockup, non-authoritative |
 
 ## Planned product modules

@@ -1,0 +1,67 @@
+---
+import {
+  formatReadMinutes,
+  type CategoryPageModel,
+} from "../../../../../core/index.js";
+import Shell from "../../layouts/Shell.astro";
+import { siteModel } from "../../lib/site-data.js";
+
+export function getStaticPaths() {
+  return siteModel.categories.map((category) => ({
+    params: { articleId: category.articleId },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryPageModel;
+}
+
+const { category } = Astro.props;
+---
+
+<Shell
+  title={category.title}
+  routeKind="category"
+  breadcrumbs={category.breadcrumbs}
+  articleId={category.articleId}
+  contentVersion={category.contentVersion}
+  pageLang={category.language}
+>
+  <h1 class="grove-page-title">
+    <span class="grove-page-title-group">
+      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      </svg>
+      <span>{category.title}</span>
+    </span>
+  </h1>
+
+  <p style="color: var(--grove-muted); max-width: 68ch; margin: 0 0 20px;">
+    {category.summary}
+  </p>
+
+  <div class="grove-article-body" set:html={category.html} />
+
+  {category.childTopics.length > 0 && (
+    <section aria-label="Topics in this category" style="margin-top: 28px;">
+      <h2 class="grove-section-heading">Topics in this category</h2>
+      <div class="grove-list-rows">
+        {category.childTopics.map((topic) => (
+          <a
+            href={topic.defaultRoute}
+            class="grove-list-row"
+            data-grove-intent="ordinary"
+          >
+            <span class="grove-list-row-title">{topic.defaultTitle}</span>
+            <span class="grove-list-row-meta">
+              {topic.versions.length > 1
+                ? `${topic.versions.length} versions`
+                : formatReadMinutes(topic.versions[0]?.readSeconds ?? 0)}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Shell>

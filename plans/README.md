@@ -4,13 +4,13 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — none.
+**Active tasks** — M1-02, M1-03, M1-04.
 
-**Next task** — M1-02. Implement minimal static `grove build`, shared shell, Home/Category/Article/List routes, dark/light themes, responsive breakpoints, long titles, and first-screen Related Topics.
+**Next task** — M1-04. Await explicit user visual baseline approval for M1-02, M1-03 and M1-04 candidates before closing M1 or starting M2/M3.
 
-**Last verified state** — M0-01..M0-10 and M1-01 DONE on Node v26.13.1 (pnpm peers check clean, pnpm verify 19/19 files / 133/133 tests, baseline pnpm test:browser 3/3 files / 12/12 tests) and Node v24.24.0 (pnpm peers check clean, pnpm verify 19/19 files / 133/133 tests).
+**Last verified state** — M0-01..M0-10 and M1-01 DONE; M1-02, M1-03 and M1-04 technically verified and PENDING APPROVAL (candidate `m1-04-20261229-v1`, 66 PNGs, 32/32 motion traces 0 CSS px peak/final, min contrast 6.42:1, 0 overflow, 0 unexpected requests). Verified on Node v26.13.1 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests, pnpm test:browser 5/5 files) and Node v24.24.0 (pnpm peers check clean, pnpm verify 21/21 files / 142/142 tests).
 
-**Blockers and decisions** — No blocker. ADR 0002, ADR 0003 and ADR 0004 accepted. User explicitly authorized M1-01, M1-02, M1-03 and M1-04 static visual candidates (excluding Notes/Personal). V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
+**Blockers and decisions** — Awaiting human visual baseline approval for M1-02, M1-03 and M1-04 static candidates (excluding Notes/Personal). Do not start M2 or M3 until approved. ADR 0002, ADR 0003 and ADR 0004 accepted. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 

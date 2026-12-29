@@ -1,0 +1,45 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { siteModel } from "../lib/site-data.js";
+
+const listModel = siteModel.lists.find((l) => l.kind === "changelog")!;
+---
+
+<Shell
+  title="Changelog"
+  routeKind="list"
+  listKind="changelog"
+  breadcrumbs={[
+    { label: siteModel.config.name, route: `${siteModel.scope.basePath}/` },
+    { label: "Changelog", route: null },
+  ]}
+>
+  <h1 class="grove-page-title">
+    <span class="grove-page-title-group">
+      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 3h10l4 4v5M5 3v18h7M15 3v5h4m-5 10h8m-4-4v8" />
+      </svg>
+      <span>Changelog</span>
+    </span>
+  </h1>
+  {listModel.changelogEvents.length > 0 ? (
+    <div class="grove-list-rows">
+      {listModel.changelogEvents.map((ev) => (
+        <a
+          href={ev.targetRoute}
+          class="grove-list-row"
+          data-grove-intent="ordinary"
+        >
+          <span class="grove-list-row-title">
+            <strong>{ev.kind}</strong> · {ev.targetTitle} — {ev.summary}
+          </span>
+          <span class="grove-list-row-meta">{ev.time.slice(0, 10)}</span>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="grove-empty-state">
+      <p>{listModel.historyOmittedReason ?? "No public change events recorded in this scope yet."}</p>
+    </div>
+  )}
+</Shell>

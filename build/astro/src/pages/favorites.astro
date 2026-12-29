@@ -1,0 +1,32 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { siteModel } from "../lib/site-data.js";
+
+const listModel = siteModel.lists.find((l) => l.kind === "favorites")!;
+const catalogJson = JSON.stringify(listModel.catalogEntries);
+---
+
+<Shell
+  title="Favorites"
+  routeKind="list"
+  listKind="favorites"
+  breadcrumbs={[
+    { label: siteModel.config.name, route: `${siteModel.scope.basePath}/` },
+    { label: "Favorites", route: null },
+  ]}
+>
+  <h1 class="grove-page-title">
+    <span class="grove-page-title-group">
+      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l2.9 6 6.6 1-4.8 4.6 1.2 6.5-5.9-3-5.9 3 1.2-6.5L2.5 10 9 9z" />
+      </svg>
+      <span>Favorites</span>
+    </span>
+  </h1>
+  <div id="grove-dynamic-list">
+    <div class="grove-empty-state">
+      <p>No favorites saved in this browser yet. Open an article and select the star button to bookmark it.</p>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="grove-list-catalog" set:html={catalogJson} />
+</Shell>

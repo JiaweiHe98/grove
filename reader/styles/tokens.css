@@ -1,0 +1,68 @@
+/* Grove design tokens (docs/08-ui-ux-design.md + prototype visual direction).
+ * Every foreground/background text pair is calibrated to exceed WCAG AA 4.5:1. */
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --grove-bg: #ffffff;
+  --grove-side: #f7f7f5;
+  --grove-text: #37352f;
+  --grove-title: #1f2a23;
+  --grove-muted: #555c55;
+  --grove-accent: #35765a;
+  --grove-accent-text: #275e45;
+  --grove-accent-btn: #2d6a4f;
+  --grove-accent-btn-hover: #214e3a;
+  --grove-accent-btn-ink: #ffffff;
+  --grove-tint: #e6efe8;
+  --grove-surface: #f0f2ee;
+  --grove-border: #dfe2dc;
+  --grove-code-bg: #f5f6f3;
+  --grove-callout-bg: #f4f7f5;
+  --grove-warn-bg: #fbf6e6;
+  --grove-warn-border: #c59b2c;
+  --grove-warn-text: #5d460d;
+  --grove-shade: rgba(16, 32, 25, 0.36);
+
+  /* Layout geometry */
+  --grove-header-h: 56px;
+  --grove-sidebar-w: 224px;
+  --grove-rail-w: 208px;
+  --grove-reading-width: 680px;
+  --grove-reading-size: 18px;
+  --grove-reading-leading: 1.75;
+  --grove-radius-sm: 6px;
+  --grove-radius-md: 10px;
+  --grove-radius-lg: 14px;
+  --grove-font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --grove-font-serif:
+    Georgia, "Iowan Old Style", "Palatino Linotype", "Noto Serif CJK SC",
+    "Songti SC", serif;
+  --grove-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --grove-bg: #191919;
+  --grove-side: #202020;
+  --grove-text: #e6e6e4;
+  --grove-title: #f3f5f2;
+  --grove-muted: #a9b1aa;
+  --grove-accent: #79b898;
+  --grove-accent-text: #8ed0ae;
+  --grove-accent-btn: #2d6a4f;
+  --grove-accent-btn-hover: #357d5d;
+  --grove-accent-btn-ink: #ffffff;
+  --grove-tint: #223a2e;
+  --grove-surface: #262926;
+  --grove-border: #343835;
+  --grove-code-bg: #222422;
+  --grove-callout-bg: #1e2823;
+  --grove-warn-bg: #2c2616;
+  --grove-warn-border: #b89535;
+  --grove-warn-text: #eed38c;
+  --grove-shade: rgba(0, 0, 0, 0.56);
+}

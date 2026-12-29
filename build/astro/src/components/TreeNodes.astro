@@ -1,0 +1,79 @@
+---
+import type { TreeCategoryNode } from "../../../../core/index.js";
+
+interface Props {
+  categories: readonly TreeCategoryNode[];
+}
+
+const { categories } = Astro.props;
+---
+
+<ul class="grove-tree-list">
+  {categories.map((cat) => (
+    <li
+      class="grove-tree-branch"
+      data-category-path={cat.categoryPath}
+      data-expanded="true"
+    >
+      <div class="grove-tree-branch-row">
+        <button
+          type="button"
+          class="grove-tree-chevron"
+          data-grove-branch-toggle
+          aria-expanded="true"
+          aria-label={`Toggle ${cat.label}`}
+        >
+          <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+        {cat.categoryRoute ? (
+          <a
+            href={cat.categoryRoute}
+            class="grove-nav-item"
+            data-grove-intent="ordinary"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            <span>{cat.label}</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            class="grove-tree-folder-label"
+            data-grove-branch-toggle
+            aria-expanded="true"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+            <span>{cat.label}</span>
+          </button>
+        )}
+      </div>
+      <div class="grove-tree-children">
+        {cat.topics.length > 0 && (
+          <ul class="grove-tree-list">
+            {cat.topics.map((topic) => (
+              <li>
+                <a
+                  href={topic.defaultRoute}
+                  class="grove-tree-topic"
+                  data-grove-intent="ordinary"
+                  data-grove-topic-ids={topic.versions.map((v) => v.articleId).join(" ")}
+                >
+                  <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 3h9l5 5v13H5zM14 3v6h5" />
+                  </svg>
+                  <span>{topic.defaultTitle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {cat.children.length > 0 && <Astro.self categories={cat.children} />}
+      </div>
+    </li>
+  ))}
+</ul>

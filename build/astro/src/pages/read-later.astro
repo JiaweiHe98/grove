@@ -1,0 +1,32 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { siteModel } from "../lib/site-data.js";
+
+const listModel = siteModel.lists.find((l) => l.kind === "read-later")!;
+const catalogJson = JSON.stringify(listModel.catalogEntries);
+---
+
+<Shell
+  title="Read Later"
+  routeKind="list"
+  listKind="read-later"
+  breadcrumbs={[
+    { label: siteModel.config.name, route: `${siteModel.scope.basePath}/` },
+    { label: "Read Later", route: null },
+  ]}
+>
+  <h1 class="grove-page-title">
+    <span class="grove-page-title-group">
+      <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2" />
+      </svg>
+      <span>Read Later</span>
+    </span>
+  </h1>
+  <div id="grove-dynamic-list">
+    <div class="grove-empty-state">
+      <p>Your Read Later queue is empty in this browser. Static Mode keeps Read Later strictly local.</p>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="grove-list-catalog" set:html={catalogJson} />
+</Shell>
