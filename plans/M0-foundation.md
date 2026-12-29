@@ -14,8 +14,8 @@ M0-01 freezes each reader check in 13, including expected clipboard text, queue 
 | M0-06 | DONE | M0-05 | Verify filters, stale responses and navigation destinations | D23/D24 intersections, zero results, folded targets, cross-library exclusions and actual location checks |
 | M0-07 | DONE | M0-03 | Build program-only protection simulation | F06 initial, queued and later protection cases. No protected sample in logs, traces, screenshots or snapshot receipts |
 | M0-08 | DONE | M0-03 | Establish browser and motion harness | D38 environment recorded. Inject a 24 CSS px jump and return. Detect the peak despite zero final displacement. Missing frames cannot pass |
-| M0-09 | READY | M0-03 | Generate deterministic load datasets, measurement protocol and an early 10,000-article static build and single-article incremental preview feasibility probe | D39 manifests for 1,000 and 10,000 articles, cold and warm runs, sample count, timing schema and build/preview feasibility findings |
-| M0-10 | TODO | M0-06, M0-07, M0-08, M0-09 | Review feasibility and remaining gaps | Reproducible results, selected strategy, limitations, rollback and explicit gate verdict under 12 |
+| M0-09 | DONE | M0-03 | Generate deterministic load datasets, measurement protocol and an early 10,000-article static build and single-article incremental preview feasibility probe | D39 manifests for 1,000 and 10,000 articles, cold and warm runs, sample count, timing schema and build/preview feasibility findings |
+| M0-10 | READY | M0-06, M0-07, M0-08, M0-09 | Review feasibility and remaining gaps | Reproducible results, selected strategy, limitations, rollback and explicit gate verdict under 12 |
 
 ## M0-05 experiment
 
