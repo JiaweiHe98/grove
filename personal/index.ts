@@ -1,0 +1,135 @@
+export {
+  DEFAULT_PORT,
+  bindLibrary,
+  getActiveBinding,
+  loadBindingsRegistry,
+  type BindLibraryOptions,
+} from "./binding.js";
+
+export {
+  DraftsService,
+  RevisionConflictError,
+  type DraftsServiceOptions,
+} from "./drafts-service.js";
+
+export {
+  FavoritesService,
+  type FavoriteStatusResponse,
+  type FavoritesServiceOptions,
+} from "./favorites-service.js";
+
+export {
+  atomicMoveJson,
+  atomicWriteFile,
+  atomicWriteJson,
+  listJsonFilesInDir,
+  listJsonFilesRecursive,
+  readJsonFile,
+  unlinkFileIfExists,
+  type AtomicWriteHooks,
+} from "./fs-atomic.js";
+
+export {
+  assertContainedPath,
+  getBindingsPath,
+  getLibraryDraftsDir,
+  getLibraryOperationReceiptsDir,
+  getLibraryOperationsDir,
+  getLibraryPreviewDir,
+  getLibraryReadingStatePath,
+  getLibraryStateDir,
+  getLocksDir,
+  isSubPathOrSame,
+  resolveGroveHome,
+  resolveRealOrParent,
+} from "./home.js";
+
+export {
+  acquireLock,
+  deviceBindingsLockKey,
+  knowledgeCommitLockKey,
+  libraryLockKey,
+  noteLockKey,
+  resolveLockPath,
+  sortNoteLockTargets,
+  withLock,
+  withOrderedLocks,
+  type AcquiredLock,
+  type LockOptions,
+  type NoteLockTarget,
+} from "./locks.js";
+
+export {
+  NotesService,
+  type ListNotesResult,
+  type NotesServiceOptions,
+} from "./notes-service.js";
+
+export {
+  computeRequestFingerprint,
+  executeIdempotentOperation,
+  type IdempotentResult,
+  type OperationReceipt,
+} from "./operations.js";
+
+export {
+  ReadingService,
+  type ReadingArticleResponse,
+  type ReadingServiceOptions,
+} from "./reading-service.js";
+
+export {
+  FEEDBACK_CATEGORIES,
+  anchorSchema,
+  anchorScopeSchema,
+  attachmentStateSchema,
+  bindingsRegistrySchema,
+  changeBatchSchema,
+  createNoteRequestSchema,
+  deviceBindingSchema,
+  entityIdSchema,
+  favoriteItemSchema,
+  favoritesRecordSchema,
+  highlightColorSchema,
+  isoDateOrTimestampSchema,
+  isoTimestampSchema,
+  knowledgeConfigSchema,
+  listNotesQuerySchema,
+  lockFileSchema,
+  noteCategorySchema,
+  noteDraftSchema,
+  noteRecordSchema,
+  noteResolutionSchema,
+  operationJournalSchema,
+  patchNoteRequestSchema,
+  processingStateSchema,
+  protectionUpdateRequestSchema,
+  putDraftRequestSchema,
+  putFavoriteRequestSchema,
+  putReadingRequestSchema,
+  readingParametersSchema,
+  readingPointSchema,
+  readingStateSchema,
+  recentEntrySchema,
+  sha256DigestSchema,
+  withdrawOrRestoreRequestSchema,
+  yearStringSchema,
+  type CreateNoteRequest,
+  type ListNotesQuery,
+  type PatchNoteRequest,
+  type ProtectionUpdateRequest,
+  type PutDraftRequest,
+  type PutFavoriteRequest,
+  type PutReadingRequest,
+  type WithdrawOrRestoreRequest,
+} from "./schemas.js";
+
+export {
+  createPersonalServer,
+  type PersonalServer,
+  type PersonalServerOptions,
+  type RebindMeta,
+  type SessionInfoResponse,
+} from "./server.js";
+
+export { SseHub } from "./sse.js";
