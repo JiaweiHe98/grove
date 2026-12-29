@@ -21,6 +21,6 @@ Verification checks the 30 parent tasks, prerequisites, dashboard states, 28 rev
 
 ## Agent instructions and skills
 
-Check the four directory guides, new module guides, registered skill paths and frontmatter, relative discovery links, context routes and public file references. Use inline code for runnable commands in instructions. The checker recognizes package scripts and the verified pnpm peer check. Extend the command inventory with a real smoke test when introducing more commands. Keep planned Grove invocations in design contracts and phase plans.
+Check the five directory guides, new module guides, registered skill paths and frontmatter, relative discovery links, context routes and public file references. Use inline code for runnable commands in instructions. The checker recognizes package scripts and the verified pnpm peer check. Extend the command inventory with a real smoke test when introducing more commands. Keep planned Grove invocations in design contracts and phase plans.
 
 Exercise checks with in-memory failures for duplicate names, stale references, missing routes and unsupported commands. Confirm actual discovery in a client that supports repository skills when changing aliases. Manually test task selection and scope. Structural checks cannot establish client behavior, semantic agreement or user permission. Use a checkout that preserves symbolic links for verification.

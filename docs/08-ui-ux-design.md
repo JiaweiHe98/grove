@@ -27,7 +27,7 @@ Prioritize readable line width. Start with 1100 and 760 CSS px breakpoints. Wide
 
 | Page | Order and behavior | Missing data and failures |
 |---|---|---|
-| Library | Optional feature, Continue reading, recent additions and updates, category links. Group each event list separately and target the changed visible version | Show category guide without feature. Disable random selection for empty libraries. Never invent progress. Resolve section presence before first frame |
+| Library | Optional feature, Read Later entry, Continue reading, recent additions and updates, category links. Group each event list separately and target the changed visible version | Show category guide without feature. Disable random selection for empty libraries. Never invent progress. Resolve section presence before first frame |
 | Category and article | Index path, title, reading time, history, language switch, body and images. Tree chooses last read, primary, then ascending language tag. Hide single-version switch | Derive missing parent entries from package members. Full library retirement notices offer only approved manual replacements. Support zoom, fullscreen and return to image |
 | Search | Cmd/Ctrl + K or button. Full text or titles, tags, subtree, language and preview in one overlay. Keyboard selection and Esc | Distinguish loading, no hits and failed index. Allow clearing filters. Suppress submission during IME composition |
 | Notes | Sidebar list enters history. Filter by category and attachment, inspect withdrawn and archived records. Inline popovers stay outside history, flip near edges and use a bottom sheet on mobile | Retain input on failure. Reattach active Detached records, restore withdrawals and create archive follow-ups. No static entry |
@@ -48,7 +48,7 @@ Keep the shell order. Place Read Later in Library with an article action, tree c
 | Copy code and formulas | Copy original code including indentation and line breaks, without fences, UI or line numbers. Copy LaTeX source for inline and display math without delimiters or rendered accessibility text |
 | Footnote preview | Open the sanitized note beside its reference or in a narrow-screen sheet. Retain direct navigation and return to the exact invoking reference even for repeated references |
 | Locate in tree and Collapse all | Reveal the current article by expanding ancestors and scrolling only the tree. Open the drawer if needed. Collapse branches without navigating or losing selection identity. Keep focus reachable when a focused descendant hides |
-| Remaining time | Estimate remaining weighted content after the current active point under [02](02-system-architecture.md), including partial text blocks. Recalculate on backward reading and version changes. Show an estimate under one minute near the end. Omit uncertain estimates. Never derive completion from time or overwrite progress during reflow |
+| Remaining time | Estimate remaining weighted content after the current active point under [02](02-system-architecture.md), including partial text blocks. Recalculate on backward reading and version changes. Show an estimate under one minute near the end. Omit uncertain estimates and uncalibrated languages relying on a manually recorded total duration. Never derive completion from time or overwrite progress during reflow |
 | Keyboard shortcuts | Provide visible help and a question-mark shortcut listing available actions for this mode and platform. Ignore text entry, editable controls and IME composition. Preserve system and browser bindings |
 
 For every copy action require an explicit gesture. Confirm only successful clipboard writes. On denial or unavailable clipboard, present the exact selectable plain text for manual copying. No copy action sends data to a service.
@@ -71,7 +71,7 @@ For every copy action require an explicit gesture. Confirm only successful clipb
 | Font size, spacing, width, focus mode, sidebar | Allow expected reflow while preserving reading point in first visible block and viewport offset | Reset, repeated reflow or overshooting the point |
 | Agent save, late images, slow personal service | Preserve reading point and unsubmitted input. Retain old view on failure | Alternating versions or stale responses overwriting new pages |
 
-Assign one positioning owner per navigation. Determine intent and target, apply layout preferences, reserve image ratios, diagram and font space, then restore anchor and focus. Opens and programmatic movements never create active reading points. Reserve scrollbar space when locking the background. Keep mobile input visible as the keyboard changes the viewport and restore position on dismissal. Respect reduced motion.
+Assign one positioning owner per navigation. Apply saved theme and reading layout variables before first paint to prevent visual flashes, and preserve shell and sidebar state across route transitions. Determine intent and target, apply layout preferences, reserve image ratios, diagram and font space, then restore anchor and focus. Opens and programmatic movements never create active reading points. Reserve scrollbar space when locking the background. Keep mobile input visible as the keyboard changes the viewport and restore position on dismissal. Respect reduced motion.
 
 ## Verification
 

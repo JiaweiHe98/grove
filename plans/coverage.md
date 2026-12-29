@@ -9,12 +9,12 @@ The twelve [reader checks](../docs/13-acceptance-criteria.md#required-first-rele
 | Case | Partial owners | Full owner | Release | Scope at full verification |
 |---|---|---|---|---|
 | V01 | M1-02, M1-04 | M3-03 | M5-02 | Compare approved static shell with personal Notes routes. Tree location, collapse and selection |
-| V02 | none | M2-04 | M5-02 | Mid-article controls, focus and peak motion. Link and footnote previews and copy feedback |
+| V02 | M2-04 | M3-03 | M5-02 | Mid-article static and personal favorites, theme, search, image, previews and copy feedback without displacement |
 | V03 | none | M3-03 | M5-02 | Overlaps, real mobile keyboard, drafts and dismissal. Overlapping colored excerpts |
 | V04 | M1-03, M1-04, M2-03 | M3-03 | M5-02 | Add real search to ordinary and explicit navigation, then personal history and focus. Citation destinations and local find restoration |
-| V05 | none | M2-04 | M5-02 | Reflow, stable point and viewport offsets. Stable remaining estimate |
+| V05 | M2-04 | M3-03 | M5-02 | Reflow, stable reading point and remaining estimate in both modes including active highlights |
 | V06 | M1-03, M1-04, M2-04, M3-03 | M4-02 | M5-02 | Combine delayed assets, formulas, notes and live preview failure |
-| V07 | M1-02, M2-04 | M3-03 | M5-02 | Repeat responsive and keyboard checks on both modes. Personal repetition of shared tools, touch previews, tree and shortcut help |
+| V07 | M1-02, M2-01, M2-04 | M3-03 | M5-02 | Repeat responsive, rich content rendering and keyboard checks across themes and both modes. Personal repetition of shared tools, touch previews, tree and shortcut help |
 | V08 | M2-04, M3-03 | M3-04 | M5-02 | Include real archived outcomes and empty or failed states. Queue fallback, help and private outcome states |
 | F01 | M0-04, M1-01, M2-01 | M2-02 | M5-01 | Offline moves, resources and independent translations. Copy targets, exact source and footnote returns |
 | F02 | M2-01 | M2-02 | M5-01 | Add proposed snapshot, exceptions and event checks. Reject malformed aliases |

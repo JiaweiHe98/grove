@@ -12,7 +12,7 @@ Keep repository prose, plans, comments, diagnostics, commit messages and UI in E
 
 ## Local instructions and continuity
 
-Before editing, follow [context routing](docs/agent/context-routing.md) and explicitly read applicable AGENTS.md files from root to target. Check every affected area, including [docs](docs/AGENTS.md), [plans](plans/AGENTS.md), [skills](skills/AGENTS.md) and [tooling](tooling/AGENTS.md). A canonical skill and its discovery alias share the same rules. Local instructions add detail within scope and cannot relax global privacy, evidence or authorization requirements. Stop disputed work if instructions conflict.
+Before editing, follow [context routing](docs/agent/context-routing.md) and explicitly read applicable AGENTS.md files from root to target. Check every affected area, including [docs](docs/AGENTS.md), [plans](plans/AGENTS.md), [skills](skills/AGENTS.md), [tooling](tooling/AGENTS.md) and [prototypes](prototypes/AGENTS.md). A canonical skill and its discovery alias share the same rules. Local instructions add detail within scope and cannot relax global privacy, evidence or authorization requirements. Stop disputed work if instructions conflict.
 
 Use the [agent index](docs/agent/README.md), [project map](docs/agent/project-map.md) and [registry](skills/README.md) to find authoritative sources. Use [debugging](skills/development/debugging/SKILL.md) for failures and [handoff](skills/development/handoff/SKILL.md) to checkpoint or resume. Apply the [memory policy](docs/agent/memory-policy.md). For documentation or tooling outside product phases, leave product tasks unchanged. Read-only requests require no record edits.
 

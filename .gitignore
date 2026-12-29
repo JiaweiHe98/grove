@@ -36,3 +36,5 @@
 /coverage/
 /.pnpm-store/
 /.pnpm-debug.log
+*.tsbuildinfo
+/visual-runs/

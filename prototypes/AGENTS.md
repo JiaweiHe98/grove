@@ -28,6 +28,6 @@ Open `index.html` directly. Try `#Library`, `#Favorites` (short list), `#a10` (s
 
 ## Verify from the repository root
 
-1. Run `pnpm verify` and `pnpm exec prettier --check prototypes`. The repository checks alone do not exercise the preview.
+1. Run `pnpm verify` to check prototype formatting and documentation links. The repository checks do not run the browser preview script.
 2. With Playwright Chromium and WebKit installed, run `node prototypes/stability.mjs`. For installed Google Chrome use `CHROME_CHANNEL=chrome node prototypes/stability.mjs`. Test default and 16 px scrollbars. Reject even a transient shift above 1 CSS px on stationary axes.
 3. Follow the [UI verification skill](../skills/development/ui-verification/SKILL.md) and [review paths](README.md). Inspect both themes, tree expansion, search results versus no hits and a mid-paragraph change of size, spacing, width or focus. Keep raw evidence local. Share actual screenshots and report gaps. Prototype images are not product baselines.

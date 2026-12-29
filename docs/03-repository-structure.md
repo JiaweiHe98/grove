@@ -4,20 +4,20 @@ The engine repository owns the design specifications. The following logical loca
 
 | Owner | Relative location | Writer and purpose |
 |---|---|---|
-| Engine | cli, content, reader, personal, tests | Implementation agents maintain commands, parsing, validation, static pages, local service and synthetic fixtures |
+| Engine | core, content, search, reader, build, personal, cli, tests | Implementation agents maintain shared contracts, parsing, validation, search adapters, static build pipelines, local service, commands and synthetic fixtures |
 | Engine | docs/, AGENTS.md, skills/, plans/, tooling/, CHANGELOG.md | Contracts, entry guide, workflows, task state, contributor checks and changes. Future approved synthetic references belong in visual-baselines/. Store run screenshots separately |
 | Knowledge | AGENTS.md, skills/, CHANGELOG.md | Seven maintenance skills and task entry point. Resolve engine docs locally without copying them |
-| Knowledge | knowledge.config.json | Fixed libraryId, name, format version and separate reading parameters including Chinese, English and French. No device paths |
-| Knowledge | content/index.md, content/category/index.md | Optional home feature and category indexes with IDs, shown only on their corresponding pages. File and directory articles cannot share a logical location. Group translations in one category |
-| Knowledge | content/category/assets/, content/category/topic/assets/ | Local assets referenced by relative paths, including across directories. Collect actual export dependencies |
+| Knowledge | knowledge.config.json | Fixed libraryId, name, format version and separate reading parameters including Chinese, English and French. No device paths or deployment `basePath` |
+| Knowledge | content/index.md, content/category/index.md | Optional home feature and category indexes (`type: index`) with IDs, shown only on their corresponding pages. Categories without an `index.md` derive member-only folder entries from visible paths. File and directory articles cannot share a logical location. Group translations in one category |
+| Knowledge | content/category/assets/, content/category/topic/index.md, content/category/topic/assets/ | Directory-based media-heavy articles use `topic/index.md` with non-`index` `type` and no nested child `.md` files. Local assets are referenced by relative paths, including across directories. Collect actual export dependencies |
 | Knowledge | drop-off/, drafts/ | Incoming sources and working copies excluded from published pages |
 | Knowledge | archive/sources/batch/, archive/knowledge/articleId/ | Immutable original packages and retired articles. Check shared figures before retirement and keep used files in place |
-| Knowledge | records/sources, records/changes, records/exceptions | External batch manifests, source mappings, pending archives, structured events and version-bound exceptions |
-| Knowledge | records/identities, records/translations | Retired IDs, old URLs, approved replacements, section mappings, asset identity and reviewed translation versions. Never copy entire tables to partial packages |
-| Knowledge | sharing/sourceId/scopeId/revision/, records/approvals | Independent variants across scopes and revisions. Keep manifests and approvals outside packages. Use only for explicit partial exports. Exclude from ordinary builds, search, backlinks, growth and random selection |
-| Personal | active/articleId/noteId.json, withdrawn/articleId/noteId.json, archive/year/noteId.json | Serialize service and restricted operations by library and note. One authoritative record across partitions. Use the year recorded by the initial archive transaction |
-| Personal | favorites, records/changes | Favorites and batch history. Count protected items only in aggregates |
-| Device | Separate working directory per library | Bindings, reading state, inventories, caches, previews, verification evidence and isolated candidate output outside content scans |
+| Knowledge | records/sources/{batchId}.json, records/changes/{batchId}.json, records/exceptions/{articleId}.json | External batch manifests, source mappings, pending archives, structured events and version-bound exceptions |
+| Knowledge | records/identities.json, records/translations.json | Retired IDs, old URLs, approved replacements, section mappings, asset identity and reviewed translation versions. Never copy entire tables to partial packages |
+| Knowledge | sharing/sourceId/scopeId/revision/, records/approvals/{scopeId}.json | Independent variants across scopes and revisions. Keep manifests and approvals outside packages. Use only for explicit partial exports. Exclude from ordinary builds, search, backlinks, growth and random selection |
+| Personal | active/articleId/noteId.json, withdrawn/articleId/noteId.json, archive/year/noteId.json | Serialize service and restricted operations by library and note. One authoritative record across partitions. Use the UTC year recorded by the initial archive transaction |
+| Personal | favorites.json, records/changes/{batchId}.json | Favorites and batch history. Count protected items only in aggregates |
+| Device | `$GROVE_HOME` (platform state directory by default, overridable via `GROVE_HOME` env var for test isolation) | `bindings.json`, `locks/` and per-library working directories containing `change-sequences.json`, reading state, inventories, caches, previews, verification evidence and isolated candidate output outside content scans |
 | Device | note-drafts, operations, isolated | Private drafts, program recovery journals and isolated changes. Exclude from Git, scans, regular previews, exports and diagnostics. No agent access to drafts or parked copies. Only users handle parked copies |
 
 ## Initial connection and moves

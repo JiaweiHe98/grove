@@ -9,7 +9,7 @@ const registry = "skills/README.md";
 const map = "docs/agent/project-map.md";
 const routes = "docs/agent/context-routing.md";
 const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;
-const scopes = ["docs", "plans", "skills", "tooling"];
+const scopes = ["docs", "plans", "skills", "tooling", "prototypes"];
 const required = [
   "development",
   "debugging",

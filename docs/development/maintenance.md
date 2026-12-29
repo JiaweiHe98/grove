@@ -2,7 +2,7 @@
 
 ## Dependency lifecycle
 
-Use Node 26.13.1 as the reference from .node-version and Node 24.24.0 as the second tooling check. CI exercises both versions with pnpm 11.25.0. These are tooling checks only. Keep package engines, packageManager, lockfile, CI and [setup instructions](../../README.md) aligned. Check patch floors when a supported runtime changes.
+Use Node 26.13.1 as the reference from .node-version and Node 24.24.0 as the second tooling check. CI exercises both versions with pnpm 11.25.0. These are tooling checks only. Keep package engines, packageManager, lockfile, CI and [setup instructions](../../README.md) aligned. Check patch floors when a supported runtime changes. Because `@types/node` tracks the Node 26 reference line, confirm Node 24 API compatibility by running checks on Node 24 rather than relying on `tsc` alone.
 
 At each phase start and before release review outstanding advisories, support windows, license changes, peer ranges and upgrade needs. Triage known problems when reported. Record impact, affected paths, mitigation and a retest in the [issue register](../../plans/issues.md). No unattended upgrade or publication.
 

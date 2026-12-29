@@ -8,6 +8,9 @@
 
 ### Development
 
+- Align pre-development contracts across specifications 02–04, 08, 10 and 13: specify directory-based articles, member-only missing categories, complete built-in directory-index routes, the restricted `grove notes` subcommand family, Personal Mode fixed-port binding, cookie/CSRF session handshake, SSE lifecycle events, cross-process `$GROVE_HOME/locks/` serialization, UTC archive years, `contentVersion` versus `metaVersion`, device-stored change sequences, `data-grove-ignore` coordinate exclusion, `grove check --scope` index reading, SVG/raster metadata scan scope, sharded static discovery payloads, reading-budget edge cases and real mobile device/simulator `V03` keyboard verification.
+- Add M0 architecture/feasibility gates (navigation and data-sharding ADR, frozen schemas, early 10,000-article build/incremental probe, accent-reranking and sub-result checks), align `coverage.md` (`V02`, `V05` Personal Mode retests; `V07` `M2-01` partial check), sync `03` module list and glossary, note `@types/node` Node 24 caveat, integrate `prototypes/` into `pnpm verify` and add a `format` script.
+
 - Upgrade CI workflow checkout and Node setup actions to v7 for SHA-256 repository and Node 24 runner support.
 
 - Align the offline preview with the six note categories, shared editor, highlights, outcomes and recovery flows. Add reader tools and document the remaining simulation limits.

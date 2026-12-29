@@ -22,6 +22,9 @@ const files = [
   "skills/AGENTS.md",
   "skills/README.md",
   "skills/engine/README.md",
+  "prototypes/AGENTS.md",
+  "prototypes/README.md",
+  "prototypes/design-review.md",
   ...globSync([
     "docs/**/*.md",
     "plans/**/*.md",
@@ -35,6 +38,7 @@ const mappedFiles = new Set(
   [
     "package.json",
     ".github/workflows/verify.yml",
+    "prototypes/index.html",
     ...globSync("tooling/*.ts").map((path) => path.split(sep).join("/")),
   ].filter((path) => existsSync(path)),
 );

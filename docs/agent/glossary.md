@@ -17,7 +17,9 @@ Use these names consistently. [Data contracts](../10-data-and-storage.md), [cont
 | Scope | Membership of a publication or selection, identified by scopeId |
 | Binding | A current device session linking a library and its configured roots, identified by bindingId |
 | Revision | A record's concurrency version, checked before updates |
-| Content version | Meaningful article content and metadata identity, represented by contentVersion |
+| Content version | Canonical title, headings, body, footnotes, code, math and local asset references, represented by contentVersion (unaffected by pure moves or catalog metadata edits) |
+| Metadata version | Catalog metadata such as summary, tags, aliases, relations and labels, represented by metaVersion |
+| Category path | Canonical relative directory path under content/ determining category membership, represented by categoryPath |
 | Text version | Rules for extracting and mapping text, represented by textVersion |
 | Build ID | Identity of one coherent generation of pages, assets and index, represented by buildId |
 | Agent Keep Out | An overriding restriction on agent access and processing, independent of note category |
