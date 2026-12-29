@@ -1,0 +1,550 @@
+{
+  "expectationSetVersion": "1.0.0",
+  "datasetId": "f01-f02-content-and-identity",
+  "entityIdRules": {
+    "pattern": "^[a-z0-9][a-z0-9_-]*$",
+    "rewriteInvalid": false,
+    "validSamples": [
+      "lib-alpha",
+      "kb-aperture",
+      "0-index",
+      "kb_depth_zh",
+      "tg-dof"
+    ],
+    "invalidSamples": [
+      { "value": "KB-Aperture", "reason": "uppercase ASCII letter forbidden" },
+      {
+        "value": "-leading-dash",
+        "reason": "must start with lowercase alphanumeric"
+      },
+      {
+        "value": "_leading_under",
+        "reason": "must start with lowercase alphanumeric"
+      },
+      { "value": "kb aperture", "reason": "whitespace forbidden" },
+      { "value": "kb/aperture", "reason": "path separator forbidden" },
+      { "value": "光圈", "reason": "non-ASCII characters forbidden" },
+      { "value": "", "reason": "empty identifier forbidden" }
+    ]
+  },
+  "pathAndDirectoryRules": {
+    "separator": "/",
+    "unicodeForm": "NFC",
+    "validCases": [
+      {
+        "id": "file-article",
+        "path": "content/optics/aperture.md",
+        "type": "concept",
+        "route": "/a/kb-aperture/",
+        "categoryPath": "optics"
+      },
+      {
+        "id": "directory-media-article",
+        "path": "content/optics/lens-guide/index.md",
+        "type": "tutorial",
+        "route": "/a/kb-lens-guide/",
+        "categoryPath": "optics",
+        "localAssetsDir": "content/optics/lens-guide/assets/"
+      },
+      {
+        "id": "category-index",
+        "path": "content/optics/index.md",
+        "type": "index",
+        "route": "/c/kb-cat-optics/",
+        "categoryPath": "optics"
+      }
+    ],
+    "invalidCases": [
+      {
+        "id": "case-collision",
+        "paths": ["content/optics/Aperture.md", "content/optics/aperture.md"],
+        "expectedOutcome": "block",
+        "reason": "case-folded path collision"
+      },
+      {
+        "id": "path-escape",
+        "path": "../outside/secret.md",
+        "expectedOutcome": "block",
+        "reason": "escapes library root"
+      },
+      {
+        "id": "external-symlink",
+        "path": "content/optics/assets/external-link.svg",
+        "symlinkTarget": "../outside/real.svg",
+        "expectedOutcome": "block",
+        "reason": "external symlink target outside allowed root"
+      },
+      {
+        "id": "dir-article-index-type",
+        "path": "content/optics/lens-guide/index.md",
+        "type": "index",
+        "expectedOutcome": "block",
+        "reason": "directory-based article cannot coexist ambiguously when treated as media article; nested children forbidden under non-index directory article"
+      },
+      {
+        "id": "dir-and-file-collision",
+        "paths": [
+          "content/optics/lens-guide.md",
+          "content/optics/lens-guide/index.md"
+        ],
+        "expectedOutcome": "block",
+        "reason": "file and directory articles cannot share a logical location"
+      },
+      {
+        "id": "nested-child-in-dir-article",
+        "paths": [
+          "content/optics/lens-guide/index.md",
+          "content/optics/lens-guide/sub.md"
+        ],
+        "parentType": "tutorial",
+        "expectedOutcome": "block",
+        "reason": "directory-based media-heavy article cannot nest child Markdown files"
+      }
+    ]
+  },
+  "versionInvariance": [
+    {
+      "id": "move-only",
+      "change": "Move content/optics/aperture.md to content/imaging/aperture.md with equivalent relative link rewrites",
+      "expected": {
+        "articleIdChanged": false,
+        "routeChanged": false,
+        "contentVersionChanged": false,
+        "metaVersionChanged": false,
+        "buildIdChanged": true,
+        "contentUpdateDateChanged": false,
+        "translationStaled": false,
+        "approvalInvalidated": true
+      }
+    },
+    {
+      "id": "catalog-metadata-edit",
+      "change": "Update tags, aliases, relations, summary or labels without touching title, headings, body, footnotes, code, math or asset refs",
+      "expected": {
+        "articleIdChanged": false,
+        "routeChanged": false,
+        "contentVersionChanged": false,
+        "metaVersionChanged": true,
+        "buildIdChanged": true,
+        "contentUpdateDateChanged": false,
+        "translationStaled": false,
+        "approvalInvalidated": true
+      }
+    },
+    {
+      "id": "body-edit",
+      "change": "Edit readable body paragraph, heading, caption, footnote, code, math or asset reference",
+      "expected": {
+        "articleIdChanged": false,
+        "routeChanged": false,
+        "contentVersionChanged": true,
+        "metaVersionChanged": false,
+        "buildIdChanged": true,
+        "contentUpdateDateChanged": true,
+        "translationStaled": true,
+        "approvalInvalidated": true
+      }
+    },
+    {
+      "id": "same-name-image-replacement",
+      "change": "Replace bytes of content/optics/assets/slit.svg keeping the same filename",
+      "expected": {
+        "articleIdChanged": false,
+        "resourceVersionChanged": true,
+        "buildIdChanged": true,
+        "contentUpdateDateChanged": true,
+        "affectedArticlesUpdated": true,
+        "translationStaled": true,
+        "approvalInvalidated": true
+      }
+    }
+  ],
+  "unicodeCoordinates": {
+    "textVersion": "1.0.0",
+    "unit": "zero-based-unicode-code-point-half-open",
+    "blockSeparator": "\n",
+    "samples": [
+      {
+        "id": "d30-cjk-emoji-cjk",
+        "text": "甲😀乙",
+        "totalCodePoints": 3,
+        "totalUtf16Units": 4,
+        "targets": [
+          { "substring": "甲", "codePointRange": [0, 1], "utf16Range": [0, 1] },
+          { "substring": "😀", "codePointRange": [1, 2], "utf16Range": [1, 3] },
+          { "substring": "乙", "codePointRange": [2, 3], "utf16Range": [3, 4] }
+        ]
+      },
+      {
+        "id": "d30-combining-nfd-vs-nfc",
+        "nfdText": "e\u0301cole",
+        "nfdCodePoints": 6,
+        "nfdAccentRange": [0, 2],
+        "nfcText": "école",
+        "nfcCodePoints": 5,
+        "nfcAccentRange": [0, 1],
+        "preserveOriginalSequence": true
+      },
+      {
+        "id": "whitespace-normalization",
+        "proseCollapse": "multiple inline spaces/tabs/soft-wraps -> single ASCII space",
+        "hardBreak": "preserved as single LF",
+        "codeBlock": "indentation preserved; CRLF/CR normalized to LF",
+        "blockJoin": "single LF between ordered blocks"
+      },
+      {
+        "id": "data-grove-ignore-exclusions",
+        "excludedElements": [
+          "code-line-numbers",
+          "copy-buttons",
+          "highlight-markers-and-pins",
+          "katex-assistive-mathml",
+          "footnote-return-links",
+          "navigation-chrome"
+        ],
+        "expectedOffsetSkew": 0
+      },
+      {
+        "id": "indivisible-block-anchors",
+        "blockKinds": ["display-math", "figure", "mermaid-diagram"],
+        "fabricateCharacterOffsets": false,
+        "anchorKind": "whole-block"
+      }
+    ],
+    "invalidControls": [
+      {
+        "id": "inverted-range",
+        "text": "甲😀乙",
+        "codePointRange": [2, 1],
+        "expectedOutcome": "reject"
+      },
+      {
+        "id": "negative-offset",
+        "text": "甲😀乙",
+        "codePointRange": [-1, 1],
+        "expectedOutcome": "reject"
+      },
+      {
+        "id": "out-of-bounds",
+        "text": "甲😀乙",
+        "codePointRange": [0, 4],
+        "expectedOutcome": "reject"
+      },
+      {
+        "id": "surrogate-split-utf16",
+        "text": "甲😀乙",
+        "utf16Range": [1, 2],
+        "expectedOutcome": "reject"
+      },
+      {
+        "id": "ambiguous-duplicate-selection",
+        "text": "The slit widens. The slit widens.",
+        "selected": "The slit widens.",
+        "afterEdit": "offset shifted and both matches share identical short context",
+        "expectedAttachmentState": "Detached"
+      }
+    ]
+  },
+  "readingBudgets": {
+    "defaultRates": {
+      "zhCharsPerMin": 350,
+      "enWordsPerMin": 220,
+      "frWordsPerMin": 220,
+      "codeNonBlankLinesPerMin": 30,
+      "displayMathSeconds": 12,
+      "ordinaryFigureSeconds": 15,
+      "complexFigureSeconds": 30
+    },
+    "calculations": [
+      {
+        "id": "spec-04-mixed-example",
+        "zhChars": 700,
+        "enWords": 220,
+        "frWords": 0,
+        "codeNonBlankLines": 30,
+        "displayMathCount": 0,
+        "ordinaryFigures": 2,
+        "complexFigures": 0,
+        "expectedSeconds": 270
+      },
+      {
+        "id": "d17-fr-only-default",
+        "zhChars": 0,
+        "enWords": 0,
+        "frWords": 220,
+        "codeNonBlankLines": 0,
+        "displayMathCount": 0,
+        "ordinaryFigures": 0,
+        "complexFigures": 0,
+        "expectedSeconds": 60
+      },
+      {
+        "id": "d17-trilingual-default",
+        "zhChars": 350,
+        "enWords": 220,
+        "frWords": 220,
+        "codeNonBlankLines": 0,
+        "displayMathCount": 0,
+        "ordinaryFigures": 0,
+        "complexFigures": 0,
+        "expectedSeconds": 180
+      },
+      {
+        "id": "d17-fr-custom-rate",
+        "ratesOverride": { "frWordsPerMin": 110 },
+        "zhChars": 350,
+        "enWords": 220,
+        "frWords": 220,
+        "codeNonBlankLines": 0,
+        "displayMathCount": 0,
+        "ordinaryFigures": 0,
+        "complexFigures": 0,
+        "expectedSeconds": 240
+      },
+      {
+        "id": "mermaid-as-figure-not-code",
+        "zhChars": 0,
+        "enWords": 0,
+        "frWords": 0,
+        "codeNonBlankLines": 0,
+        "displayMathCount": 0,
+        "ordinaryFigures": 1,
+        "complexFigures": 1,
+        "mermaidLinesIgnored": 18,
+        "expectedSeconds": 45
+      },
+      {
+        "id": "cjk-in-code-not-double-counted",
+        "zhChars": 0,
+        "enWords": 0,
+        "frWords": 0,
+        "codeNonBlankLines": 15,
+        "displayMathCount": 1,
+        "ordinaryFigures": 0,
+        "complexFigures": 0,
+        "cjkCharsInsideCodeIgnored": 350,
+        "inlineMathCountIgnored": 4,
+        "expectedSeconds": 42
+      }
+    ],
+    "typeLimits": {
+      "standard": {
+        "quick-note": { "targetSeconds": 180, "maxSeconds": 300 },
+        "concept": { "targetSeconds": 480, "maxSeconds": 720 },
+        "tutorial": { "targetSeconds": 600, "maxSeconds": 900 },
+        "deep-dive": { "targetSeconds": 900, "maxSeconds": 1200 }
+      },
+      "specialHardOnly": {
+        "index": { "maxSeconds": 180, "maxEntriesPerGroup": 15 },
+        "overview": { "maxSeconds": 480 },
+        "roadmap": { "maxSeconds": 600 },
+        "reference": { "maxSectionSeconds": 300, "maxTotalSeconds": 1800 },
+        "glossary": { "maxEntries": 50 },
+        "faq": { "maxEntries": 15 }
+      },
+      "boundaryControls": [
+        {
+          "caseId": "D37-index-15",
+          "type": "index",
+          "entries": 15,
+          "expected": "pass"
+        },
+        {
+          "caseId": "D37-index-16",
+          "type": "index",
+          "entries": 16,
+          "expected": "block"
+        },
+        {
+          "caseId": "D37-glossary-50",
+          "type": "glossary",
+          "entries": 50,
+          "expected": "pass"
+        },
+        {
+          "caseId": "D37-glossary-51",
+          "type": "glossary",
+          "entries": 51,
+          "expected": "block"
+        },
+        {
+          "caseId": "D37-faq-15",
+          "type": "faq",
+          "entries": 15,
+          "expected": "pass"
+        },
+        {
+          "caseId": "D37-faq-16",
+          "type": "faq",
+          "entries": 16,
+          "expected": "block"
+        },
+        {
+          "caseId": "D37-ref-exact",
+          "type": "reference",
+          "introSeconds": 300,
+          "sectionSeconds": 300,
+          "totalSeconds": 1800,
+          "expected": "pass"
+        },
+        {
+          "caseId": "D37-ref-intro-over",
+          "type": "reference",
+          "introSeconds": 301,
+          "sectionSeconds": 300,
+          "totalSeconds": 1800,
+          "expected": "block"
+        },
+        {
+          "caseId": "D37-ref-total-over",
+          "type": "reference",
+          "introSeconds": 200,
+          "sectionSeconds": 200,
+          "totalSeconds": 1801,
+          "expected": "block"
+        },
+        {
+          "caseId": "quick-note-exact-target",
+          "type": "quick-note",
+          "seconds": 180,
+          "expected": "pass"
+        },
+        {
+          "caseId": "quick-note-warn",
+          "type": "quick-note",
+          "seconds": 181,
+          "expected": "warn"
+        },
+        {
+          "caseId": "quick-note-exact-max",
+          "type": "quick-note",
+          "seconds": 300,
+          "expected": "warn"
+        },
+        {
+          "caseId": "quick-note-over-max",
+          "type": "quick-note",
+          "seconds": 300.01,
+          "expected": "block"
+        },
+        {
+          "caseId": "uncalibrated-language-no-manual",
+          "language": "ja",
+          "manualDuration": null,
+          "expected": "block"
+        }
+      ]
+    }
+  },
+  "translationsAndDiscovery": {
+    "d18SelectionPriority": {
+      "group": [
+        { "articleId": "kb-bayes-zh", "language": "zh", "primary": true },
+        { "articleId": "kb-bayes-fr", "language": "fr", "primary": false },
+        { "articleId": "kb-bayes-en", "language": "en", "primary": false }
+      ],
+      "cases": [
+        {
+          "visible": ["zh", "fr", "en"],
+          "lastRead": "fr",
+          "expectedArticleId": "kb-bayes-fr"
+        },
+        {
+          "visible": ["zh", "fr", "en"],
+          "lastRead": null,
+          "expectedArticleId": "kb-bayes-zh"
+        },
+        {
+          "visible": ["en"],
+          "lastRead": "fr",
+          "expectedArticleId": "kb-bayes-en",
+          "hideSwitcher": true
+        },
+        {
+          "visible": ["fr", "en"],
+          "lastRead": null,
+          "expectedArticleId": "kb-bayes-en"
+        }
+      ]
+    },
+    "d19D20InvalidGroups": [
+      { "id": "cross-category", "expected": "block", "autoMove": false },
+      { "id": "missing-primary", "primaries": 0, "expected": "block" },
+      { "id": "duplicate-primary", "primaries": 2, "expected": "block" },
+      {
+        "id": "duplicate-language",
+        "languages": ["en", "EN"],
+        "expected": "block"
+      }
+    ],
+    "d21Counts": {
+      "input": "3 translations in 1 group + 1 standalone + 1 home index + 1 category index",
+      "expectedTopics": 2,
+      "expectedVersions": 4,
+      "randomPoolWeights": { "group": 0.5, "standalone": 0.5 },
+      "excludeIndexesFromCountsAndRandom": true
+    },
+    "d22Fallbacks": {
+      "missingHomeFeature": "category-guide",
+      "missingParentCategoryIndex": "member-only-folder-without-out-of-scope-id",
+      "emptyLibraryRandom": "disabled"
+    },
+    "d25HeadingsAndBacklinks": {
+      "swappedDuplicateHeadingsWithoutMapping": "explain-ambiguity-and-top",
+      "explicitSectionMapping": "navigate-mapped-target",
+      "backlinkSources": "published-body-citations-only"
+    }
+  },
+  "f02NegativeControls": [
+    {
+      "id": "duplicate-article-id",
+      "expected": "block",
+      "reason": "articleId must be unique including retired records"
+    },
+    {
+      "id": "broken-relative-link",
+      "expected": "block",
+      "reason": "unresolved relative link target"
+    },
+    {
+      "id": "missing-image",
+      "expected": "block",
+      "reason": "referenced local image absent"
+    },
+    {
+      "id": "ambiguous-mermaid-caption",
+      "expected": "block",
+      "reason": "complexFigures Mermaid caption matches 0 or >1 diagrams"
+    },
+    {
+      "id": "undefined-footnote",
+      "expected": "block",
+      "reason": "footnote reference has no definition"
+    },
+    {
+      "id": "unclosed-math",
+      "expected": "block",
+      "reason": "unterminated display or inline math delimiter"
+    },
+    {
+      "id": "unsafe-script-or-handler",
+      "expected": "block",
+      "reason": "script element, on* attribute or javascript: URL forbidden"
+    },
+    {
+      "id": "malformed-aliases",
+      "expected": "block",
+      "reason": "non-string, blank or normalized-duplicate alias entry"
+    },
+    {
+      "id": "expired-exception",
+      "expected": "block",
+      "reason": "contentVersion, resourceVersion or estimation rates changed since exception"
+    },
+    {
+      "id": "missing-minor-change-event",
+      "expected": "block",
+      "reason": "every committed change including minor fixes requires a current-batch event"
+    }
+  ]
+}

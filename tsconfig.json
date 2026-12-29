@@ -9,5 +9,5 @@
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true
   },
-  "include": ["tooling/**/*.ts"]
+  "include": ["tooling/**/*.ts", "tests/**/*.ts"]
 }

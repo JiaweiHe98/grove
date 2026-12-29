@@ -10,6 +10,7 @@
 | Workflows | [Skill instructions](../../skills/AGENTS.md) and [registry](../../skills/README.md) | Reusable procedures and operator readiness |
 | Contributor tooling | [Tooling instructions](../../tooling/AGENTS.md), [plan validator](../../tooling/plan.ts), [contract tests](../../tooling/contracts.test.ts), [agent checks](../../tooling/agents.test.ts) and [plan tests](../../tooling/plan.test.ts) | Validate public documentation and synthetic progress transitions |
 | Verification | [Scripts](../../package.json) and [CI](../../.github/workflows/verify.yml) | Run contributor checks with `pnpm verify` |
+| Tests and fixtures | [Test instructions](../../tests/AGENTS.md) and [frozen expectations](../../tests/expectations/README.md) | Synthetic expectation sets, negative controls and future fixture suites |
 | Design preview | [Preview guide](../../prototypes/AGENTS.md) and [comparison](../../prototypes/design-review.md) | Standalone offline style and interaction mockup, non-authoritative |
 
 ## Planned product modules

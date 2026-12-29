@@ -6,8 +6,8 @@ M0-01 freezes each reader check in 13, including expected clipboard text, queue 
 
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
-| M0-01 | READY | none | Freeze test inputs and independently authored expected values | F01/F03/F06 examples, D15/D16/D23/D24/D38/D39 plans with negative controls, versions and evidence format |
-| M0-02 | TODO | M0-01 | Reproduce the prepared tooling in a clean checkout and add fixture test entry points | Locked installation, peers, lint, types, unit run and proof that a wrong expectation fails |
+| M0-01 | DONE | none | Freeze test inputs and independently authored expected values | F01/F03/F06 examples, D15/D16/D23/D24/D38/D39 plans with negative controls, versions and evidence format |
+| M0-02 | READY | M0-01 | Reproduce the prepared tooling in a clean checkout and add fixture test entry points | Locked installation, peers, lint, types, unit run and proof that a wrong expectation fails |
 | M0-03 | TODO | M0-02 | Generate two reproducible libraries with shared article IDs, distinct library IDs, translations and mixed text | Repeatable manifests, short and long pages, repeated selections, missing assets and out-of-scope controls |
 | M0-04 | TODO | M0-03 | Exercise identity, version (`contentVersion` vs `metaVersion`) and Unicode coordinate contracts including `data-grove-ignore` DOM mapping, overlapping highlight representation and deterministic contextual relocation rules | F01 and D30 samples, move versus edit, combining characters, emoji, duplicate selections, invalid offsets |
 | M0-05 | TODO | M0-04 | Compare search strategies under the same query expectations | F03 samples and D15/D16/D24 results by query, spelling tier, block and preview, with versions and decision record |

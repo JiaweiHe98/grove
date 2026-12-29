@@ -1,0 +1,219 @@
+{
+  "expectationSetVersion": "1.0.0",
+  "datasetId": "f06-protection-and-annotations",
+  "categories": [
+    {
+      "category": "Question",
+      "bodyRequired": true,
+      "queueEligible": true,
+      "allowHighlightColor": false
+    },
+    {
+      "category": "Correction",
+      "bodyRequired": true,
+      "queueEligible": true,
+      "allowHighlightColor": false
+    },
+    {
+      "category": "Improvement",
+      "bodyRequired": true,
+      "queueEligible": true,
+      "allowHighlightColor": false
+    },
+    {
+      "category": "Discussion",
+      "bodyRequired": true,
+      "queueEligible": true,
+      "allowHighlightColor": false
+    },
+    {
+      "category": "Personal Note",
+      "bodyRequired": true,
+      "queueEligible": false,
+      "allowHighlightColor": false
+    },
+    {
+      "category": "Bookmark",
+      "bodyRequired": false,
+      "queueEligible": false,
+      "allowHighlightColor": "selection-with-nonempty-evidence-only"
+    }
+  ],
+  "highlightPalette": ["Yellow", "Green", "Blue", "Purple"],
+  "defaultHighlightColor": "Yellow",
+  "syntheticProtectedTokens": [
+    "SYNTH_PROTECTED_ALPHA_01",
+    "SYNTH_PROTECTED_QUEUE_02",
+    "SYNTH_PROTECTED_COMMIT_03"
+  ],
+  "programOnlyAssertionRule": {
+    "forbiddenChannels": [
+      "queueResponse",
+      "readResponse",
+      "errorResponse",
+      "logs",
+      "traces",
+      "screenshots",
+      "snapshotReceipt"
+    ],
+    "reportFormat": "boolean-verdict-and-counts-only",
+    "neverEmitProtectedSample": true
+  },
+  "protectionScenarios": [
+    {
+      "id": "f06-initial-protected",
+      "initialState": { "processingState": "Active", "agentKeepOut": true },
+      "tokenRef": "SYNTH_PROTECTED_ALPHA_01",
+      "expectedQueueListed": false,
+      "expectedReadStatus": 403,
+      "expectedLeaks": 0
+    },
+    {
+      "id": "f06-unknown-or-corrupt-status",
+      "initialState": { "processingState": "Unknown", "agentKeepOut": null },
+      "expectedQueueListed": false,
+      "expectedReadStatus": 403,
+      "failClosed": true
+    },
+    {
+      "id": "f06-protected-after-queue-before-read",
+      "initialState": {
+        "queuedAtRevision": 4,
+        "currentRevision": 5,
+        "agentKeepOut": true
+      },
+      "expectedGrantValid": false,
+      "expectedReadStatus": 409,
+      "expectedLeaks": 0
+    },
+    {
+      "id": "d04-protected-before-commit",
+      "initialState": { "stage": "isolated-edit-ready", "agentKeepOut": true },
+      "expectedPublishedChanged": false,
+      "expectedIsolatedDisposition": "parked-for-user-only",
+      "expectedSnapshotIncludesProtectedByProgram": true,
+      "expectedLeaks": 0
+    },
+    {
+      "id": "d05-protected-after-commit-before-archive",
+      "initialState": { "stage": "knowledge-committed", "agentKeepOut": true },
+      "expectedCommittedArticlePreserved": true,
+      "expectedAutoRollback": false,
+      "expectedRepeatEdit": false,
+      "expectedAutoArchive": false,
+      "expectedUserOnlyNotice": true,
+      "expectedLeaks": 0
+    },
+    {
+      "id": "d11-withdraw-and-restore",
+      "actions": ["withdraw-active-note", "retry-old-grant", "restore-note"],
+      "expectedDuringWithdrawal": {
+        "highlightVisible": false,
+        "queueListed": false,
+        "outcomeInvented": false
+      },
+      "expectedAfterRestore": {
+        "protectionPreserved": true,
+        "oldGrantValid": false
+      }
+    },
+    {
+      "id": "d12-draft-isolation-and-recovery",
+      "actions": [
+        "autosave-draft",
+        "restart",
+        "switch-library",
+        "fail-save",
+        "succeed-save"
+      ],
+      "expectedRestoredInOriginalLibraryOnly": true,
+      "expectedExcludedFromGitQueueSearchExports": true,
+      "expectedRetainedOnSaveFailure": true,
+      "expectedClearedAfterDurableSave": true
+    },
+    {
+      "id": "d13-independent-protection-while-editing",
+      "actions": [
+        "enable-protection-acked",
+        "cancel-edit",
+        "restart",
+        "fail-protection-save",
+        "cancel-remove-protection"
+      ],
+      "expectedAfterCancel": true,
+      "expectedOnFailedEnable": "keep-previous-actual-state",
+      "expectedStaleSaveCannotLiftProtection": true
+    },
+    {
+      "id": "d14-followup-inherits-protected-parent",
+      "parent": { "processingState": "Archived", "agentKeepOut": true },
+      "expectedParentImmutable": true,
+      "expectedFollowUpStartsProtected": true,
+      "expectedLinkExposesParentClue": false
+    },
+    {
+      "id": "d29-empty-body-validation",
+      "cases": [
+        {
+          "category": "Bookmark",
+          "body": "",
+          "hasAnchor": true,
+          "expectedStatus": 201
+        },
+        {
+          "category": "Question",
+          "body": "   \n\t ",
+          "hasAnchor": true,
+          "expectedStatus": 400
+        }
+      ]
+    },
+    {
+      "id": "d31-retired-target-no-transfer",
+      "expectedFavoriteMarkedRetired": true,
+      "expectedSnapshotAccessible": true,
+      "expectedBulkRelocation": false,
+      "expectedProgressTransfer": false
+    },
+    {
+      "id": "d32-snapshot-aggregate-only",
+      "cases": [
+        {
+          "id": "with-changes",
+          "expectedKeys": ["added", "updated", "archived", "commitId"],
+          "withdrawOrRestoreCountsAs": "updated",
+          "userStagingPreserved": true
+        },
+        {
+          "id": "no-changes",
+          "expectedReceipt": {
+            "added": 0,
+            "updated": 0,
+            "archived": 0,
+            "commitId": ""
+          },
+          "createsCommit": false
+        }
+      ]
+    }
+  ],
+  "idempotencyAndErrors": {
+    "sameOperationSamePayload": {
+      "expected": "replay-existing-result-without-overwrite"
+    },
+    "sameOperationDifferentPayload": { "expectedStatus": 409 },
+    "staleExpectedRevision": { "expectedStatus": 409 },
+    "statusCodes": {
+      "invalidFormat": 400,
+      "invalidOriginOrAuth": 403,
+      "missingInLibraryTarget": 404,
+      "bindingRevisionOrOperationConflict": 409,
+      "persistenceFailure": 500
+    },
+    "excludedFromErrorsAndLogs": [
+      "privateBodies",
+      "rawRequests",
+      "absolutePaths"
+    ]
+  }
+}

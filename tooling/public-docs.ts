@@ -25,6 +25,7 @@ const files = [
   "prototypes/AGENTS.md",
   "prototypes/README.md",
   "prototypes/design-review.md",
+  "tests/expectations/README.md",
   ...globSync([
     "docs/**/*.md",
     "plans/**/*.md",
@@ -39,7 +40,9 @@ const mappedFiles = new Set(
     "package.json",
     ".github/workflows/verify.yml",
     "prototypes/index.html",
-    ...globSync("tooling/*.ts").map((path) => path.split(sep).join("/")),
+    ...globSync(["tooling/*.ts", "tests/expectations/*.json"]).map((path) =>
+      path.split(sep).join("/"),
+    ),
   ].filter((path) => existsSync(path)),
 );
 export function checkLinks(docs: Documents) {

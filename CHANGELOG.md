@@ -8,6 +8,7 @@
 
 ### Development
 
+- Complete M0-01: freeze synthetic expectation sets v1.0.0 under `tests/expectations/` covering F01/F02/F03/F06, D15–D25, D30, D34, D36–D39, all twelve mandatory first-release reader checks (RT-01–RT-12) and negative controls, add `tests/AGENTS.md` and wire `tests/expectations/` into `pnpm verify`.
 - Align pre-development contracts across specifications 02–04, 08, 10 and 13: specify directory-based articles, member-only missing categories, complete built-in directory-index routes, the restricted `grove notes` subcommand family, Personal Mode fixed-port binding, cookie/CSRF session handshake, SSE lifecycle events, cross-process `$GROVE_HOME/locks/` serialization, UTC archive years, `contentVersion` versus `metaVersion`, device-stored change sequences, `data-grove-ignore` coordinate exclusion, `grove check --scope` index reading, SVG/raster metadata scan scope, sharded static discovery payloads, reading-budget edge cases and real mobile device/simulator `V03` keyboard verification.
 - Add M0 architecture/feasibility gates (navigation and data-sharding ADR, frozen schemas, early 10,000-article build/incremental probe, accent-reranking and sub-result checks), align `coverage.md` (`V02`, `V05` Personal Mode retests; `V07` `M2-01` partial check), sync `03` module list and glossary, note `@types/node` Node 24 caveat, integrate `prototypes/` into `pnpm verify` and add a `format` script.
 

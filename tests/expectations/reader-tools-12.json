@@ -1,0 +1,258 @@
+{
+  "expectationSetVersion": "1.0.0",
+  "datasetId": "reader-tools-12",
+  "staticModeCount": 10,
+  "personalModeCount": 12,
+  "tools": [
+    {
+      "id": "RT-01",
+      "name": "Page preview",
+      "parentCases": ["V02", "V07", "F04"],
+      "modes": ["static", "personal"],
+      "action": "Preview a tree item, related link, backlink and section link. Delay A past B, dismiss and reduce scope.",
+      "expected": {
+        "inScopeOnly": true,
+        "staleResponseADiscarded": true,
+        "recordsVisit": false,
+        "changesReadingPosition": false,
+        "directLinkWorksOnFailure": true,
+        "personalServiceRequestsOnHover": 0
+      },
+      "negativeControl": "Reduced scope previewing excluded target must not show excluded title, summary or stale cached excerpt."
+    },
+    {
+      "id": "RT-02",
+      "name": "Copy link and Markdown citation",
+      "parentCases": ["F01", "F04", "V04"],
+      "modes": ["static", "personal"],
+      "basePath": "/docs/grove",
+      "sample": {
+        "articleId": "kb-aperture",
+        "title": "Aperture [f-stop] guide",
+        "heading": "Light path",
+        "headingFragment": "light-path",
+        "quote": "Moving from f/4 to f/2.8 [approx.] doubles opening area."
+      },
+      "expected": {
+        "articleUrl": "/docs/grove/a/kb-aperture/",
+        "sectionUrl": "/docs/grove/a/kb-aperture/#light-path",
+        "markdownCitation": "[Aperture \\[f-stop\\] guide — Light path](/docs/grove/a/kb-aperture/#light-path)\n\n> Moving from f/4 to f/2.8 \\[approx.\\] doubles opening area.",
+        "fallbackAfterRemovedFragment": {
+          "url": "/docs/grove/a/kb-aperture/",
+          "labelRequired": "article-fallback"
+        },
+        "stripsQueryCredentialsPrivateStateAndTempBlockId": true
+      },
+      "negativeControl": "When clipboard write is denied, show exact selectable plain text and never report false copy success."
+    },
+    {
+      "id": "RT-03",
+      "name": "Read Later",
+      "parentCases": ["F08", "V08"],
+      "modes": ["static", "personal"],
+      "sample": {
+        "queuedArticles": [
+          { "articleId": "kb-exposure-quick", "minutes": 4 },
+          { "articleId": "kb-lens-guide", "minutes": 7 }
+        ],
+        "addDuplicateAttempt": "kb-exposure-quick",
+        "filterMaxMinutes": 5
+      },
+      "expected": {
+        "deduplicatedCount": 2,
+        "totalMinutesBeforeFilter": 11,
+        "countAfter5MinFilter": 1,
+        "totalMinutesAfter5MinFilter": 4,
+        "nextDestinationAfterFilter": "kb-exposure-quick",
+        "manualOrderRestoredOnClearSort": true,
+        "openingRemovesItem": false,
+        "finishingSetsGlobalReadStatus": false,
+        "favoritesIndependent": true,
+        "outOfScopeExcludedFromTotalsAndNext": true,
+        "restrictedStorageShowsSessionFallback": true
+      },
+      "negativeControl": "Out-of-scope or retired item must be excluded before computing visible totals and next action."
+    },
+    {
+      "id": "RT-04",
+      "name": "Find in article",
+      "parentCases": ["F03", "V04"],
+      "modes": ["static", "personal"],
+      "globalIndexStatus": "offline",
+      "sample": {
+        "query": "Bayes",
+        "hitsInOpenParagraph": 2,
+        "hitsInCollapsedDetails": 1,
+        "missQuery": "ZzzNoSuchToken"
+      },
+      "expected": {
+        "worksWithGlobalIndexOffline": true,
+        "totalStops": 3,
+        "wrapsBothDirections": true,
+        "missCount": 0,
+        "imeCompositionSubmits": false,
+        "writesHistoryOrProgress": false,
+        "restoresDisclosurePositionAndFocusOnClose": true,
+        "personalServiceRequestsOnType": 0
+      },
+      "negativeControl": "Typing while IME composition is active must not jump or advance match counter."
+    },
+    {
+      "id": "RT-05",
+      "name": "Term aliases",
+      "parentCases": ["F02", "F03", "F04"],
+      "modes": ["static", "personal"],
+      "sample": {
+        "targetTitle": "景深",
+        "aliases": ["DOF", "Profondeur de champ"],
+        "sharedAlias": "DOF",
+        "malformedList": ["DOF", "  ", "dof"]
+      },
+      "expected": {
+        "aliasLabelVisibleInSearch": true,
+        "showsDestinationTitleLanguageAndDirectory": true,
+        "literalPrecedesAliasWithinAccentTier": true,
+        "excludedFromTitleOnly": true,
+        "excludedFromBodyAndReadingTime": true,
+        "malformedListRejected": true,
+        "excludedTranslationNamesZeroInAssets": true
+      },
+      "negativeControl": "Duplicate alias after trim/NFC/case-fold (\"DOF\" vs \"dof\") or blank string must fail validation."
+    },
+    {
+      "id": "RT-06",
+      "name": "Copy code and formulas",
+      "parentCases": ["F01", "F10", "V02"],
+      "modes": ["static", "personal"],
+      "samples": {
+        "code": "function area(r: number): number {\n  return Math.PI * r * r;\n}",
+        "inlineMath": "f/2.8",
+        "displayMath": "a \\sin\\theta = \\lambda"
+      },
+      "expected": {
+        "codeExcludesFencesLineNumbersAndUi": true,
+        "mathExcludesDelimitersAndAssistiveText": true,
+        "clipboardDeniedShowsExactSelectableFallback": true,
+        "executesMarkup": false,
+        "sendsServiceRequest": false
+      },
+      "negativeControl": "Copied display math must not include $$ wrappers or KaTeX aria/MathML text; denied clipboard must not claim Copied."
+    },
+    {
+      "id": "RT-07",
+      "name": "Footnote preview",
+      "parentCases": ["F01", "V02", "V07"],
+      "modes": ["static", "personal"],
+      "sample": {
+        "footnoteId": "fn-1",
+        "invocationCount": 2,
+        "positions": ["near-top-edge", "near-bottom-edge"]
+      },
+      "expected": {
+        "sanitizedNotePreview": true,
+        "readableInLightAndDark": true,
+        "returnsFocusToExactInvokingReference": true,
+        "externalFetches": 0,
+        "directLinkPreserved": true
+      },
+      "negativeControl": "Closing footnote preview opened from reference #2 must not return focus to reference #1."
+    },
+    {
+      "id": "RT-08",
+      "name": "Locate in tree and Collapse all",
+      "parentCases": ["V01", "V07"],
+      "modes": ["static", "personal"],
+      "sample": {
+        "deepArticleId": "kb-lens-guide",
+        "initialDrawerState": "closed"
+      },
+      "expected": {
+        "expandsAncestorsAndOpensDrawerIfNeeded": true,
+        "bodyScrollDeltaPx": 0,
+        "treeScrollOnly": true,
+        "collapseAllPreservesRouteAndSelection": true,
+        "focusRemainsReachableWhenFocusedDescendantHides": true,
+        "duplicateVisitRecorded": false
+      },
+      "negativeControl": "Collapse all must not navigate away or drop focus to document.body without reachable trigger."
+    },
+    {
+      "id": "RT-09",
+      "name": "Remaining time",
+      "parentCases": ["F08", "V05"],
+      "modes": ["static", "personal"],
+      "sample": {
+        "partialBlockFractionRemaining": 0.5,
+        "remainingEnWords": 110,
+        "remainingCodeLines": 15,
+        "remainingOrdinaryFigures": 1
+      },
+      "expected": {
+        "expectedRemainingSeconds": 75,
+        "subMinuteLabelShownBelow60s": true,
+        "recalculatesOnBackwardScrollAndVersionChange": true,
+        "reflowAlonePreservesEstimate": true,
+        "omitsWhenAnchorUncertainOrUncalibrated": true,
+        "derivesCompletionFromTime": false,
+        "personalServiceRequestsOnUpdate": 0
+      },
+      "negativeControl": "When anchor is uncertain or language is uncalibrated, omit remaining estimate instead of showing 0 min."
+    },
+    {
+      "id": "RT-10",
+      "name": "Keyboard shortcuts",
+      "parentCases": ["V07", "V08"],
+      "modes": ["static", "personal"],
+      "trigger": "?",
+      "expected": {
+        "buttonAndKeyboardOpenHelp": true,
+        "listsOnlyModeAvailableCommands": true,
+        "staticModeListsPersonalNoteShortcuts": false,
+        "ignoredInTextEntryEditableAndIme": true,
+        "escRestoresFocus": true,
+        "nativeBrowserFindPreserved": true
+      },
+      "negativeControl": "Pressing ? inside an input, textarea, contenteditable or during IME composition must not open shortcut help."
+    },
+    {
+      "id": "RT-11",
+      "name": "Highlights",
+      "parentCases": ["F05", "F06", "V03"],
+      "modes": ["personal"],
+      "staticModeExpected": "completely-absent-zero-controls-zero-requests",
+      "sample": {
+        "colors": ["Yellow", "Green", "Blue", "Purple"],
+        "overlappingSelections": true,
+        "retryLostAckSameOperationId": true
+      },
+      "expected": {
+        "oneDurableRecordPerAction": true,
+        "noCommentRequired": true,
+        "autoQueuedForAgent": false,
+        "distinguishedWithoutColorAlone": true,
+        "filtersByArticleCategoryColorAndDate": true,
+        "detachedOnDeletedPassage": true,
+        "rejectsColorOnArticleOrSectionAnchor": true,
+        "enforcesAgentKeepOut": true
+      },
+      "negativeControl": "Applying highlightColor to a Question or non-selection Bookmark must return 400; Static Mode must omit all Highlight code and controls."
+    },
+    {
+      "id": "RT-12",
+      "name": "My Updates",
+      "parentCases": ["F05", "F06", "V08"],
+      "modes": ["personal"],
+      "staticModeExpected": "completely-absent-zero-controls-zero-requests",
+      "expected": {
+        "sortOrder": "processedAt DESC, noteId ASC",
+        "includesArchivedFeedbackCategoriesOnly": true,
+        "excludesOpenDiscussionAndWithdrawn": true,
+        "distinguishesAnswerOnlyFromKnowledgeCommit": true,
+        "preservesOutcomeForRetiredTargetWithoutRedirect": true,
+        "clearsStaleDataOnRebind": true,
+        "grantsAgentAccessOnRead": false
+      },
+      "negativeControl": "Open Discussion, Withdrawn notes and protected parent clues must not appear in My Updates; Static Mode must omit the route entirely."
+    }
+  ]
+}

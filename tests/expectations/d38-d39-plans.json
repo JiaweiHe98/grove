@@ -1,0 +1,92 @@
+{
+  "expectationSetVersion": "1.0.0",
+  "datasetId": "d38-d39-plans",
+  "d38VisualAndMotion": {
+    "coreViewports": [
+      { "width": 1440, "height": 900, "label": "desktop" },
+      { "width": 900, "height": 1024, "label": "tablet" },
+      { "width": 390, "height": 844, "label": "mobile" }
+    ],
+    "edgeWidthsCssPx": [320, 759, 760, 761, 1099, 1100, 1101],
+    "themes": ["light", "dark"],
+    "browsers": ["chromium", "webkit"],
+    "zoomLevels": [100, 200],
+    "minTextContrastRatio": 4.5,
+    "contrastTargets": [
+      "body-text",
+      "muted-text",
+      "links",
+      "overlapping-annotations",
+      "transparency",
+      "disabled-controls",
+      "focus-indicators",
+      "figure-text"
+    ],
+    "stationaryAxisMaxPeakCssPx": 1,
+    "motionSampling": {
+      "capturePoints": [
+        "pre-click",
+        "press",
+        "first-paint",
+        "per-rendered-frame",
+        "async-completion",
+        "settled"
+      ],
+      "missingFramesVerdict": "Fail",
+      "timeoutVerdict": "Fail",
+      "transientJumpCounterexample": {
+        "name": "inject-24px-jump-and-return",
+        "injectedPeakDeltaYCssPx": 24,
+        "finalDeltaYCssPx": 0,
+        "maxAllowedPeakCssPx": 1,
+        "expectedVerdict": "Fail"
+      }
+    },
+    "mobileKeyboardVerification": {
+      "caseId": "V03",
+      "desktopEmulationSubstitutes": false,
+      "requiredEnvironment": "real-mobile-device-or-ios-android-simulator",
+      "unverifiedStatus": "Blocked"
+    }
+  },
+  "d39LoadAndPerformance": {
+    "datasetArticleCounts": [1000, 10000],
+    "cacheModes": ["cold", "warm"],
+    "warmSampleCount": 20,
+    "requiredEnvironmentFields": [
+      "os",
+      "cpu",
+      "memory",
+      "nodeVersion",
+      "pnpmVersion",
+      "buildId",
+      "datasetVersion"
+    ],
+    "requiredMetrics": [
+      "cleanBuildMs",
+      "incrementalSingleArticlePreviewMs",
+      "pagefindIndexMs",
+      "firstScreenMs",
+      "warmSearchLatencyMs",
+      "singleSaveLatencyMs",
+      "staticDiscoveryPayloadBytes"
+    ],
+    "distributionPercentiles": ["p50", "p95", "p99"],
+    "investigationThresholds": {
+      "warmSearchP95Ms": 300,
+      "singleSaveP95Ms": 500,
+      "thresholdNature": "investigation-trigger-not-functional-guarantee"
+    },
+    "negativeControls": [
+      {
+        "id": "missing-percentile-sample-count",
+        "expectedOutcome": "reject-incomplete-report"
+      },
+      {
+        "id": "warm-search-over-threshold",
+        "observedP95Ms": 350,
+        "expectedOutcome": "flag-for-investigation-and-retest"
+      }
+    ]
+  }
+}

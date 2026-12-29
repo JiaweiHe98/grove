@@ -6,17 +6,17 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M0-01. Obtain implementation authorization before starting. Freeze synthetic cases and expected failures first.
+**Next task** — M0-02. Authorized under the current M0-01..M0-03 request to reproduce tooling, record architecture ADRs, freeze schemas and add import boundary checks.
 
-**Last verified state** — Contributor checks cover plans, public documentation and workflow discovery links. Product checks remain unrun.
+**Last verified state** — M0-01 frozen expectation sets (v1.0.0) and contributor checks verified on Node v26.13.1 and pnpm 11.25.0. Clean-checkout baseline verified on Node v26.13.1 and v24.24.0.
 
-**Blockers and decisions** — No setup blocker. Implementation still requires a user request. A prior handoff cannot grant permission.
+**Blockers and decisions** — No blocker. M0-02 and M0-03 are authorized in this session; product modules remain unstarted.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
 | Phase | Goal | Status |
 |---|---|---|
-| [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | Not started |
+| [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | In progress |
 | [M1](M1-reader.md) | Deliver the first static reading flow | Not started |
 | [M2](M2-content.md) | Complete content and search | Not started |
 | [M3](M3-personal.md) | Add the personal service and notes | Not started |

@@ -1,0 +1,323 @@
+{
+  "expectationSetVersion": "1.0.0",
+  "datasetId": "f03-search-and-navigation",
+  "homeContext": {
+    "route": "/",
+    "uiLanguage": "en",
+    "queryLanguageRestrictedByUi": false
+  },
+  "rankingContract": {
+    "order": [
+      "accentTier (exact before folded)",
+      "matchTier (exact-title > title-substring > section-heading > body > alias)",
+      "articleId (ascending)",
+      "blockOrder (ascending)"
+    ],
+    "accentTiers": ["exact", "folded"],
+    "matchTiers": [
+      "exact-title",
+      "title-substring",
+      "section-heading",
+      "body",
+      "alias"
+    ],
+    "noTopNTruncationBeforeAccentReranking": true,
+    "deduplicationKey": ["articleId", "blockId"],
+    "aliasRule": {
+      "defaultSearchOnly": true,
+      "excludedFromTitleOnly": true,
+      "matchMode": "full-trimmed-query",
+      "maxPerVersion": 1,
+      "suppressWhenEqualOrBetterLiteralHitExists": true,
+      "opensArticleAtTop": true
+    }
+  },
+  "queries": [
+    {
+      "id": "d15-zh-mixed",
+      "query": "条件概率",
+      "mode": "default",
+      "filters": {},
+      "expectedTopTargets": [
+        {
+          "articleId": "kb-bayes-mixed",
+          "blockKind": "paragraph",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-zh",
+          "blockKind": "paragraph",
+          "accentTier": "exact"
+        }
+      ],
+      "forbiddenArticleIds": ["kb-secret-partner"]
+    },
+    {
+      "id": "d15-en-mixed",
+      "query": "Bayes",
+      "mode": "default",
+      "filters": {},
+      "expectedTopTargets": [
+        {
+          "articleId": "kb-bayes-mixed",
+          "blockKind": "paragraph",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-en",
+          "blockKind": "paragraph",
+          "accentTier": "exact"
+        }
+      ],
+      "preserveTranslationSeparation": true
+    },
+    {
+      "id": "d15-fr-mixed",
+      "query": "probabilité conditionnelle",
+      "mode": "default",
+      "filters": {},
+      "expectedTopTargets": [
+        {
+          "articleId": "kb-bayes-mixed",
+          "blockKind": "paragraph",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-fr",
+          "blockKind": "paragraph",
+          "accentTier": "exact"
+        }
+      ],
+      "previewMustPreserveOriginalSpelling": true
+    },
+    {
+      "id": "spec-09-iso",
+      "query": "ISO",
+      "mode": "default",
+      "filters": {},
+      "expectedMatch": {
+        "articleId": "kb-exposure-quick",
+        "accentTier": "exact"
+      }
+    },
+    {
+      "id": "spec-09-zh-aperture",
+      "query": "光圈",
+      "mode": "default",
+      "filters": {},
+      "expectedMatch": {
+        "articleId": "kb-exposure-quick",
+        "accentTier": "exact"
+      },
+      "aliasMatchAllowedOn": "kb-aperture"
+    },
+    {
+      "id": "d16-french-accent-nfc-exact",
+      "query": "école",
+      "canonicalForm": "NFC",
+      "mode": "default",
+      "expectedOrdering": [
+        { "text": "école", "accentTier": "exact" },
+        { "text": "ecole", "accentTier": "folded" }
+      ],
+      "previewPreservesSourceSpelling": true
+    },
+    {
+      "id": "d16-french-accent-nfd-equivalent",
+      "query": "e\u0301cole",
+      "canonicalForm": "NFD",
+      "mode": "default",
+      "expectedEquivalentTo": "école",
+      "expectedOrdering": [
+        { "text": "école", "accentTier": "exact" },
+        { "text": "ecole", "accentTier": "folded" }
+      ]
+    },
+    {
+      "id": "d16-french-folded-query",
+      "query": "ecole",
+      "mode": "default",
+      "expectedOrdering": [
+        { "text": "ecole", "accentTier": "exact" },
+        { "text": "école", "accentTier": "folded" }
+      ]
+    },
+    {
+      "id": "d16-french-ou-pair",
+      "query": "où",
+      "mode": "default",
+      "expectedOrdering": [
+        { "text": "où", "accentTier": "exact" },
+        { "text": "ou", "accentTier": "folded" }
+      ]
+    },
+    {
+      "id": "d24-body-only-excluded-in-title-mode",
+      "query": "monochromatic",
+      "defaultModeExpectedCountMin": 1,
+      "titleOnlyExpectedCount": 0
+    },
+    {
+      "id": "d24-distant-paragraphs-same-heading",
+      "query": "collimated",
+      "articleId": "kb-lens-guide",
+      "expectedDistinctBlockHits": 2,
+      "mustNotCollapseToHeading": true
+    },
+    {
+      "id": "d24-repeated-term-same-paragraph",
+      "query": "fringe",
+      "articleId": "kb-aperture",
+      "expectedHitsInParagraph": 1
+    },
+    {
+      "id": "spec-09-collapsed-details",
+      "query": "wavelength",
+      "articleId": "kb-aperture",
+      "expectedExpandDisclosureBeforeScroll": true
+    },
+    {
+      "id": "spec-09-same-title-different-dirs",
+      "query": "Sampling notes",
+      "mode": "title-only",
+      "expectedArticleIds": ["kb-shared-title-prob", "kb-shared-title-field"],
+      "mustDisplayDirectory": true
+    },
+    {
+      "id": "d23-filter-intersection",
+      "query": "Sampling notes",
+      "filters": {
+        "tags": ["Probability", "Optics"],
+        "directories": ["probability", "field-notes"],
+        "languages": ["en", "fr"]
+      },
+      "semantics": "ALL(tags) AND ANY(directoriesWithDescendants) AND ANY(languages)",
+      "expectedArticleIds": ["kb-shared-title-prob"],
+      "excludedArticleIds": ["kb-shared-title-field"],
+      "onZeroResults": "offer-clear-never-auto-widen"
+    },
+    {
+      "id": "alias-shared-collision",
+      "query": "DOF",
+      "mode": "default",
+      "expectedTargets": [
+        {
+          "articleId": "kb-depth-en",
+          "matchKind": "alias",
+          "labelVisible": true
+        },
+        {
+          "articleId": "kb-depth-zh",
+          "matchKind": "alias",
+          "labelVisible": true
+        }
+      ],
+      "titleOnlyExpectedCount": 0
+    }
+  ],
+  "negativeControls": [
+    {
+      "id": "excluded-partial-scope-sentinel",
+      "query": "BorealisSentinelTerm",
+      "scope": "selected-without-partner",
+      "expectedHits": 0
+    },
+    {
+      "id": "draft-only-sentinel",
+      "query": "DraftOnlySentinelTerm",
+      "scope": "full-published",
+      "expectedHits": 0
+    },
+    {
+      "id": "tag-only-not-in-body",
+      "query": "TagOnlySentinel",
+      "expectedHits": 0
+    },
+    {
+      "id": "retired-body-excluded",
+      "query": "RetiredBodySentinel",
+      "expectedHits": 0
+    },
+    {
+      "id": "stale-late-response-discarded",
+      "sequence": [
+        "query-A-sent",
+        "query-B-sent",
+        "response-B-arrives",
+        "response-A-arrives-late"
+      ],
+      "expectedDisplayed": "response-B"
+    },
+    {
+      "id": "wrong-build-or-library-discarded",
+      "expectedAction": "discard-without-render"
+    },
+    {
+      "id": "ime-composition-no-submit",
+      "event": "Enter while isComposing=true",
+      "expectedAction": "suppress-navigation"
+    },
+    {
+      "id": "index-failure-keeps-reader-usable",
+      "expectedAction": "tree-body-and-local-find-remain-readable"
+    },
+    {
+      "id": "inflection-separate-from-literal",
+      "literalQuery": "aperture",
+      "inflectedQuery": "apertures",
+      "note": "Exact literal recall is guaranteed; inflected forms are tested separately without promising stemming."
+    }
+  ],
+  "navigationAndPositions": [
+    {
+      "id": "d08-tree-and-search-do-not-advance-progress",
+      "initialContinuePct": 70,
+      "actions": [
+        "open-from-tree-at-top",
+        "jump-to-95pct-via-search-without-active-scroll"
+      ],
+      "expectedContinuePctAfter": 70,
+      "backRestoresIndividualSnapshots": true
+    },
+    {
+      "id": "d09-backtrack-keeps-farthest",
+      "actions": [
+        "active-scroll-to-80pct",
+        "active-scroll-back-to-30pct",
+        "restart"
+      ],
+      "expectedFarthestPct": 80,
+      "expectedContinuePct": 30,
+      "implyCompletion": false
+    },
+    {
+      "id": "d10-edit-remap-and-relocate",
+      "actions": [
+        "section-8-shifts-80pct-to-40pct",
+        "then-delete-original-paragraph"
+      ],
+      "expectedAfterShift": "remap-near-40pct",
+      "expectedAfterDelete": "needs-relocation-prompt",
+      "neverForceOldPercentage": true
+    },
+    {
+      "id": "d34-recent-cap-100",
+      "foregroundDisplays": 101,
+      "backgroundPreloads": 3,
+      "expectedRecentCount": 100,
+      "expectedFirstArticleEvictedFromRecent": true,
+      "expectedFirstArticleFavoriteAndProgressPreserved": true,
+      "backgroundPreloadsExcluded": true
+    },
+    {
+      "id": "handoff-out-of-order-action-seq",
+      "events": [
+        { "actionSeq": 8, "pct": 30, "arrivedOrder": 1 },
+        { "actionSeq": 7, "pct": 80, "arrivedOrder": 2 }
+      ],
+      "expectedContinuePct": 30,
+      "expectedFarthestPct": 80,
+      "afterRebindABA": "reject-both-prior-session-events"
+    }
+  ]
+}
