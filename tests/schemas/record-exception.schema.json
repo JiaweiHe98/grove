@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/record-exception.schema.json",
+  "title": "records/exceptions/{articleId}.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "libraryId",
+    "articleId",
+    "rule",
+    "actualValue",
+    "contentVersion",
+    "resourceVersion",
+    "readingParametersVersion",
+    "reason",
+    "userConfirmed",
+    "confirmedDate"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "rule": { "type": "string", "minLength": 1 },
+    "actualValue": { "type": "number", "minimum": 0 },
+    "contentVersion": { "$ref": "common.schema.json#/$defs/sha256Digest" },
+    "resourceVersion": { "$ref": "common.schema.json#/$defs/sha256Digest" },
+    "readingParametersVersion": { "type": "integer", "minimum": 1 },
+    "reason": { "type": "string", "minLength": 1 },
+    "userConfirmed": { "type": "boolean" },
+    "confirmedDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "manualDurationSeconds": { "type": "number", "exclusiveMinimum": 0 },
+    "manualReviewBasis": { "type": "string", "minLength": 1 }
+  }
+}

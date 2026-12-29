@@ -26,6 +26,7 @@ const files = [
   "prototypes/README.md",
   "prototypes/design-review.md",
   "tests/expectations/README.md",
+  "tests/schemas/README.md",
   ...globSync([
     "docs/**/*.md",
     "plans/**/*.md",
@@ -38,11 +39,18 @@ export const publicDocs: Documents = Object.fromEntries(
 const mappedFiles = new Set(
   [
     "package.json",
+    "tsconfig.base.json",
+    "tsconfig.node.json",
+    "tsconfig.browser.json",
     ".github/workflows/verify.yml",
     "prototypes/index.html",
-    ...globSync(["tooling/*.ts", "tests/expectations/*.json"]).map((path) =>
-      path.split(sep).join("/"),
-    ),
+    "tests/fixture-smoke.test.ts",
+    ...globSync([
+      "tooling/*.ts",
+      "tests/expectations/*.json",
+      "tests/schemas/*.json",
+      "tests/schemas/*.ts",
+    ]).map((path) => path.split(sep).join("/")),
   ].filter((path) => existsSync(path)),
 );
 export function checkLinks(docs: Documents) {

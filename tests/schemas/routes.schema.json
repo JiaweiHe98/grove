@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/routes.schema.json",
+  "title": "Built-in Route Table",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "basePathRules",
+    "contentRoutes",
+    "staticBuiltInRoutes",
+    "personalOnlyRoutes",
+    "personalApiPrefix"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "basePathRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "suppliedAt", "forbiddenInKnowledgeConfig"],
+      "properties": {
+        "default": { "const": "/" },
+        "suppliedAt": { "const": "build-or-export-command" },
+        "forbiddenInKnowledgeConfig": { "const": true }
+      }
+    },
+    "contentRoutes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "const": ["/", "/a/{articleId}/", "/c/{articleId}/"]
+    },
+    "staticBuiltInRoutes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "const": [
+        "/favorites/",
+        "/recent/",
+        "/read-later/",
+        "/changelog/",
+        "/overview/",
+        "/404.html"
+      ]
+    },
+    "personalOnlyRoutes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "const": [
+        "/notes/",
+        "/notes/highlights/",
+        "/notes/updates/",
+        "/notes/withdrawn/",
+        "/notes/archive/"
+      ]
+    },
+    "personalApiPrefix": { "const": "/api/libraries/{libraryId}" },
+    "staticAssetDiscoveryPrefix": { "const": "/_grove/" }
+  }
+}

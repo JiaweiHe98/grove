@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/record-approval.schema.json",
+  "title": "records/approvals/{scopeId}.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "libraryId",
+    "scopeId",
+    "selectionMode",
+    "roots",
+    "memberArticleIds",
+    "sourceChangeSequence",
+    "imageChangeSequence",
+    "variantBindings",
+    "deliveredFiles",
+    "reviewerConfirmed",
+    "reviewedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "scopeId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "selectionMode": { "type": "string", "enum": ["category", "selected"] },
+    "roots": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "memberArticleIds": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/entityId" }
+    },
+    "sourceChangeSequence": { "type": "integer", "minimum": 0 },
+    "imageChangeSequence": { "type": "integer", "minimum": 0 },
+    "variantBindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["articleId", "sourceKind", "contentDigest"],
+        "properties": {
+          "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "sourceKind": { "type": "string", "enum": ["published", "variant"] },
+          "variantRevision": { "type": "string", "minLength": 1 },
+          "contentDigest": { "$ref": "common.schema.json#/$defs/sha256Digest" }
+        }
+      }
+    },
+    "deliveredFiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relativePath", "byteCount", "digest"],
+        "properties": {
+          "relativePath": {
+            "$ref": "common.schema.json#/$defs/relativePosixPath"
+          },
+          "byteCount": { "type": "integer", "minimum": 0 },
+          "digest": { "$ref": "common.schema.json#/$defs/sha256Digest" }
+        }
+      }
+    },
+    "reviewerConfirmed": { "type": "boolean" },
+    "reviewedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" }
+  }
+}

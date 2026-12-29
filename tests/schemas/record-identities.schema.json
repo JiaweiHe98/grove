@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/record-identities.schema.json",
+  "title": "records/identities.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "libraryId",
+    "retiredArticles",
+    "sectionMappings",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "retiredArticles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["articleId", "formerUrl", "retiredAt"],
+        "properties": {
+          "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "formerUrl": {
+            "type": "string",
+            "pattern": "^/a/[a-z0-9][a-z0-9_-]*/$"
+          },
+          "retiredAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" },
+          "replacementArticleId": {
+            "$ref": "common.schema.json#/$defs/entityId"
+          },
+          "approvalBasis": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "sectionMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "articleId",
+          "oldFragment",
+          "newFragment",
+          "confirmationBasis"
+        ],
+        "properties": {
+          "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "oldFragment": { "type": "string", "minLength": 1 },
+          "newFragment": { "type": "string", "minLength": 1 },
+          "confirmationBasis": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "relativePath",
+          "digest",
+          "resourceVersion",
+          "referringArticleIds"
+        ],
+        "properties": {
+          "assetId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "relativePath": {
+            "$ref": "common.schema.json#/$defs/relativePosixPath"
+          },
+          "digest": { "$ref": "common.schema.json#/$defs/sha256Digest" },
+          "resourceVersion": {
+            "$ref": "common.schema.json#/$defs/sha256Digest"
+          },
+          "referringArticleIds": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/entityId" }
+          }
+        }
+      }
+    }
+  }
+}

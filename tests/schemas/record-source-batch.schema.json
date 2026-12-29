@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/record-source-batch.schema.json",
+  "title": "records/sources/{batchId}.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "libraryId",
+    "batchId",
+    "archiveState",
+    "sources",
+    "recordedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "batchId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "archiveState": {
+      "type": "string",
+      "enum": ["pending-processing", "pending-archival", "archived"]
+    },
+    "archiveDestination": {
+      "$ref": "common.schema.json#/$defs/relativePosixPath"
+    },
+    "commitRef": { "type": "string" },
+    "recordedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "originalRelativePath",
+          "currentRelativePath",
+          "byteCount",
+          "digest",
+          "articleIds"
+        ],
+        "properties": {
+          "sourceId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "originalRelativePath": {
+            "$ref": "common.schema.json#/$defs/relativePosixPath"
+          },
+          "currentRelativePath": {
+            "$ref": "common.schema.json#/$defs/relativePosixPath"
+          },
+          "byteCount": { "type": "integer", "minimum": 0 },
+          "digest": { "$ref": "common.schema.json#/$defs/sha256Digest" },
+          "dependencies": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/relativePosixPath" }
+          },
+          "articleIds": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/entityId" }
+          },
+          "commitStatus": {
+            "type": "string",
+            "enum": ["uncommitted", "committed"]
+          }
+        }
+      }
+    }
+  }
+}

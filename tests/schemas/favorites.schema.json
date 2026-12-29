@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/favorites.schema.json",
+  "title": "favorites.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "libraryId", "revision", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "revision": { "type": "integer", "minimum": 0 },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["articleId", "favoritedAt", "revision"],
+        "properties": {
+          "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "favoritedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" },
+          "revision": { "type": "integer", "minimum": 1 },
+          "retired": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

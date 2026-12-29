@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/record-translations.schema.json",
+  "title": "records/translations.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "libraryId", "groups"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["groupId", "categoryPath", "primaryArticleId", "members"],
+        "properties": {
+          "groupId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "categoryPath": {
+            "$ref": "common.schema.json#/$defs/relativePosixPath"
+          },
+          "primaryArticleId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "members": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "articleId",
+                "language",
+                "isPrimary",
+                "lastReviewedSourceVersion"
+              ],
+              "properties": {
+                "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+                "language": {
+                  "$ref": "common.schema.json#/$defs/bcp47Language"
+                },
+                "isPrimary": { "type": "boolean" },
+                "lastReviewedSourceVersion": {
+                  "$ref": "common.schema.json#/$defs/sha256Digest"
+                },
+                "needsReview": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

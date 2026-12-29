@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/grove-home.schema.json",
+  "title": "$GROVE_HOME device state schemas",
+  "$defs": {
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "bindings"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bindingId",
+              "libraryId",
+              "knowledgeRoot",
+              "mode",
+              "port",
+              "updatedAt"
+            ],
+            "properties": {
+              "bindingId": { "$ref": "common.schema.json#/$defs/entityId" },
+              "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+              "knowledgeRoot": { "type": "string", "minLength": 1 },
+              "personalRoot": { "type": "string", "minLength": 1 },
+              "mode": { "type": "string", "enum": ["static", "personal"] },
+              "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+              "updatedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" }
+            }
+          }
+        }
+      }
+    },
+    "lockFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "lockKey",
+        "libraryId",
+        "pid",
+        "acquiredAt",
+        "leaseExpiresAt"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "lockKey": { "type": "string", "minLength": 1 },
+        "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "noteId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "pid": { "type": "integer", "minimum": 1 },
+        "acquiredAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" },
+        "leaseExpiresAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" }
+      }
+    },
+    "changeSequences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "libraryId",
+        "sourceChangeSequence",
+        "imageChangeSequence",
+        "updatedAt"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "sourceChangeSequence": { "type": "integer", "minimum": 0 },
+        "imageChangeSequence": { "type": "integer", "minimum": 0 },
+        "updatedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" }
+      }
+    },
+    "readingState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "libraryId",
+        "mode",
+        "scopeId",
+        "nextActionSequence",
+        "recent",
+        "articles"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "mode": { "type": "string", "enum": ["static", "personal"] },
+        "scopeId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "nextActionSequence": { "type": "integer", "minimum": 1 },
+        "recent": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["articleId", "displayedAt"],
+            "properties": {
+              "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+              "displayedAt": {
+                "$ref": "common.schema.json#/$defs/isoTimestamp"
+              }
+            }
+          }
+        },
+        "lastGroupVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/entityId"
+          }
+        },
+        "articles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lastDisplayedAt"],
+            "properties": {
+              "lastDisplayedAt": {
+                "$ref": "common.schema.json#/$defs/isoTimestamp"
+              },
+              "continuePoint": { "$ref": "#/$defs/readingPoint" },
+              "farthestPoint": { "$ref": "#/$defs/readingPoint" }
+            }
+          }
+        }
+      }
+    },
+    "readingPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contentVersion",
+        "textVersion",
+        "blockIndex",
+        "inBlockOffset",
+        "actionSequence",
+        "recordedAt"
+      ],
+      "properties": {
+        "contentVersion": { "$ref": "common.schema.json#/$defs/sha256Digest" },
+        "textVersion": { "type": "string", "minLength": 1 },
+        "blockIndex": { "type": "integer", "minimum": 0 },
+        "inBlockOffset": { "type": "integer", "minimum": 0 },
+        "viewportOffsetPx": { "type": "number" },
+        "actionSequence": { "type": "integer", "minimum": 1 },
+        "recordedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" }
+      }
+    },
+    "noteDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "draftId",
+        "libraryId",
+        "articleId",
+        "category",
+        "body",
+        "draftRevision",
+        "updatedAt"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "draftId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "articleId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "targetNoteId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "baseRevision": { "type": "integer", "minimum": 1 },
+        "category": { "$ref": "common.schema.json#/$defs/noteCategory" },
+        "body": { "type": "string" },
+        "draftRevision": { "type": "integer", "minimum": 1 },
+        "lastOperationId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "updatedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" }
+      }
+    },
+    "operationJournal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "operationId",
+        "libraryId",
+        "targetId",
+        "expectedRevision",
+        "requestFingerprint",
+        "stage",
+        "updatedAt"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "operationId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "targetId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "expectedRevision": { "type": "integer", "minimum": 0 },
+        "requestFingerprint": {
+          "$ref": "common.schema.json#/$defs/sha256Digest"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "registered",
+            "preparing",
+            "replied",
+            "knowledge-committed",
+            "result-recorded",
+            "archived",
+            "snapshotted",
+            "parked"
+          ]
+        },
+        "batchId": { "$ref": "common.schema.json#/$defs/entityId" },
+        "resultRef": { "type": "string" },
+        "updatedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" }
+      }
+    }
+  }
+}

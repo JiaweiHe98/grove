@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/knowledge-config.schema.json",
+  "title": "knowledge.config.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "articleFormatVersion",
+    "libraryId",
+    "name",
+    "readingParameters"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "articleFormatVersion": { "type": "integer", "minimum": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "name": { "type": "string", "minLength": 1 },
+    "readingParameters": {
+      "$ref": "common.schema.json#/$defs/readingParameters"
+    }
+  }
+}

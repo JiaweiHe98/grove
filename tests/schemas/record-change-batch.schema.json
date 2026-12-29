@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grove.local/schemas/record-change-batch.schema.json",
+  "title": "records/changes/{batchId}.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "libraryId",
+    "batchId",
+    "repositoryKind",
+    "recordedAt",
+    "events"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "libraryId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "batchId": { "$ref": "common.schema.json#/$defs/entityId" },
+    "repositoryKind": { "type": "string", "enum": ["knowledge", "personal"] },
+    "recordedAt": { "$ref": "common.schema.json#/$defs/isoTimestamp" },
+    "snapshotSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["added", "updated", "archived"],
+      "properties": {
+        "added": { "type": "integer", "minimum": 0 },
+        "updated": { "type": "integer", "minimum": 0 },
+        "archived": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId",
+          "batchId",
+          "subjectType",
+          "subjectId",
+          "affectedArticleIds",
+          "kind",
+          "time",
+          "summary",
+          "visibility"
+        ],
+        "properties": {
+          "eventId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "batchId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "subjectType": {
+            "type": "string",
+            "enum": [
+              "article",
+              "index",
+              "asset",
+              "config",
+              "source",
+              "exception",
+              "sharing",
+              "approval",
+              "personal-snapshot"
+            ]
+          },
+          "subjectId": { "$ref": "common.schema.json#/$defs/entityId" },
+          "affectedArticleIds": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/entityId" }
+          },
+          "kind": { "$ref": "common.schema.json#/$defs/changeKind" },
+          "time": { "$ref": "common.schema.json#/$defs/isoTimestamp" },
+          "summary": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string" },
+          "promotesReaderUpdate": { "type": "boolean" },
+          "visibility": {
+            "type": "string",
+            "enum": ["public", "private"]
+          }
+        }
+      }
+    }
+  }
+}

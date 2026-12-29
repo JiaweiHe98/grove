@@ -6,11 +6,11 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M0-02. Authorized under the current M0-01..M0-03 request to reproduce tooling, record architecture ADRs, freeze schemas and add import boundary checks.
+**Next task** — M0-03. Authorized under the current M0-01..M0-03 request to generate two reproducible synthetic test libraries and verify manifests against frozen v1 schemas.
 
-**Last verified state** — M0-01 frozen expectation sets (v1.0.0) and contributor checks verified on Node v26.13.1 and pnpm 11.25.0. Clean-checkout baseline verified on Node v26.13.1 and v24.24.0.
+**Last verified state** — M0-01 and M0-02 verified on Node v26.13.1 and v24.24.0 with pnpm 11.25.0 (frozen install, peers check, formatting, lint, dual Node/browser tsc, import boundary checks, frozen schemas and wrong-expectation negative proof).
 
-**Blockers and decisions** — No blocker. M0-02 and M0-03 are authorized in this session; product modules remain unstarted.
+**Blockers and decisions** — No blocker. ADR 0002 (single-package layout + boundaries) and ADR 0003 (ClientRouter + #viewport + sharded static payloads) accepted. M0-03 is authorized in this session.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 

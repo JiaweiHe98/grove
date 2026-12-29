@@ -7,10 +7,10 @@
     "node": "^24.24.0 || ^26.13.1"
   },
   "scripts": {
-    "format": "prettier --write package.json tsconfig.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations",
-    "format:check": "prettier --check package.json tsconfig.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations",
+    "format": "prettier --write package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts",
+    "format:check": "prettier --check package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts",
     "lint": "eslint tooling eslint.config.js tests",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.browser.json --noEmit",
     "test": "vitest run tooling tests",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
