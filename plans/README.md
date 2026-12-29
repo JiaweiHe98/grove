@@ -6,11 +6,11 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M0-04. Obtain explicit authorization before starting M0-04 (M0-07, M0-08 and M0-09 are also READY after M0-03).
+**Next task** — M0-05. M0-04 is DONE; M0-05, M0-07, M0-08 and M0-09 are ready.
 
-**Last verified state** — M0-01, M0-02 and M0-03 complete and verified on Node v26.13.1 and v24.24.0 with pnpm 11.25.0 (frozen install, peers check, formatting, lint, dual Node/browser tsc, frozen expectations v1.0.0, 12 Draft 2020-12 schemas, AST import boundary checks and 59 reproducible synthetic fixture files).
+**Last verified state** — M0-01 through M0-04 DONE and independently verified on Node v26.13.1 and v24.24.0 with pnpm 11.25.0.
 
-**Blockers and decisions** — No blocker. ADR 0002 and ADR 0003 accepted. Product implementation and M0-04..M0-10 remain unstarted awaiting explicit user authorization.
+**Blockers and decisions** — No blocker. ADR 0002 and ADR 0003 accepted.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 

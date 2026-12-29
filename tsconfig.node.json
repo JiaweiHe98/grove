@@ -5,6 +5,6 @@
     "moduleResolution": "NodeNext",
     "types": ["node"]
   },
-  "include": ["tooling/**/*.ts", "tests/**/*.ts"],
+  "include": ["core/**/*.ts", "tooling/**/*.ts", "tests/**/*.ts"],
   "exclude": ["tests/browser-env/browser-globals.ts"]
 }

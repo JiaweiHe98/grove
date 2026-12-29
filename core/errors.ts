@@ -1,0 +1,73 @@
+export const GROVE_ERROR_CODES = {
+  INVALID_ENTITY_ID: "INVALID_ENTITY_ID",
+  INVALID_PATH: "INVALID_PATH",
+  PATH_ESCAPE: "PATH_ESCAPE",
+  PATH_COLLISION: "PATH_COLLISION",
+  INVALID_ARTICLE_LAYOUT: "INVALID_ARTICLE_LAYOUT",
+  INVALID_COORDINATE: "INVALID_COORDINATE",
+  SURROGATE_SPLIT: "SURROGATE_SPLIT",
+  INDIVISIBLE_BLOCK_OFFSET: "INDIVISIBLE_BLOCK_OFFSET",
+  INVALID_HIGHLIGHT_COLOR: "INVALID_HIGHLIGHT_COLOR",
+  INVALID_ANCHOR: "INVALID_ANCHOR",
+  UNSUPPORTED_TEXT_VERSION: "UNSUPPORTED_TEXT_VERSION",
+  INVALID_VERSION_INPUT: "INVALID_VERSION_INPUT",
+} as const;
+
+export type GroveErrorCode =
+  (typeof GROVE_ERROR_CODES)[keyof typeof GROVE_ERROR_CODES];
+
+export interface GroveErrorOptions {
+  readonly field?: string;
+  readonly cause?: unknown;
+}
+
+export interface GroveErrorJson {
+  readonly name: "GroveError";
+  readonly code: GroveErrorCode;
+  readonly message: string;
+  readonly field?: string;
+}
+
+/**
+ * Contract error emitted by core modules. Callers must pass only safe,
+ * actionable messages free of raw article bodies, private notes, or
+ * absolute machine paths.
+ */
+export class GroveError extends Error {
+  readonly code: GroveErrorCode;
+  readonly field: string | undefined;
+
+  constructor(
+    code: GroveErrorCode,
+    message: string,
+    options?: GroveErrorOptions,
+  ) {
+    super(
+      message,
+      options && "cause" in options ? { cause: options.cause } : undefined,
+    );
+    this.name = "GroveError";
+    this.code = code;
+    this.field = options?.field;
+  }
+
+  toJSON(): GroveErrorJson {
+    if (this.field !== undefined) {
+      return {
+        name: "GroveError",
+        code: this.code,
+        message: this.message,
+        field: this.field,
+      };
+    }
+    return {
+      name: "GroveError",
+      code: this.code,
+      message: this.message,
+    };
+  }
+}
+
+export function isGroveError(value: unknown): value is GroveError {
+  return value instanceof GroveError;
+}
