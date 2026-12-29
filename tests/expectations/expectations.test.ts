@@ -91,6 +91,7 @@ interface ContentExpectations {
 }
 
 interface SearchExpectations {
+  expectationSetVersion: string;
   rankingContract: {
     accentTiers: string[];
     matchTiers: string[];
@@ -101,6 +102,17 @@ interface SearchExpectations {
     canonicalForm?: string;
     expectedEquivalentTo?: string;
     expectedOrdering?: Array<{ text: string; accentTier: string }>;
+    expectedRequiredTargets?: Array<{
+      articleId: string;
+      blockKind: string;
+      accentTier: string;
+    }>;
+    expectedOrderedTopHits?: Array<{
+      articleId: string;
+      blockKind: string;
+      matchTier: string;
+      accentTier: string;
+    }>;
   }>;
   negativeControls: Array<{ id: string }>;
   navigationAndPositions: Array<{ id: string }>;
@@ -210,7 +222,7 @@ function verifyNoProtectedLeak(
 
 test("manifest lists all frozen datasets, contracts and evidence rules", () => {
   const manifest = readJson<Manifest>("manifest.json");
-  expect(manifest.expectationSetVersion).toBe("1.0.0");
+  expect(manifest.expectationSetVersion).toBe("1.0.1");
   expect(manifest.schemaVersions).toEqual({
     knowledge: 1,
     personal: 1,
@@ -277,6 +289,7 @@ test("F01/F02 identity, Unicode coordinates and reading-time arithmetic match sp
 
 test("F03 search ranking, accent normalization and negative controls agree", () => {
   const data = readJson<SearchExpectations>("f03-search-and-navigation.json");
+  expect(data.expectationSetVersion).toBe("1.0.1");
   expect(data.rankingContract.accentTiers).toEqual(["exact", "folded"]);
   expect(data.rankingContract.matchTiers).toEqual([
     "exact-title",
@@ -285,6 +298,36 @@ test("F03 search ranking, accent normalization and negative controls agree", () 
     "body",
     "alias",
   ]);
+  const accentRank = new Map(
+    data.rankingContract.accentTiers.map((tier, idx) => [tier, idx]),
+  );
+  const matchRank = new Map(
+    data.rankingContract.matchTiers.map((tier, idx) => [tier, idx]),
+  );
+  for (const id of ["d15-zh-mixed", "d15-en-mixed", "d15-fr-mixed"]) {
+    const entry = data.queries.find((q) => q.id === id);
+    expect(entry, id).toBeDefined();
+    expect(entry!.expectedRequiredTargets?.length, id).toBeGreaterThanOrEqual(
+      2,
+    );
+    const ordered = entry!.expectedOrderedTopHits ?? [];
+    expect(ordered.length, id).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < ordered.length; i++) {
+      const prev = ordered[i - 1]!;
+      const curr = ordered[i]!;
+      const prevAccent = accentRank.get(prev.accentTier)!;
+      const currAccent = accentRank.get(curr.accentTier)!;
+      const prevMatch = matchRank.get(prev.matchTier)!;
+      const currMatch = matchRank.get(curr.matchTier)!;
+      expect(prevAccent).toBeLessThanOrEqual(currAccent);
+      if (prevAccent === currAccent) {
+        expect(prevMatch).toBeLessThanOrEqual(currMatch);
+        if (prevMatch === currMatch) {
+          expect(prev.articleId <= curr.articleId).toBe(true);
+        }
+      }
+    }
+  }
   const nfd = data.queries.find(
     (q) => q.id === "d16-french-accent-nfd-equivalent",
   )!;

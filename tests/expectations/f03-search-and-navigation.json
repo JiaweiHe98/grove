@@ -1,5 +1,5 @@
 {
-  "expectationSetVersion": "1.0.0",
+  "expectationSetVersion": "1.0.1",
   "datasetId": "f03-search-and-navigation",
   "homeContext": {
     "route": "/",
@@ -38,7 +38,7 @@
       "query": "条件概率",
       "mode": "default",
       "filters": {},
-      "expectedTopTargets": [
+      "expectedRequiredTargets": [
         {
           "articleId": "kb-bayes-mixed",
           "blockKind": "paragraph",
@@ -50,6 +50,26 @@
           "accentTier": "exact"
         }
       ],
+      "expectedOrderedTopHits": [
+        {
+          "articleId": "kb-bayes-zh",
+          "blockKind": "title",
+          "matchTier": "title-substring",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-mixed",
+          "blockKind": "paragraph",
+          "matchTier": "body",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-zh",
+          "blockKind": "paragraph",
+          "matchTier": "body",
+          "accentTier": "exact"
+        }
+      ],
       "forbiddenArticleIds": ["kb-secret-partner"]
     },
     {
@@ -57,7 +77,7 @@
       "query": "Bayes",
       "mode": "default",
       "filters": {},
-      "expectedTopTargets": [
+      "expectedRequiredTargets": [
         {
           "articleId": "kb-bayes-mixed",
           "blockKind": "paragraph",
@@ -69,6 +89,32 @@
           "accentTier": "exact"
         }
       ],
+      "expectedOrderedTopHits": [
+        {
+          "articleId": "kb-bayes-en",
+          "blockKind": "title",
+          "matchTier": "title-substring",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-mixed",
+          "blockKind": "title",
+          "matchTier": "title-substring",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-en",
+          "blockKind": "paragraph",
+          "matchTier": "body",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-mixed",
+          "blockKind": "paragraph",
+          "matchTier": "body",
+          "accentTier": "exact"
+        }
+      ],
       "preserveTranslationSeparation": true
     },
     {
@@ -76,7 +122,7 @@
       "query": "probabilité conditionnelle",
       "mode": "default",
       "filters": {},
-      "expectedTopTargets": [
+      "expectedRequiredTargets": [
         {
           "articleId": "kb-bayes-mixed",
           "blockKind": "paragraph",
@@ -85,6 +131,26 @@
         {
           "articleId": "kb-bayes-fr",
           "blockKind": "paragraph",
+          "accentTier": "exact"
+        }
+      ],
+      "expectedOrderedTopHits": [
+        {
+          "articleId": "kb-bayes-fr",
+          "blockKind": "title",
+          "matchTier": "exact-title",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-fr",
+          "blockKind": "paragraph",
+          "matchTier": "body",
+          "accentTier": "exact"
+        },
+        {
+          "articleId": "kb-bayes-mixed",
+          "blockKind": "paragraph",
+          "matchTier": "body",
           "accentTier": "exact"
         }
       ],
