@@ -1,0 +1,304 @@
+{
+  "approvalReference": "m2-static-tools-baseline-20261229-v1",
+  "approvalDate": "2026-12-29",
+  "candidate": "m2-04-20261229-v1",
+  "approvedScope": "Static reader tools (RT-01 page preview popover/sheet, RT-02 citation fallback, RT-03 Read Later queue, RT-10 mode-accurate shortcuts help), Reading Settings Aa panel and reflow preservation, Image Viewer, Retired Favorites, Focus Mode at 320x640 (light and dark), and Session-only storage fallback banner across Chromium and WebKit",
+  "environment": {
+    "os": "Linux 6.18.65",
+    "platform": "linux",
+    "arch": "x64",
+    "nodeVersion": "v26.13.1",
+    "browsers": {
+      "chromium": "161.0.8219.4",
+      "webkit": "27.2"
+    }
+  },
+  "files": [
+    {
+      "file": "m2-04-chromium-dark-1440x900-reading-settings-dark.png",
+      "sha256": "10b2801a34c6c40f6ee205a1b9646395ded71dd4578c228b2e6a8931015cee87",
+      "bytes": 166869,
+      "browser": "chromium",
+      "state": "reading-settings-dark",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-chromium-dark-320x640-focus-320.png",
+      "sha256": "24f91b4e0a60751a2f6f330b2965a6e25cf36976c455689fa116b2904873a085",
+      "bytes": 54796,
+      "browser": "chromium",
+      "state": "focus-320",
+      "viewport": "320x640",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 8.52
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-copy-fallback.png",
+      "sha256": "9c8b0063edba8e76f450eef1e701c6d7be9339bacfad858ef49d1c7d780b00af",
+      "bytes": 129518,
+      "browser": "chromium",
+      "state": "copy-fallback",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 11.3
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-image-viewer.png",
+      "sha256": "8ec5cf3ba27c7f0d6d1887af1752f15a69ae56ea2b8e4eb2c0bdd1f8929fe2a4",
+      "bytes": 18185,
+      "browser": "chromium",
+      "state": "image-viewer",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 10.88
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-page-preview.png",
+      "sha256": "5863600e50b9a321735572e8ea927d569a928948a161ba9bd69b0e56b3f2eb5e",
+      "bytes": 248953,
+      "browser": "chromium",
+      "state": "page-preview",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.12
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-read-later.png",
+      "sha256": "fc49ff3f45e1458b0a46652212a5b3094ec175030b7d6b885eb4118cbe2514c9",
+      "bytes": 33802,
+      "browser": "chromium",
+      "state": "read-later",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-reading-settings-after.png",
+      "sha256": "2fc7656e3fb0636a5e29bb31980c14e16997fb09703f5dc796513265782f598f",
+      "bytes": 169326,
+      "browser": "chromium",
+      "state": "reading-settings-after",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-reading-settings-before.png",
+      "sha256": "2e8c0f2d4b102bf80ce8f1fafa1ab9efdd2aeb16c0b740290d5ee7832bc7e35f",
+      "bytes": 183808,
+      "browser": "chromium",
+      "state": "reading-settings-before",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-retired-favorite.png",
+      "sha256": "41a3686c377e44a37d08f180581323f54934c086ecfd2533a7200d0ac2d386d7",
+      "bytes": 29674,
+      "browser": "chromium",
+      "state": "retired-favorite",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 7.06
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-session-fallback.png",
+      "sha256": "774473cfce78770331b40f5b404890e367b0665e4541abff88f07cb8eed982cd",
+      "bytes": 113464,
+      "browser": "chromium",
+      "state": "session-fallback",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 8.28
+    },
+    {
+      "file": "m2-04-chromium-light-1440x900-shortcuts-modal.png",
+      "sha256": "c2e179fb453a78ea805bbad005babae44ad6e7e62a5774c9e1d30ccc0970379a",
+      "bytes": 160679,
+      "browser": "chromium",
+      "state": "shortcuts-modal",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 11.43
+    },
+    {
+      "file": "m2-04-chromium-light-320x640-focus-320.png",
+      "sha256": "c489bc7943b8d4b5f7c74f06305af1da73acc5dc3401b99cd2d461962236ab3e",
+      "bytes": 53743,
+      "browser": "chromium",
+      "state": "focus-320",
+      "viewport": "320x640",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 7.02
+    },
+    {
+      "file": "m2-04-chromium-light-390x844-page-preview-sheet.png",
+      "sha256": "de713a0bfcd446e49acf570b76588ee1fd5ae6c89fbb9ad206f667767b8c6c2d",
+      "bytes": 57944,
+      "browser": "chromium",
+      "state": "page-preview-sheet",
+      "viewport": "390x844",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 99
+    },
+    {
+      "file": "m2-04-webkit-dark-1440x900-reading-settings-dark.png",
+      "sha256": "3d83338af586b84530153b33d285333fb3f61a5e639a101d205c0e5606ae5dc9",
+      "bytes": 188442,
+      "browser": "webkit",
+      "state": "reading-settings-dark",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-webkit-dark-320x640-focus-320.png",
+      "sha256": "b0c4df06cc64f66b2dd3dbd4ef7fde18e82289daa5ff1df3075e080e04739e10",
+      "bytes": 71843,
+      "browser": "webkit",
+      "state": "focus-320",
+      "viewport": "320x640",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 8.52
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-copy-fallback.png",
+      "sha256": "13a3589c1886da5b6fa12934b48b31afa50b711ee92269c79902a2baea853069",
+      "bytes": 147803,
+      "browser": "webkit",
+      "state": "copy-fallback",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 11.3
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-image-viewer.png",
+      "sha256": "323af9ac4284c86659828f670bc60968ee54e22da42eaed70cb207985193472f",
+      "bytes": 20027,
+      "browser": "webkit",
+      "state": "image-viewer",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 10.88
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-page-preview.png",
+      "sha256": "e2c769fea0b104fa2319560376f136d402a54758a2fb32c69dd169f989c21f7f",
+      "bytes": 285648,
+      "browser": "webkit",
+      "state": "page-preview",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.12
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-read-later.png",
+      "sha256": "7bbe88d33ccd59b7eca37fb8cb85e69987d09618eed3861684564a7cc2c707f8",
+      "bytes": 38728,
+      "browser": "webkit",
+      "state": "read-later",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-reading-settings-after.png",
+      "sha256": "6497f548e79ea80664302376b9037bd3d5a93d61e54b0512265e826f880fc4b6",
+      "bytes": 197515,
+      "browser": "webkit",
+      "state": "reading-settings-after",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-reading-settings-before.png",
+      "sha256": "d97592885127a32567008292e581197dfd822cfa3a59c91f56895ed28f787041",
+      "bytes": 212793,
+      "browser": "webkit",
+      "state": "reading-settings-before",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-retired-favorite.png",
+      "sha256": "a4eec9fdc04edef09c397b0811e572639e48f83a2f45111506e94a38c45f95f1",
+      "bytes": 33384,
+      "browser": "webkit",
+      "state": "retired-favorite",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 7.06
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-session-fallback.png",
+      "sha256": "48d77e5b372bdb452946a70afe74e4948aa423bdcc5403d25c0fec5eca1b6bf4",
+      "bytes": 125925,
+      "browser": "webkit",
+      "state": "session-fallback",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 8.28
+    },
+    {
+      "file": "m2-04-webkit-light-1440x900-shortcuts-modal.png",
+      "sha256": "db21f407353a8497a2c20318fabe3a1246d894ad80275ce81ea3fc365666ce40",
+      "bytes": 184858,
+      "browser": "webkit",
+      "state": "shortcuts-modal",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 11.43
+    },
+    {
+      "file": "m2-04-webkit-light-320x640-focus-320.png",
+      "sha256": "b1350f8b917a63421e2beccdd8e8e163d82d84471ed1aabf892f410e1ec99dd6",
+      "bytes": 73330,
+      "browser": "webkit",
+      "state": "focus-320",
+      "viewport": "320x640",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 7.02
+    },
+    {
+      "file": "m2-04-webkit-light-390x844-page-preview-sheet.png",
+      "sha256": "eb78d6a0c6a39ba286faaedcfefdbb88f88ac80419cae615f303c3928958cc58",
+      "bytes": 73077,
+      "browser": "webkit",
+      "state": "page-preview-sheet",
+      "viewport": "390x844",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 10.88
+    }
+  ]
+}

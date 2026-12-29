@@ -4,13 +4,13 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — M2-04.
+**Active tasks** — none.
 
-**Next task** — M2-04.
+**Next task** — M3-03.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-03, M3-01, and M3-02 DONE; M2-03 baseline confirmed (`m2-search-baseline-20261229-v1`). M2-04 implementation and verification complete at `PENDING APPROVAL` (`m2-04-20261229-v1`: dual-Node `pnpm verify` 27/27 files / 182/182 tests, Chromium & WebKit `m2-04` 4/4 + `m1-03` 4/4, 26/26 captures `0 px` overflow, 25/25 loaded contrast audits >=`6.12:1`, 14/14 motion traces `0 CSS px`). `M3-03` remains `TODO`.
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01, and M3-02 DONE; M2-04 baseline confirmed (`m2-static-tools-baseline-20261229-v1`, 26 PNGs under `visual-baselines/m2-static-tools/`). M3-03 is READY.
 
-**Blockers and decisions** — Pending user visual approval of M2-04 candidate `m2-04-20261229-v1` before advancing `M3-03`. M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
+**Blockers and decisions** — M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
@@ -18,7 +18,7 @@ The contributor toolchain and documentation are available. Setup grants no produ
 |---|---|---|
 | [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | Complete |
 | [M1](M1-reader.md) | Deliver the first static reading flow | Complete |
-| [M2](M2-content.md) | Complete content and search | In progress |
+| [M2](M2-content.md) | Complete content and search | Complete |
 | [M3](M3-personal.md) | Add the personal service and notes | In progress |
 | [M4](M4-export.md) | Exercise exports and operating workflows | Not started |
 | [M5](M5-release.md) | Audit release evidence | Not started |
