@@ -2,7 +2,25 @@
 
 ## Unreleased
 
+### Reader design
+
+- Specify ten static-compatible reading tools and two private note views for the first release. Extend existing acceptance cases and phase evidence, and schedule two later batches without starting implementation.
+
 ### Development
+
+- Align the offline preview with the six note categories, shared editor, highlights, outcomes and recovery flows. Add reader tools and document the remaining simulation limits.
+
+- Add an offline Grove tab icon and replace browser selects throughout the preview with keyboard-accessible custom dropdowns.
+
+- Add session-only selection notes to the preview, including cross-paragraph excerpts and overlapping marks. Move scrolling below the full-width reader header and check both empty and occupied scrollbar tracks.
+
+- Add reader and library icons, six fictional inline annotations, mobile note sheets and links from Notes to quoted passages in the preview.
+
+- Stabilize preview scrollbars, theme changes and reading position during reflow. Add a local browser regression check and a preview agent guide.
+
+- Add a long Chinese essay to the interactive preview with section navigation and language-specific typography.
+
+- Add a standalone interactive reader design preview with synthetic articles and offline illustrations. Document its location in the repository guide.
 
 - Add scoped agent instructions, context routes, a project map, glossary, verified lessons and a public memory policy.
 - Separate development and future engine workflows. Add debugging and handoff skills with repository-local discovery links.

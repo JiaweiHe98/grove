@@ -26,6 +26,7 @@ Example body. With focal length, exposure time and scene brightness fixed, movin
 | Field | Rule |
 |---|---|
 | id, title, language, type, summary | Required. id is the articleId, unique across the library including retired records and independent of title and language. Use the main body language tag and a one or two sentence searchable summary |
+| aliases | Optional list of alternative names, abbreviations or translations for this article version. Omission means none. Reject non-string, blank or duplicate entries after trimming, NFC and case normalization. Preserve accent distinctions and display spelling. Different articles may share an alias. Review each name for partial publication. Keep aliases out of body text and reading time |
 | type | quick-note, concept, tutorial, deep-dive, index, overview, roadmap, reference, glossary, faq |
 | tags, relations | May be empty. Keep technical terms in English. See [06](06-knowledge-organization.md) for kinds. Body links remain relative |
 | translationGroupId, translationPrimary | Each separate translation has its own permanent ID, a group ID and a primary boolean. Published group members share a category and have unique normalized language tags with exactly one true primary. Mixed articles need no group. Filtered sets may omit the primary |

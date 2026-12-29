@@ -34,6 +34,25 @@ Prioritize readable line width. Start with 1100 and 760 CSS px breakpoints. Wide
 | Favorites, Recent, Changelog | Shared lists, aligned dates and empty states. Mark retired favorites inactive. Deduplicate Recent by articleId with 100 entries. Show only eligible events in scope | Show “History not included in this export” for missing safe summaries in partial packages. Never expose outside objects |
 | Library Overview | Category distribution, growth and farthest active position within scope. Count topics by group and versions separately. Open indexes from categories | Exclude home feature, category indexes and retired articles. Use only package data and available local state. No points, check-ins or ranks |
 
+### Shared reading tools
+
+Keep the shell order. Place Read Later in Library with an article action, tree commands in the tree header and secondary tools in the article menu. In Personal Mode expose Highlights and My Updates under Notes per [05](05-annotation-system.md). List pages enter history. Temporary tools do not. Provide named keyboard and touch controls alongside hover interactions. Esc dismisses the top overlay and restores focus. Keep the reading anchor fixed except during intentional navigation or find traversal.
+
+| Tool | Interaction and recovery |
+|---|---|
+| Page preview | Offer delayed hover and explicit preview on internal body links, tree articles, related items and backlinks. Show title, summary or targeted section excerpt, reading time, Open and Read Later. Keep direct link clicks intact. Allow moving into the preview. Cancel stale work on dismissal or target change. Preview alone never records a visit |
+| Copy link and Markdown citation | Offer article and section links and escaped Markdown with title, optional heading and optional selected visible quotation. Use the current publication base and language version. Strip query, credentials, private state and temporary block IDs. If no verified fragment exists, label the article fallback before copying |
+| Read Later | Add once, explicitly finish and remove from the queue, reorder by drag or accessible move actions, filter by time budget, sort by duration and open next in displayed order. Show count and summed reading time for visible entries. Preserve manual order when clearing sort. Finishing removes only the queue entry without setting a global read status. Opening never removes an item or implies completion. Keep Favorites independent |
+| Find in article | Provide a dedicated menu entry and controls under [09](09-search-and-navigation.md). Preserve native browser Find and global search |
+| Term aliases | Label alias matches separately in global search. Keep the destination title, language and directory visible for ambiguous names |
+| Copy code and formulas | Copy original code including indentation and line breaks, without fences, UI or line numbers. Copy LaTeX source for inline and display math without delimiters or rendered accessibility text |
+| Footnote preview | Open the sanitized note beside its reference or in a narrow-screen sheet. Retain direct navigation and return to the exact invoking reference even for repeated references |
+| Locate in tree and Collapse all | Reveal the current article by expanding ancestors and scrolling only the tree. Open the drawer if needed. Collapse branches without navigating or losing selection identity. Keep focus reachable when a focused descendant hides |
+| Remaining time | Estimate remaining weighted content after the current active point under [02](02-system-architecture.md), including partial text blocks. Recalculate on backward reading and version changes. Show an estimate under one minute near the end. Omit uncertain estimates. Never derive completion from time or overwrite progress during reflow |
+| Keyboard shortcuts | Provide visible help and a question-mark shortcut listing available actions for this mode and platform. Ignore text entry, editable controls and IME composition. Preserve system and browser bindings |
+
+For every copy action require an explicit gesture. Confirm only successful clipboard writes. On denial or unavailable clipboard, present the exact selectable plain text for manual copying. No copy action sends data to a service.
+
 ### Feedback
 
 - Both modes have favorites, Recent, Continue reading and preferences. Static Mode uses browser storage with explicit session-only fallback. Personal service outages cannot silently write into static state. Filter old state to current scope before rendering.

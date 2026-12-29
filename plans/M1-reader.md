@@ -2,6 +2,8 @@
 
 Use [the roadmap](../docs/12-implementation-roadmap.md) and [acceptance matrix](../docs/13-acceptance-criteria.md). Before starting each task, record affected contracts, exclusions, failure cases, expected results and how to restore the last verified state. Apply the [completion criteria](../docs/development/workflow.md).
 
+M1-01 models scoped preview and citation targets. M1-02 and M1-03 reserve stable controls and verify tree navigation and overlay focus on synthetic pages. Defer full tool evidence to M2.
+
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
 | M1-01 | TODO | M0-10 | Prepare scope-aware page models and shared coordinates | F01 subset, empty library, optional feature, selected members and subpaths |

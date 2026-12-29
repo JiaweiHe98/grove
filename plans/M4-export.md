@@ -2,6 +2,8 @@
 
 Use [the roadmap](../docs/12-implementation-roadmap.md) and [acceptance matrix](../docs/13-acceptance-criteria.md). Before starting each task, record affected contracts, exclusions, failure cases, expected results and how to restore the last verified state. Apply the [completion criteria](../docs/development/workflow.md).
 
+M4-01 and M4-02 inspect all shared tools, alias and preview assets, stale responses and private exclusions after scope reduction. M4-03 repeats queue isolation and private view revocation across rebindings.
+
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
 | M4-01 | TODO | M2-04 | Implement `grove export` for full, category and selected candidates with scoped dependencies | F04 and D01–D03/D19/D26/D27, user review of actual partial packages |

@@ -4,28 +4,30 @@
 
 M0-01 freezes expectations rather than executing cases. M1 uses synthetic routes and delays without live search, note services or finished math. M2 checks static behavior. M3 adds personal behavior. M4 adds actual packages, switches and recovery. For multiple partial owners the phase and the named task deliverable limit each slice. The scope column describes what must be added or reconciled at full verification.
 
+The twelve [reader checks](../docs/13-acceptance-criteria.md#required-first-release-reader-checks) extend the corresponding rows below. Each owner records its assertions by tool and mode. M2 proves shared behavior on static pages, M3-03 repeats shared controls with personal integration, M3-04 verifies private outcomes and M4 checks actual packages and bindings. M5 reruns every assertion including both modes before release.
+
 | Case | Partial owners | Full owner | Release | Scope at full verification |
 |---|---|---|---|---|
-| V01 | M1-02, M1-04 | M3-03 | M5-02 | Compare approved static shell with personal Notes routes |
-| V02 | none | M2-04 | M5-02 | Mid-article controls, focus and peak motion |
-| V03 | none | M3-03 | M5-02 | Overlaps, real mobile keyboard, drafts and dismissal |
-| V04 | M1-03, M1-04, M2-03 | M3-03 | M5-02 | Add real search to ordinary and explicit navigation, then personal history and focus |
-| V05 | none | M2-04 | M5-02 | Reflow, stable point and viewport offsets |
+| V01 | M1-02, M1-04 | M3-03 | M5-02 | Compare approved static shell with personal Notes routes. Tree location, collapse and selection |
+| V02 | none | M2-04 | M5-02 | Mid-article controls, focus and peak motion. Link and footnote previews and copy feedback |
+| V03 | none | M3-03 | M5-02 | Overlaps, real mobile keyboard, drafts and dismissal. Overlapping colored excerpts |
+| V04 | M1-03, M1-04, M2-03 | M3-03 | M5-02 | Add real search to ordinary and explicit navigation, then personal history and focus. Citation destinations and local find restoration |
+| V05 | none | M2-04 | M5-02 | Reflow, stable point and viewport offsets. Stable remaining estimate |
 | V06 | M1-03, M1-04, M2-04, M3-03 | M4-02 | M5-02 | Combine delayed assets, formulas, notes and live preview failure |
-| V07 | M1-02, M2-04 | M3-03 | M5-02 | Repeat responsive and keyboard checks on both modes |
-| V08 | M2-04, M3-03 | M3-04 | M5-02 | Include real archived outcomes and empty or failed states |
-| F01 | M0-04, M1-01, M2-01 | M2-02 | M5-01 | Offline moves, resources and independent translations |
-| F02 | M2-01 | M2-02 | M5-01 | Add proposed snapshot, exceptions and event checks |
-| F03 | M0-05, M0-06, M2-03, M3-03 | M4-02 | M5-01 | Reconcile feasibility, static and personal searches with partial exports |
-| F04 | M4-01 | M4-02 | M5-01 | Replace reviewed packages and inspect stale sessions |
-| F05 | M3-02, M3-03 | M3-04 | M5-01 | Combine persistence and anchors with IDE interruption and archival |
-| F06 | M0-07 | M3-04 | M5-01 | Program-only checks through revocation, commit and snapshot |
+| V07 | M1-02, M2-04 | M3-03 | M5-02 | Repeat responsive and keyboard checks on both modes. Personal repetition of shared tools, touch previews, tree and shortcut help |
+| V08 | M2-04, M3-03 | M3-04 | M5-02 | Include real archived outcomes and empty or failed states. Queue fallback, help and private outcome states |
+| F01 | M0-04, M1-01, M2-01 | M2-02 | M5-01 | Offline moves, resources and independent translations. Copy targets, exact source and footnote returns |
+| F02 | M2-01 | M2-02 | M5-01 | Add proposed snapshot, exceptions and event checks. Reject malformed aliases |
+| F03 | M0-05, M0-06, M2-03, M3-03 | M4-02 | M5-01 | Reconcile feasibility, static and personal searches with partial exports. Alias lookup and local find without an index |
+| F04 | M4-01 | M4-02 | M5-01 | Replace reviewed packages and inspect stale sessions. Preview and alias scope, citation URLs and static tool network inspection |
+| F05 | M3-02, M3-03 | M3-04 | M5-01 | Combine persistence and anchors with IDE interruption and archival. Highlight persistence and paged feedback results |
+| F06 | M0-07 | M3-04 | M5-01 | Program-only checks through revocation, commit and snapshot. No implicit access via excerpts or outcomes |
 | F07 | none | M4-04 | M5-01 | Synthetic intake, retirement and archive recovery |
-| F08 | M2-04, M3-02 | M4-03 | M5-01 | Both stores and real binding switches |
+| F08 | M2-04, M3-02 | M4-03 | M5-01 | Both stores and real binding switches. Read Later order, isolation and remaining time |
 | F09 | none | M4-02 | M5-01 | Clean versus incremental, replacement and rollback |
-| F10 | M2-01, M3-01, M3-04 | M4-03 | M5-01 | Rendering and personal service through full rebinding cycles |
+| F10 | M2-01, M3-01, M3-04 | M4-03 | M5-01 | Rendering and personal service through full rebinding cycles. Personal repetition of shared tools, clipboard safety, service traffic and private view binding |
 | F11 | M3-01, M3-04, M4-03 | M4-04 | M5-01 | Reconcile failed upgrades and independent restores with ingestion |
-| F12 | M0-09 | M5-03 | M5-03 | Both sizes, cold and warm measurements and retests |
+| F12 | M0-09 | M5-03 | M5-03 | Both sizes, cold and warm measurements and retests. Preview and alias payload costs |
 | D01 | none | M4-01 | M5-01 | Unlinked outside name |
 | D02 | none | M4-01 | M5-01 | Reviewed variant and unchanged source |
 | D03 | none | M4-01 | M5-01 | Scope and image changes |

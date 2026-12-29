@@ -34,6 +34,27 @@ UI completion requires correct end-to-end behavior, stable positions throughout 
 | F11 | Lose device state, use unknown format, fail upgrade and restore repositories separately | Knowledge alone restores reading. Personal restores committed records. Git cannot recover drafts, parked copies or uncommitted data. Wrong paths never reset data |
 | F12 | Measure cold and warm caches and writes on both synthetic sizes | Record environment, raw duration distributions, sample sizes and anomaly retests under D39. Investigation thresholds cannot replace functional acceptance |
 
+## Required first-release reader checks
+
+These are mandatory assertions within the existing cases. Record each row separately under its parent cases. A missing assertion blocks the parent. Run the first ten in Static Mode and repeat them in Personal Mode under V07 and F10 during integration and the last two with synthetic Personal Mode data plus static absence checks. Apply V01–V08 and D38 as applicable, including keyboard, touch, narrow layouts, focus recovery and peak motion. Use program-only evidence for protection tests.
+
+| Parent cases | Synthetic action | Required result |
+|---|---|---|
+| V02, V07, F04 | Preview a tree item, related link, backlink and section link. Delay A past B, dismiss and reduce scope | Correct in-scope preview only. No visit, position change or obsolete content. Direct links work after failure |
+| F01, F04, V04 | Copy article and section links and a Markdown quotation with brackets under a nested base path. Move an article and remove a fragment | Reopen the exact visible version and valid heading. Escape Markdown. Label article fallback for uncertain targets. No transient or private identifiers |
+| F08, V08 | Queue 4 and 7 minute articles twice, reorder by keyboard and touch, sort, filter to 5 minutes, reload, finish one entry, reduce scope and switch libraries | Two entries totaling 11 minutes before filtering, one totaling 4 after. Restore manual order and next destination. Exclude removed or out-of-scope entries from totals and next actions. Preserve favorites and progress. Restricted storage signals session fallback |
+| F03, V04 | Find two occurrences in one paragraph and one in collapsed content with global index offline. Cycle both ways, try a miss and close | Three distinct stops, correct count, no IME submission or stale highlight. Restore disclosures, position and focus without progress writes |
+| F02, F03, F04 | Give 景深 aliases DOF and Profondeur de champ. Add a shared alias, literal hit, accent pair, excluded translation and malformed list | Reject invalid input. Verify tier order, filters, deduplication, labeled article targets, title-only exclusion and zero excluded names in assets or results |
+| F01, F10, V02 | Copy indented code, inline and display math. Deny clipboard for each copy type including citations | Compare exact source and manual fallback text. No false success, markup execution or service request |
+| F01, V02, V07 | Preview one footnote from two references near opposite edges and follow its link | Readable preview in both themes, dismissal and return to the invoking reference, no external fetch |
+| V01, V07 | Locate a deeply nested article with closed drawer, collapse all and locate again | Correct selection and focus, only tree scroll moves, no duplicate visit |
+| F08, V05 | Read forward and backward across text, code and figures, resize and invalidate the anchor | Match independent remaining weights, including sub-minute display. Reflow alone preserves estimate. Omit uncertain time without inventing completion |
+| V07, V08 | Open shortcut help by button and keyboard, then type the trigger in a field and during composition | Only available commands shown. Esc restores focus. Native Find, typing and composition remain intact |
+| F05, F06, V03 | Highlight overlapping selections without comments, retry a lost acknowledgment, filter by article, category, color and date, reopen the selected passage, withdraw, restore and delete the passage | One durable record per action, original evidence retained, Detached on ambiguity, no automatic queue entry. Reject color on invalid anchors and enforce protection |
+| F05, F06, V08 | Page through archived answers and corrections, an open discussion, withdrawn feedback and a retired target. Interrupt reads and rebind | Only eligible outcomes in processing order, no invented commit or replacement. Read-only detail, safe retry and no stale response or agent access grant |
+
+Under F04 and F10 inspect full, category and selected builds with the personal store disconnected. Exercise all shared actions on simple static hosting. Allow scoped static asset reads. Fail on any personal control, private payload, personal bundle or API request. In Personal Mode verify durable saves and paged reads through [10](10-data-and-storage.md), with no new service traffic from hovering, typing a find query or updating the time display. Include scoped lookup and preview asset costs in F12.
+
 ## Detecting a jump that returns to its starting point
 
 1. At nonzero scroll capture the first visible text position, fixed header, trigger, sidebar and viewport width before input. Use actual element rectangles and text ranges relative to the viewport. Capture pre-click, press, first paint, asynchronous completion and settled states.

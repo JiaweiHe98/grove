@@ -4,6 +4,15 @@ Only Personal Mode supports annotations. Articles are read-only. Web captures us
 
 ## User paths
 
+### Highlights and My Updates
+
+- Highlight creates a selection Bookmark with a named color and immutable selection evidence in one action. No comment is required. Offer Yellow by default and an accessible choice of Yellow, Green, Blue or Purple. An explicit edit to Personal Note or Question requires text and explains the new processing eligibility before save. Preserve protection. Ordinary position bookmarks stay separate. Save, retry, revision, withdrawal, restoration, protection and eligibility follow Bookmark rules. Never queue highlights automatically.
+- Highlights lists active excerpts by article, category, color and date with filters and a return to verified context. Distinguish overlapping marks without color alone. Show Detached entries with original evidence and manual reattachment when the passage is missing or ambiguous. Never guess a destination.
+- My Updates lists archived Question, Correction, Improvement and Discussion outcomes newest first. Show processing date, article, result summary and links to the read-only record and available current article. Show a recorded answer summary even without a knowledge commit. Distinguish a response from an actual change. Never infer acceptance from archival or copy IDE transcripts. Preserve access to outcomes when a target retires without redirecting to a replacement.
+- Both are user views under Notes, with independent history, filter restoration, loading, empty, failure and retry states. Bind every read to the current library and session. Clear stale data on switch. Neither view grants agent access, changes note state on read or contributes to public history.
+
+### Shared annotation controls
+
 | Action | Behavior and failure conditions |
 |---|---|
 | Add note | Article menu, section heading and selection toolbar share category, text, protection, Save and Cancel. Support keyboard access without shifting text |

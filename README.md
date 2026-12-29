@@ -4,6 +4,8 @@ Grove is a design for a local-first knowledge base built around plain Markdown. 
 
 **Status** · Development tooling and design specifications are available. The CLI, reading interface, and personal service have not been implemented or tested.
 
+For an interactive design preview, open `prototypes/index.html` locally in a browser. It uses synthetic examples and resets on reload.
+
 ## Reading modes
 
 - **Static mode** serves a self-contained site with multilingual search, navigation, and browser-local reading preferences. A partial export requires review of the exact files to be shared.

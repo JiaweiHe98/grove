@@ -2,6 +2,8 @@
 
 Use [the roadmap](../docs/12-implementation-roadmap.md) and [acceptance matrix](../docs/13-acceptance-criteria.md). Before starting each task, record affected contracts, exclusions, failure cases, expected results and how to restore the last verified state. Apply the [completion criteria](../docs/development/workflow.md).
 
+M2-01 and M2-02 cover alias validation, copy controls, footnote previews and scoped targets. M2-03 covers aliases and local find. M2-04 completes link previews, Read Later, tree commands, remaining time and shortcut help and exercises all ten shared tools together.
+
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
 | M2-01 | TODO | M1-04 | Complete Markdown, formulas, figures and safe rendering | F01/F02/F10 with rejected inputs, ordinary reader fallback and D17/D37 limits |

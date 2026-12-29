@@ -2,6 +2,8 @@
 
 Use [04](../docs/04-content-specification.md), [05](../docs/05-annotation-system.md), [09](../docs/09-search-and-navigation.md), [10](../docs/10-data-and-storage.md) and [13](../docs/13-acceptance-criteria.md). Use only synthetic data. Exclude production pages, live bindings, private repositories and release claims.
 
+M0-01 freezes each reader check in 13, including expected clipboard text, queue order, time weights, protected verdicts and denied requests. M0-05 and M0-06 include alias collisions and literal precedence.
+
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
 | M0-01 | READY | none | Freeze test inputs and independently authored expected values | F01/F03/F06 examples, D15/D16/D23/D24/D38/D39 plans with negative controls, versions and evidence format |

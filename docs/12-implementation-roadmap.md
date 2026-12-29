@@ -1,5 +1,16 @@
 # 12 · Implementation order and handoff
 
+## Reader scope by release
+
+The first release includes all twelve tools in [01](01-product-requirements.md), with mandatory checks in [13](13-acceptance-criteria.md). Keep the following batches in order for later planning. Neither batch adds a first-release dependency, API, schema requirement or implementation authorization.
+
+| Later batch | Planned capabilities | Decisions before scheduling |
+|---|---|---|
+| Second | Permanent paragraph links, side-by-side reading, custom collections, explicit read status, learning path progress, changes since last visit, command palette, saved searches and tag browsing | Prove durable anchors across edits, independent pane history and scoped state. Keep explicit completion separate from scroll position. Use approved summaries for changes |
+| Third | Knowledge rediscovery, spaced repetition, bilingual parallel reading, local relationship graphs, knowledge freshness dashboard and dynamic collections | Review user controls, translation alignment, verification dates, scope and performance. Reassess privacy and static compatibility before proposing services |
+
+## First-release phases
+
 This roadmap grants no implementation authority. After explicit authorization follow [AGENTS.md](../AGENTS.md), read 01 → 02 → 03, then this roadmap, [13](13-acceptance-criteria.md) and applicable contracts. Start at M0. On resumption verify earlier evidence. See [task status](../plans/README.md) for execution details. The [traceability matrix](../plans/coverage.md) allocates partial checks, full verification and release regression. Design material supplies no product runtime results.
 
 | Phase | Prerequisites and work | Verifiable delivery |

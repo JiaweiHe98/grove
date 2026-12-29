@@ -2,6 +2,8 @@
 
 Use [the roadmap](../docs/12-implementation-roadmap.md) and [acceptance matrix](../docs/13-acceptance-criteria.md). Before starting each task, record affected contracts, exclusions, failure cases, expected results and how to restore the last verified state. Apply the [completion criteria](../docs/development/workflow.md).
 
+M5-01 and M5-02 reconcile each reader check in 13 by mode and parent case. M5-03 reports preview and alias costs. M5-04 blocks acceptance for missing tool evidence.
+
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
 | M5-01 | TODO | M4-04 | Reconcile all functional scenarios and decisions | F01–F11 and D01–D37 mapped to reproducible evidence and fixes |

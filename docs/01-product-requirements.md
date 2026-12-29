@@ -19,6 +19,12 @@ First-release baseline incorporating the pre-implementation review. See [13](13-
 - Agents select prerequisites, related topics, further reading, applications, next steps and see-also links, optionally with concise reasons. Leave recommendations empty when appropriate. Derive backlinks from actual citations.
 - Make Related Topics discoverable on the first screen when available, optionally on the right on desktop. Never confine them to the end.
 
+### First-release reading tools
+
+Both modes support internal link previews, article and section links with Markdown citations, Read Later, Find in article, multilingual term aliases, code and formula copying, footnote previews, tree location and collapse, estimated remaining reading time and shortcut help. Keep these ten tools usable on ordinary static hosting. Preserve direct links, browser shortcuts and the ability to read without opening any tool. See [interaction rules](08-ui-ux-design.md) and [search semantics](09-search-and-navigation.md).
+
+Personal Mode adds Highlights for collecting passages without commentary and My Updates for reviewing outcomes of submitted feedback. Keep both inside the existing private annotation boundary. The [later batches](12-implementation-roadmap.md) are outside first-release acceptance.
+
 ## Annotations and privacy
 
 - Support article, section and selection notes. Use subtle highlights and dismissible popovers.

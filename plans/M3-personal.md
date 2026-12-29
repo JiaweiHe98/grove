@@ -2,6 +2,8 @@
 
 Use [the roadmap](../docs/12-implementation-roadmap.md) and [acceptance matrix](../docs/13-acceptance-criteria.md). Before starting each task, record affected contracts, exclusions, failure cases, expected results and how to restore the last verified state. Apply the [completion criteria](../docs/development/workflow.md).
 
+M3-02 covers colored selection Bookmarks and filtered note reads. M3-03 repeats the ten shared tools and verifies both private views. M3-04 checks real archive outcomes, protection and retries.
+
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
 | M3-01 | TODO | M1-04 | Verify stable identity contracts and implement `grove bind` and `grove start` with loopback binding | F10/F11 identity, invalid origins, rebinding and recovery |
