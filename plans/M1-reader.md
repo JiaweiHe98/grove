@@ -6,8 +6,8 @@ M1-01 models scoped preview and citation targets. M1-02 and M1-03 reserve stable
 
 | ID | State | Requires | Deliverable | Exit evidence |
 |---|---|---|---|---|
-| M1-01 | READY | M0-10 | Prepare scope-aware page models and shared coordinates | F01 subset, empty library, optional feature, selected members and subpaths |
-| M1-02 | TODO | M1-01 | Implement a minimal static `grove build` and shared shell, home, category, article and list routes | V01/V07 across widths, themes, long titles and first-screen related topics |
+| M1-01 | DONE | M0-10 | Prepare scope-aware page models and shared coordinates | F01 subset, empty library, optional feature, selected members and subpaths |
+| M1-02 | READY | M1-01 | Implement a minimal static `grove build` and shared shell, home, category, article and list routes | V01/V07 across widths, themes, long titles and first-screen related topics |
 | M1-03 | TODO | M1-02 | Separate navigation intents and retain the reading point | V04/V06 first readable frames, delayed content and history under D08–D10 |
 | M1-04 | TODO | M1-02, M1-03 | Review the first static candidates with the user | V01/V04/V06 evidence and user approval limited to implemented views. Exclude Notes |
 

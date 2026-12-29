@@ -8,6 +8,7 @@
 
 ### Development
 
+- Complete M1-01: add zero-dependency `core/site-model.ts` and `core/targets.ts` (scope-aware page models, 256-bucket SHA-256 discovery shards, D18/D20 group selection, RT-02 citation escaping/fallback), `content/` module (Zod v4 schemas, single unified/remark/rehype/sanitize AST pipeline with `data-grove-ignore` Unicode coordinates and intrinsic SVG/PNG dimensions, realpath-contained loader, `layoutDigest` for move-only `buildId` invalidation), pinned M1 dependencies (`astro@7.5.3`, `@astrojs/markdown-remark@7.4.0`, `zod@4.6.7`, unified/remark/rehype, `yaml`), and `tests/m1-01-site-model.test.ts` (19/19 files / 133/133 tests on Node v26.13.1 and v24.24.0).
 - Complete M0-10: record M0 feasibility review, selected strategies (ADR 0002/0003/0004), measured 1k/10k benchmarks, open gaps and rollback notes; close M0 and mark M1-01 READY awaiting explicit authorization.
 - Complete M0-09: add deterministic 1,000/10,000 synthetic load generator, strict D39 validator, `pnpm probe:scale`, ADR 0003 256-bucket `previews/` and `block-map/` sharding with clean-vs-incremental parity (10,515 files, 0 mismatches), and explicit probe caveats; document M0 test suites in `tests/AGENTS.md`.
 - Complete M0-08: add Playwright Chromium and WebKit frame-by-frame motion harness in `tests/motion-harness/` enforcing `<= 1 CSS px` peak displacement, `MISSING_FRAME` continuity and `50 ms` gap detection (verified via injected 24 px jump-and-return and real ~120 ms long-task drops), and serialize `test:browser` with `--no-file-parallelism`.

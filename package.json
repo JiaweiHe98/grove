@@ -7,18 +7,33 @@
     "node": "^24.24.0 || ^26.13.1"
   },
   "scripts": {
-    "format": "prettier --write package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes core tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json tests/core-contracts tests/search-feasibility tests/privacy-sim tests/motion-harness tests/scale-probe",
-    "format:check": "prettier --check package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes core tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json tests/core-contracts tests/search-feasibility tests/privacy-sim tests/motion-harness tests/scale-probe",
-    "lint": "eslint core tooling eslint.config.js tests",
+    "format": "prettier --write package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes core content tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json tests/core-contracts tests/search-feasibility tests/privacy-sim tests/motion-harness tests/scale-probe tests/m1-01-site-model.test.ts",
+    "format:check": "prettier --check package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes core content tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json tests/core-contracts tests/search-feasibility tests/privacy-sim tests/motion-harness tests/scale-probe tests/m1-01-site-model.test.ts",
+    "lint": "eslint core content tooling eslint.config.js tests",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.browser.json --noEmit",
-    "test": "vitest run --exclude '**/*.browser.test.ts' core tooling tests",
+    "test": "vitest run --exclude '**/*.browser.test.ts' core content tooling tests",
     "test:browser": "vitest run --no-file-parallelism tests/search-feasibility/pagefind.browser.test.ts tests/search-feasibility/m0-06-filters-and-landing.browser.test.ts tests/motion-harness/motion.browser.test.ts",
     "probe:scale": "node tests/scale-probe/run-scale-probe.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "astro": "7.5.3",
+    "rehype-raw": "7.0.0",
+    "rehype-sanitize": "6.0.0",
+    "rehype-stringify": "10.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "unified": "11.0.5",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
+    "@types/hast": "3.0.5",
+    "@types/mdast": "4.0.4",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "pagefind": "1.6.0",

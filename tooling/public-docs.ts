@@ -46,6 +46,7 @@ const mappedFiles = new Set(
     ".github/workflows/verify.yml",
     "prototypes/index.html",
     "core/index.ts",
+    "content/index.ts",
     "tests/fixture-smoke.test.ts",
     "tests/fixtures/generate-libraries.ts",
     "tests/fixtures/manifests/libraries-manifest.json",

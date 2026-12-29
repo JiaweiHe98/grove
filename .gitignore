@@ -38,3 +38,6 @@
 /.pnpm-debug.log
 *.tsbuildinfo
 /visual-runs/
+/build/astro/.astro/
+.grove-build-*
+
