@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import type { BreadcrumbItem } from "../../../../core/index.js";
 import { buildHeadBootstrapScript } from "../../../../reader/index.js";
+import "katex/dist/katex.min.css";
 import "../../../../reader/styles/tokens.css";
 import "../../../../reader/styles/shell.css";
 import { siteModel } from "../lib/site-data.js";
@@ -37,6 +38,24 @@ const headBootstrap = buildHeadBootstrapScript();
 const favicon =
   "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23286247%22/%3E%3Cpath%20fill%3D%22%23f7f7ed%22%20d%3D%22M11%2025%2020%205l9%2020Z%22/%3E%3Cpath%20fill%3D%22%23b9dfbe%22%20stroke%3D%22%23286247%22%20stroke-width%3D%222%22%20d%3D%22M2%2026%2010%209l8%2017Z%22/%3E%3C/svg%3E";
 const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
+const facetTagSet = new Set<string>();
+const facetDirSet = new Set<string>();
+const facetLangSet = new Set<string>();
+for (const art of siteModel.articles) {
+  for (const tag of art.tags) facetTagSet.add(tag);
+  facetLangSet.add(art.language);
+  if (art.categoryPath) {
+    const parts = art.categoryPath.split("/").filter(Boolean);
+    for (let i = 0; i < parts.length; i++) {
+      facetDirSet.add(parts.slice(0, i + 1).join("/"));
+    }
+  }
+}
+const searchFacetsJson = JSON.stringify({
+  tags: [...facetTagSet].sort(),
+  directories: [...facetDirSet].sort(),
+  languages: [...facetLangSet].sort(),
+});
 ---
 
 <!doctype html>
@@ -65,6 +84,7 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
     <aside
       id="grove-sidebar"
       aria-label="Library navigation"
+      data-pagefind-ignore="true"
       transition:persist="grove-sidebar"
     >
       <a href={homeUrl} class="grove-brand" data-grove-intent="ordinary">
@@ -194,7 +214,11 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
       <script is:inline type="application/json" id="grove-random-pool" set:html={randomPoolJson} />
     </aside>
 
-    <header id="grove-header" transition:persist="grove-header">
+    <header
+      id="grove-header"
+      data-pagefind-ignore="true"
+      transition:persist="grove-header"
+    >
       <div class="grove-header-left">
         <button
           type="button"
@@ -246,6 +270,19 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
           class="grove-article-actions"
           hidden={routeKind !== "article"}
         >
+          <button
+            type="button"
+            id="grove-find-trigger"
+            class="grove-icon-btn"
+            aria-label="Find in article"
+            aria-expanded="false"
+            aria-controls="grove-find-bar"
+            title="Find in article"
+          >
+            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5L21 21M8 10.5h5" />
+            </svg>
+          </button>
           <button
             type="button"
             id="grove-favorite-toggle"
@@ -310,6 +347,7 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
           id="grove-storage-banner"
           class="grove-storage-banner"
           role="status"
+          data-pagefind-ignore="true"
           hidden
         >
           <span>
@@ -320,6 +358,7 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
           id="grove-notice-banner"
           class="grove-notice-banner"
           role="status"
+          data-pagefind-ignore="true"
           hidden
         >
           <span id="grove-notice-text"></span>
@@ -329,14 +368,68 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
     </div>
 
     <div
+      id="grove-find-bar"
+      class="grove-find-bar"
+      role="search"
+      aria-label="Find in article"
+      data-pagefind-ignore="true"
+      hidden
+    >
+      <input
+        type="search"
+        id="grove-find-input"
+        class="grove-find-input"
+        aria-label="Find text in current article"
+        placeholder="Find in article…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <span id="grove-find-count" class="grove-find-count" aria-live="polite">0 / 0</span>
+      <button
+        type="button"
+        id="grove-find-prev"
+        class="grove-icon-btn grove-find-btn"
+        aria-label="Previous match"
+        title="Previous match"
+      >
+        <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="grove-find-next"
+        class="grove-icon-btn grove-find-btn"
+        aria-label="Next match"
+        title="Next match"
+      >
+        <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="grove-find-close"
+        class="grove-icon-btn grove-find-btn"
+        aria-label="Close Find in article"
+        title="Close (Esc)"
+      >
+        <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l14 14M5 19L19 5" />
+        </svg>
+      </button>
+    </div>
+
+    <div
       id="grove-search-modal"
       class="grove-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="grove-search-modal-title"
+      data-pagefind-ignore="true"
       hidden
     >
-      <div class="grove-modal-panel">
+      <div class="grove-modal-panel grove-search-panel">
         <div class="grove-modal-header">
           <h2 id="grove-search-modal-title" class="grove-modal-title">Search {siteModel.config.name}</h2>
           <button
@@ -350,15 +443,94 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
             </svg>
           </button>
         </div>
+
         <input
           type="search"
-          class="grove-modal-input"
+          id="grove-search-input"
+          class="grove-modal-input grove-search-input"
           aria-label="Search query"
-          placeholder="Full-text search index connects in M2…"
+          aria-controls="grove-search-results"
+          aria-autocomplete="list"
+          placeholder="Search titles, headings, body, and aliases…"
+          autocomplete="off"
+          spellcheck="false"
         />
-        <p style="margin: 0; font-size: 13px; color: var(--grove-muted);">
-          Static reading skeleton preview. Use the category tree or direct links to browse articles. Press <kbd>Esc</kbd> to return.
-        </p>
+
+        <div class="grove-search-toolbar">
+          <div class="grove-search-mode-group" role="group" aria-label="Search scope">
+            <button
+              type="button"
+              id="grove-search-mode-default"
+              class="grove-search-mode-btn is-active"
+              data-grove-search-mode="default"
+              aria-pressed="true"
+            >
+              Full text
+            </button>
+            <button
+              type="button"
+              id="grove-search-mode-title"
+              class="grove-search-mode-btn"
+              data-grove-search-mode="title-only"
+              aria-pressed="false"
+            >
+              Title only
+            </button>
+          </div>
+
+          <div class="grove-search-toolbar-right">
+            <button
+              type="button"
+              id="grove-search-filters-toggle"
+              class="grove-search-filter-toggle"
+              aria-expanded="false"
+              aria-controls="grove-search-filters-panel"
+            >
+              Filters
+            </button>
+            <button
+              type="button"
+              id="grove-search-clear-filters"
+              class="grove-search-clear-btn"
+              hidden
+            >
+              Clear filters
+            </button>
+          </div>
+        </div>
+
+        <div id="grove-search-filters-panel" class="grove-search-filters-panel" hidden>
+          <div id="grove-search-facets-mount" class="grove-search-facets-mount"></div>
+        </div>
+
+        <div
+          id="grove-search-status"
+          class="grove-search-status"
+          role="status"
+          aria-live="polite"
+          data-search-state="idle"
+        >
+          Search covers approved articles and aliases in this scope.
+        </div>
+
+        <div id="grove-search-zero-actions" class="grove-search-zero-actions" hidden>
+          <button type="button" id="grove-search-zero-clear" class="grove-subtle-action">
+            Clear filters
+          </button>
+        </div>
+
+        <div
+          id="grove-search-results"
+          class="grove-search-results"
+          role="listbox"
+          aria-label="Search results"
+        ></div>
+
+        <div class="grove-search-footer">
+          <span><kbd>↑↓</kbd> Navigate</span>
+          <span><kbd>Enter</kbd> Open</span>
+          <span><kbd>Esc</kbd> Close</span>
+        </div>
       </div>
     </div>
 
@@ -368,6 +540,7 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
       role="dialog"
       aria-modal="true"
       aria-labelledby="grove-shortcuts-modal-title"
+      data-pagefind-ignore="true"
       hidden
     >
       <div class="grove-modal-panel">
@@ -391,12 +564,24 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
               <td>Open Search</td>
             </tr>
             <tr>
+              <td><kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>Enter</kbd></td>
+              <td>Move through and open Search results</td>
+            </tr>
+            <tr>
+              <td>Find button (article bar)</td>
+              <td>Open Find in article</td>
+            </tr>
+            <tr>
+              <td><kbd>⌘F</kbd> / <kbd>Ctrl+F</kbd></td>
+              <td>Browser Find (preserved)</td>
+            </tr>
+            <tr>
               <td><kbd>?</kbd></td>
               <td>Show keyboard shortcuts</td>
             </tr>
             <tr>
               <td><kbd>Esc</kbd></td>
-              <td>Close active overlay or drawer</td>
+              <td>Close active overlay, Find bar, or drawer</td>
             </tr>
           </tbody>
         </table>
@@ -409,8 +594,11 @@ const randomPoolJson = JSON.stringify(siteModel.tree.randomPoolIds);
       role="region"
       aria-label="Link preview"
       aria-live="polite"
+      data-pagefind-ignore="true"
       hidden
     ></div>
+
+    <script is:inline type="application/json" id="grove-search-facets" set:html={searchFacetsJson} />
 
     <script>
       import { bootStaticReader } from "../../../../reader/index.js";

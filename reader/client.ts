@@ -24,6 +24,9 @@ import {
   type ArticleReadingRecord,
   type ReadingAnchorPoint,
 } from "./reading-state.js";
+import { bindCopyAndFootnotes } from "./copy-and-footnotes.js";
+import { bindLocalFindUi } from "./local-find-ui.js";
+import { bindSearchUi } from "./search-ui.js";
 import { createScopedStaticStore, type ScopedStaticStore } from "./storage.js";
 
 interface CatalogEntry {
@@ -467,6 +470,31 @@ function collectAvailableHeadingAnchors(): string[] {
   );
 }
 
+function collectAllBlockIds(): string[] {
+  const article = document.querySelector<HTMLElement>("article.grove-article");
+  if (!article) return [];
+  const ids: string[] = [];
+  article.querySelectorAll<HTMLElement>("[data-block-id]").forEach((el) => {
+    const id = el.getAttribute("data-block-id");
+    if (id) ids.push(id);
+  });
+  return ids;
+}
+
+function findArticleTargetElement(anchorOrBlockId: string): HTMLElement | null {
+  const byId = document.getElementById(anchorOrBlockId);
+  if (byId) return byId;
+  const article = document.querySelector<HTMLElement>("article.grove-article");
+  if (!article) return null;
+  const candidates = article.querySelectorAll<HTMLElement>("[data-block-id]");
+  for (const el of candidates) {
+    if (el.getAttribute("data-block-id") === anchorOrBlockId) {
+      return el;
+    }
+  }
+  return null;
+}
+
 function findFirstVisibleBlock(): {
   readonly el: HTMLElement;
   readonly index: number;
@@ -691,6 +719,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     libraryId: initMeta.libraryId,
     scopeId: initMeta.scopeId,
   });
+  const copyFnController = bindCopyAndFootnotes();
   w.__groveStaticStore = store;
 
   const manifestCache: { value: StaticDiscoveryManifest | null } = {
@@ -709,6 +738,20 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     readonly blockId: string;
     readonly viewportOffsetPx: number;
   } | null = null;
+
+  const runProgrammaticScroll = (fn: () => void): void => {
+    const prevProg = isProgrammaticPositioning;
+    isProgrammaticPositioning = true;
+    readingGestureUntil = 0;
+    try {
+      fn();
+    } finally {
+      isProgrammaticPositioning = prevProg;
+      refreshPinnedAnchor();
+    }
+  };
+
+  const localFindUi = bindLocalFindUi({ runProgrammaticScroll });
 
   const compensatePinnedAnchor = (): void => {
     if (isProgrammaticPositioning || !pinnedAnchor) {
@@ -773,6 +816,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     bodyResizeObserver.observe(body);
   };
 
+  let searchUiRef: ReturnType<typeof bindSearchUi> | null = null;
+
   const captureCurrentVisitSnapshot = (visitIdOverride?: string): void => {
     const visitId = visitIdOverride ?? currentVisitId ?? ensureHistoryVisitId();
     const viewport = document.getElementById("viewport");
@@ -802,6 +847,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
           ? document.activeElement.id
           : null,
       savedAt: new Date().toISOString(),
+      searchState: searchUiRef?.captureSnapshot() ?? null,
     };
     visitStore.set(snap);
   };
@@ -813,7 +859,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       !meta.articleId ||
       !meta.contentVersion ||
       document.hidden ||
-      activeOverlay !== null
+      activeOverlay !== null ||
+      localFindUi.isOpen()
     ) {
       return;
     }
@@ -853,7 +900,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     if (
       meta.routeKind !== "article" ||
       document.hidden ||
-      activeOverlay !== null
+      activeOverlay !== null ||
+      localFindUi.isOpen()
     ) {
       return;
     }
@@ -914,7 +962,9 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         if (viewport) {
           viewport.scrollTop = snapshot.scrollTop;
         }
-        if (snapshot.activeElementId) {
+        if (snapshot.searchState?.open && searchUiRef) {
+          searchUiRef.restoreSnapshot(snapshot.searchState);
+        } else if (snapshot.activeElementId) {
           document.getElementById(snapshot.activeElementId)?.focus({
             preventScroll: true,
           });
@@ -956,18 +1006,24 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
 
       if (intent === "explicit" && hash) {
         const available = collectAvailableHeadingAnchors();
+        const availableBlockIds = collectAllBlockIds();
         const mappings = readJsonScript<SectionMappingEntry[]>(
           document,
           "grove-section-mappings",
           [],
         );
-        const target = resolveFragmentTarget(hash, available, mappings);
+        const target = resolveFragmentTarget(
+          hash,
+          available,
+          mappings,
+          availableBlockIds,
+        );
         if (target.status === "missing") {
           showNotice(target.notice);
           if (viewport) viewport.scrollTop = 0;
           return;
         }
-        const targetEl = document.getElementById(target.targetAnchor);
+        const targetEl = findArticleTargetElement(target.targetAnchor);
         if (targetEl) {
           expandEnclosingDetails(targetEl);
           scrollBlockToOffset(targetEl, HEADER_CLEARANCE_PX);
@@ -999,11 +1055,17 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     const el = document.getElementById(modalId);
     if (!el) return;
     if (activeOverlay && activeOverlay.el !== el) {
+      const prevId = activeOverlay.el.id;
       activeOverlay.el.hidden = true;
+      if (prevId === "grove-search-modal") searchUiRef?.onOverlayClosed();
     }
     el.hidden = false;
     activeOverlay = { el, trigger };
     readingGestureUntil = 0;
+    if (modalId === "grove-search-modal") {
+      if (localFindUi.isOpen()) localFindUi.close();
+      searchUiRef?.onOverlayOpened();
+    }
     hooks?.onOverlayToggle?.(true);
     const focusTarget =
       el.querySelector<HTMLElement>(
@@ -1012,14 +1074,33 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
     focusTarget.focus({ preventScroll: true });
   };
 
-  const closeOverlay = (): void => {
+  const closeOverlay = (restoreFocus = true): void => {
     if (!activeOverlay) return;
     const { el, trigger } = activeOverlay;
     el.hidden = true;
     activeOverlay = null;
+    if (el.id === "grove-search-modal") {
+      searchUiRef?.onOverlayClosed();
+    }
     hooks?.onOverlayToggle?.(false);
-    trigger?.focus({ preventScroll: true });
+    if (restoreFocus) {
+      trigger?.focus({ preventScroll: true });
+    }
   };
+
+  const searchUi = bindSearchUi({
+    isSearchModalOpen: () => activeOverlay?.el.id === "grove-search-modal",
+    openSearchModal: () => {
+      openOverlay(
+        "grove-search-modal",
+        document.getElementById("grove-search-trigger"),
+      );
+    },
+    onBeforeResultNavigate: () => {
+      captureCurrentVisitSnapshot(currentVisitId ?? undefined);
+    },
+  });
+  searchUiRef = searchUi;
 
   const ensureManifest = async (
     signal: AbortSignal,
@@ -1230,8 +1311,10 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       const attr = anchor.getAttribute("data-grove-intent");
       const hrefUrl = new URL(anchor.href, window.location.origin);
       if (hrefUrl.origin !== window.location.origin) return;
-      // Same-page fragment jump handled cleanly by single positioning owner.
+      // Same-page fragment jump handled cleanly by single positioning owner
+      // (leave footnote preview triggers to RT-07 copy-and-footnotes controller).
       if (
+        !anchor.hasAttribute("data-grove-footnote-ref") &&
         hrefUrl.pathname === window.location.pathname &&
         hrefUrl.hash &&
         hrefUrl.hash.length > 1
@@ -1239,6 +1322,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         event.preventDefault();
         event.stopPropagation();
         captureCurrentVisitSnapshot(currentVisitId ?? undefined);
+        closeOverlay(false);
+        localFindUi.clearOnNavigate();
         const nextId = newVisitId();
         history.pushState(
           {
@@ -1455,7 +1540,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.isComposing) return;
+    if (event.isComposing || event.keyCode === 229) return;
 
     if (
       [
@@ -1468,7 +1553,8 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         "End",
       ].includes(event.key) &&
       !isEditableElement(document.activeElement) &&
-      !activeOverlay
+      !activeOverlay &&
+      !localFindUi.isOpen()
     ) {
       markActiveReadingGesture();
     }
@@ -1477,6 +1563,11 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
       if (activeOverlay) {
         event.preventDefault();
         closeOverlay();
+        return;
+      }
+      if (localFindUi.isOpen()) {
+        event.preventDefault();
+        localFindUi.close();
         return;
       }
       if (document.documentElement.classList.contains("grove-drawer-open")) {
@@ -1538,8 +1629,10 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
   });
 
   document.addEventListener("astro:before-swap", (event) => {
-    closeOverlay();
+    closeOverlay(false);
     closeDrawer();
+    localFindUi.clearOnNavigate();
+    copyFnController.dismissAll();
     const statusBox = document.getElementById("grove-preview-status");
     if (statusBox) statusBox.hidden = true;
     const swapEvent = event as Event & { newDocument?: Document };
@@ -1553,6 +1646,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         nextMeta.buildId !== currentMeta.buildId
       ) {
         event.preventDefault();
+        searchUi.resetForGenerationChange();
         window.location.assign(incomingDoc.URL);
         return;
       }

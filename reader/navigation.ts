@@ -45,13 +45,15 @@ export type FragmentResolutionResult =
     };
 
 /**
- * Resolves an explicit fragment target against verified heading anchors and
- * explicit `sectionMappings` (D25). Never guesses targets by ordinal.
+ * Resolves an explicit fragment target against verified heading anchors,
+ * explicit `sectionMappings` (D25), and build-local block IDs (`#blk-xxxx`).
+ * Never guesses targets by ordinal.
  */
 export function resolveFragmentTarget(
   rawFragment: string,
   availableAnchors: readonly string[],
   sectionMappings: readonly SectionMappingEntry[],
+  availableBlockIds?: readonly string[],
 ): FragmentResolutionResult {
   let decoded = rawFragment.replace(/^#/, "").trim();
   try {
@@ -73,12 +75,23 @@ export function resolveFragmentTarget(
   if (availableAnchors.includes(decoded)) {
     return { status: "exact", targetAnchor: decoded, notice: null };
   }
+  if (availableBlockIds && availableBlockIds.includes(decoded)) {
+    return { status: "exact", targetAnchor: decoded, notice: null };
+  }
   const mapping = sectionMappings.find((m) => m.oldFragment === decoded);
   if (mapping && availableAnchors.includes(mapping.newFragment)) {
     return {
       status: "mapped",
       targetAnchor: mapping.newFragment,
       notice: null,
+    };
+  }
+  if (decoded.startsWith("blk-")) {
+    return {
+      status: "missing",
+      targetAnchor: null,
+      notice:
+        "Target block is unavailable after an update. Opened the article at the top.",
     };
   }
   return {

@@ -1,16 +1,21 @@
 import { randomBytes } from "node:crypto";
 import {
+  closeSync,
   copyFileSync,
   existsSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
   rmSync,
   statSync,
+  unlinkSync,
   writeFileSync,
+  writeSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as astroBuild } from "astro";
@@ -19,13 +24,16 @@ import {
   GroveError,
   canonicalJson,
   normalizeBasePath,
+  sha256Hex,
   type PublicationScopeMode,
   type SiteModel,
 } from "../core/index.js";
 import {
   buildScopedSiteModel,
+  checkKnowledgeLibrary,
   loadKnowledgeLibrary,
 } from "../content/index.js";
+import { buildPagefindIndex } from "../search/index.js";
 
 export const BUILD_MARKER_FILE = ".grove-build-marker.json";
 
@@ -46,10 +54,13 @@ export interface BuildStaticSiteResult {
   readonly basePath: string;
   readonly mode: PublicationScopeMode;
   readonly articleCount: number;
+  readonly retiredCount: number;
   readonly categoryCount: number;
   readonly previewBucketCount: number;
   readonly blockMapBucketCount: number;
   readonly copiedAssetCount: number;
+  readonly searchIndexedCount: number;
+  readonly searchIndexBytes: number;
 }
 
 export interface OutputHygieneReport {
@@ -290,6 +301,64 @@ function atomicSwapDirectory(stagingDir: string, outDir: string): void {
   }
 }
 
+async function withAstroBuildLock<T>(fn: () => Promise<T>): Promise<T> {
+  const lockKey = sha256Hex(resolve(process.cwd())).slice(0, 12);
+  const lockPath = join(tmpdir(), `grove-astro-build-${lockKey}.lock`);
+  const deadline = Date.now() + 120_000;
+  let fd: number | null = null;
+
+  while (fd === null) {
+    try {
+      fd = openSync(lockPath, "wx");
+      writeSync(fd, JSON.stringify({ pid: process.pid, at: Date.now() }));
+      closeSync(fd);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== "EEXIST") throw err;
+      try {
+        const raw = JSON.parse(readFileSync(lockPath, "utf8")) as {
+          pid?: number;
+          at?: number;
+        };
+        let pidAlive = false;
+        if (typeof raw.pid === "number" && raw.pid > 0) {
+          try {
+            process.kill(raw.pid, 0);
+            pidAlive = true;
+          } catch {
+            pidAlive = false;
+          }
+        }
+        if (
+          !pidAlive ||
+          (typeof raw.at === "number" && Date.now() - raw.at > 120_000)
+        ) {
+          unlinkSync(lockPath);
+          continue;
+        }
+      } catch {
+        // Lock disappeared or is mid-write; retry briefly.
+      }
+      if (Date.now() >= deadline) {
+        throw new Error("Timed out waiting for concurrent Astro build lock", {
+          cause: err,
+        });
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  }
+
+  try {
+    return await fn();
+  } finally {
+    try {
+      unlinkSync(lockPath);
+    } catch {
+      // Ignore already-removed lock.
+    }
+  }
+}
+
 /**
  * Generates a complete, backend-free static Grove site in an isolated staging
  * directory, verifies zero personal/path leakage, and atomically swaps it into
@@ -299,6 +368,20 @@ export async function buildStaticSite(
   options: BuildStaticSiteOptions,
 ): Promise<BuildStaticSiteResult> {
   process.env["ASTRO_TELEMETRY_DISABLED"] = "1";
+
+  // Enforce full offline published validation before touching or staging output.
+  const check = checkKnowledgeLibrary({
+    libraryDir: options.libraryDir,
+    scope: "published",
+  });
+  if (!check.ok) {
+    const first = check.blockers[0]!;
+    throw new GroveError(
+      first.code,
+      first.message,
+      first.path !== undefined ? { field: first.path } : undefined,
+    );
+  }
 
   const library = loadKnowledgeLibrary(options.libraryDir);
   const normalizedBase = normalizeBasePath(options.basePath);
@@ -327,24 +410,48 @@ export async function buildStaticSite(
   );
 
   try {
-    await astroBuild({
-      configFile: false,
-      root: astroRoot,
-      outDir: stagingDir,
-      cacheDir,
-      base: normalizedBase || "/",
-      trailingSlash: "always",
-      output: "static",
-      build: { format: "directory" },
-      devToolbar: { enabled: false },
-      logLevel: "silent",
-      vite: {
-        plugins: [siteModelVirtualPlugin(siteModel)],
+    await withAstroBuildLock(() =>
+      astroBuild({
+        configFile: false,
+        root: astroRoot,
+        outDir: stagingDir,
+        cacheDir,
+        base: normalizedBase || "/",
+        trailingSlash: "always",
+        output: "static",
+        build: { format: "directory" },
+        devToolbar: { enabled: false },
         logLevel: "silent",
-      },
-    });
+        vite: {
+          plugins: [siteModelVirtualPlugin(siteModel)],
+          logLevel: "silent",
+        },
+      }),
+    );
 
     writeDiscoveryAssets(siteModel, library.realRootDir, stagingDir);
+
+    const searchIndex = await buildPagefindIndex({
+      stagingDir,
+      basePath: normalizedBase,
+      articles: siteModel.articles.map((a) => ({
+        articleId: a.articleId,
+        route: a.route,
+      })),
+    });
+
+    const assetPrefix = `${normalizedBase}/_grove`;
+    const manifestWithSearch = {
+      ...siteModel.manifest,
+      assets: {
+        ...siteModel.manifest.assets,
+        pagefindPrefix: `${assetPrefix}/pagefind/`,
+      },
+    };
+    writeFileSync(
+      join(stagingDir, "_grove", "manifest.json"),
+      canonicalJson(manifestWithSearch) + "\n",
+    );
 
     writeFileSync(
       join(stagingDir, BUILD_MARKER_FILE),
@@ -385,10 +492,13 @@ export async function buildStaticSite(
       basePath: normalizedBase,
       mode,
       articleCount: siteModel.articles.length,
+      retiredCount: siteModel.retiredNotices.length,
       categoryCount: siteModel.categories.length,
       previewBucketCount: siteModel.manifest.assets.previewBuckets.length,
       blockMapBucketCount: siteModel.manifest.assets.blockMapBuckets.length,
       copiedAssetCount: siteModel.assetsToCopy.length,
+      searchIndexedCount: searchIndex.indexedArticleCount,
+      searchIndexBytes: searchIndex.totalBytes,
     };
   } finally {
     if (existsSync(stagingDir)) {

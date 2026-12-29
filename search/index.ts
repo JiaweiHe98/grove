@@ -1,0 +1,30 @@
+export {
+  buildPagefindIndex,
+  prepareArticleHtmlForPagefind,
+  stripUnusedPagefindUiAssets,
+  type BuildPagefindIndexOptions,
+  type BuildPagefindIndexResult,
+  type PagefindArticleInput,
+} from "./pagefind-indexer.js";
+
+export {
+  articleMatchesFilters,
+  directoryPrefixesFromPath,
+  extractArticleIdFromUrl,
+  hasActiveSearchFilters,
+  normalizeExact,
+  normalizeFolded,
+  rankSearchResults,
+  segmentCjkQuery,
+  toPagefindFilters,
+  type AccentTier,
+  type ExpectedSearchContext,
+  type MatchTier,
+  type RawCandidatePage,
+  type SearchDiscardReason,
+  type SearchFacets,
+  type SearchFilters,
+  type SearchHit,
+  type SearchMode,
+  type SearchResponse,
+} from "./adapter.js";

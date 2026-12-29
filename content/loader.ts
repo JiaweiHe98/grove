@@ -36,9 +36,11 @@ import {
   ChangeBatchRecordSchema,
   IdentitiesRecordSchema,
   TranslationsRecordSchema,
+  parseExceptionRecord,
   parseFrontmatter,
   parseKnowledgeConfig,
   type ChangeBatchRecord,
+  type ExceptionRecord,
   type IdentitiesRecord,
   type TranslationsRecord,
   type ValidatedFrontmatter,
@@ -72,6 +74,7 @@ export interface LoadedKnowledgeLibrary {
   readonly identities: IdentitiesRecord | null;
   readonly translations: TranslationsRecord | null;
   readonly changeBatches: readonly ChangeBatchRecord[];
+  readonly exceptionsByArticleId: ReadonlyMap<string, ExceptionRecord>;
   readonly assetByRelativePath: ReadonlyMap<string, LoadedAssetFile>;
   readonly sectionMappingsByArticleId: ReadonlyMap<
     string,
@@ -113,7 +116,7 @@ function assertContainedRealPath(
   return realTarget;
 }
 
-function parseImageDimensions(
+export function parseImageDimensions(
   bytes: Buffer,
   relativePath: string,
 ): { readonly width?: number; readonly height?: number } {
@@ -171,7 +174,7 @@ function parseImageDimensions(
   return {};
 }
 
-function splitFrontmatter(
+export function splitFrontmatter(
   rawText: string,
   sourcePath: string,
 ): { readonly data: unknown; readonly body: string } {
@@ -385,6 +388,21 @@ export function loadKnowledgeLibrary(
     }
   }
 
+  // Read optional reading-budget / uncalibrated-language exceptions.
+  const exceptionsByArticleId = new Map<string, ExceptionRecord>();
+  const exceptionsDir = join(realRootDir, "records", "exceptions");
+  if (existsSync(exceptionsDir) && statSync(exceptionsDir).isDirectory()) {
+    const files = readdirSync(exceptionsDir)
+      .filter((f) => f.endsWith(".json"))
+      .sort();
+    for (const f of files) {
+      const rel = `records/exceptions/${f}`;
+      const raw = readJsonIfExists(join(exceptionsDir, f), realRootDir);
+      const record = parseExceptionRecord(raw, rel);
+      exceptionsByArticleId.set(record.articleId, record);
+    }
+  }
+
   // Scan ONLY content/.
   const contentDir = join(realRootDir, "content");
   const allContentFiles: string[] = [];
@@ -505,6 +523,7 @@ export function loadKnowledgeLibrary(
     identities,
     translations,
     changeBatches,
+    exceptionsByArticleId,
     assetByRelativePath,
     sectionMappingsByArticleId,
   };

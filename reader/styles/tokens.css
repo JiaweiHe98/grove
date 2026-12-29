@@ -42,6 +42,38 @@ html[data-theme="light"] {
   --grove-font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     monospace;
+
+  /* Shiki syntax tokens calibrated >= 6.0:1 on --grove-code-bg (#f5f6f3) */
+  --grove-shiki-background: var(--grove-code-bg);
+  --grove-shiki-foreground: #2a2d29;
+  --grove-shiki-token-comment: #556055;
+  --grove-shiki-token-string: #1f613f;
+  --grove-shiki-token-string-expression: #1f613f;
+  --grove-shiki-token-constant: #0e5082;
+  --grove-shiki-token-keyword: #9e2438;
+  --grove-shiki-token-function: #5a3299;
+  --grove-shiki-token-parameter: #8a4100;
+  --grove-shiki-token-link: #185b7a;
+  --grove-shiki-token-punctuation: #454c46;
+  --grove-shiki-token-inserted: #1b5e36;
+  --grove-shiki-token-deleted: #991f2a;
+  --grove-shiki-token-changed: #7c4a00;
+  --grove-shiki-ansi-black: #2a2d29;
+  --grove-shiki-ansi-bright-black: #556055;
+  --grove-shiki-ansi-red: #991f2a;
+  --grove-shiki-ansi-bright-red: #9e2438;
+  --grove-shiki-ansi-green: #1b5e36;
+  --grove-shiki-ansi-bright-green: #1f613f;
+  --grove-shiki-ansi-yellow: #7c4a00;
+  --grove-shiki-ansi-bright-yellow: #8a4100;
+  --grove-shiki-ansi-blue: #0e5082;
+  --grove-shiki-ansi-bright-blue: #185b7a;
+  --grove-shiki-ansi-magenta: #5a3299;
+  --grove-shiki-ansi-bright-magenta: #5a3299;
+  --grove-shiki-ansi-cyan: #185b7a;
+  --grove-shiki-ansi-bright-cyan: #0e5082;
+  --grove-shiki-ansi-white: #2a2d29;
+  --grove-shiki-ansi-bright-white: #454c46;
 }
 
 html[data-theme="dark"] {
@@ -65,4 +97,36 @@ html[data-theme="dark"] {
   --grove-warn-border: #b89535;
   --grove-warn-text: #eed38c;
   --grove-shade: rgba(0, 0, 0, 0.56);
+
+  /* Shiki syntax tokens calibrated >= 6.3:1 on --grove-code-bg (#222422) */
+  --grove-shiki-background: var(--grove-code-bg);
+  --grove-shiki-foreground: #e6e6e4;
+  --grove-shiki-token-comment: #9ca89e;
+  --grove-shiki-token-string: #88d4a6;
+  --grove-shiki-token-string-expression: #88d4a6;
+  --grove-shiki-token-constant: #8bc4f9;
+  --grove-shiki-token-keyword: #f797a3;
+  --grove-shiki-token-function: #cba9f7;
+  --grove-shiki-token-parameter: #f5ba7a;
+  --grove-shiki-token-link: #7fd1e8;
+  --grove-shiki-token-punctuation: #c4cbc5;
+  --grove-shiki-token-inserted: #88d4a6;
+  --grove-shiki-token-deleted: #f797a3;
+  --grove-shiki-token-changed: #f5ba7a;
+  --grove-shiki-ansi-black: #c4cbc5;
+  --grove-shiki-ansi-bright-black: #9ca89e;
+  --grove-shiki-ansi-red: #f797a3;
+  --grove-shiki-ansi-bright-red: #f797a3;
+  --grove-shiki-ansi-green: #88d4a6;
+  --grove-shiki-ansi-bright-green: #88d4a6;
+  --grove-shiki-ansi-yellow: #f5ba7a;
+  --grove-shiki-ansi-bright-yellow: #f5ba7a;
+  --grove-shiki-ansi-blue: #8bc4f9;
+  --grove-shiki-ansi-bright-blue: #7fd1e8;
+  --grove-shiki-ansi-magenta: #cba9f7;
+  --grove-shiki-ansi-bright-magenta: #cba9f7;
+  --grove-shiki-ansi-cyan: #7fd1e8;
+  --grove-shiki-ansi-bright-cyan: #8bc4f9;
+  --grove-shiki-ansi-white: #e6e6e4;
+  --grove-shiki-ansi-bright-white: #f3f5f2;
 }

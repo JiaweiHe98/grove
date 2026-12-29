@@ -22,11 +22,23 @@ import {
   type MathBlockVersionEntry,
   type ReadingParameters,
 } from "../core/index.js";
+import {
+  calculateReadingSeconds,
+  isCalibratedLanguage,
+  type ReadingUnitCounts,
+  type ReferenceSectionTiming,
+} from "./reading-budget.js";
+import {
+  highlightCodeToHast,
+  renderKatexMath,
+  renderMermaidDiagram,
+} from "./rich-render.js";
 
 export interface ExtractedLinkRef {
   readonly rawHref: string;
   readonly isExternal: boolean;
   readonly isAnchorOnly: boolean;
+  readonly fragment: string | null;
 }
 
 export interface ExtractedAssetRef {
@@ -34,6 +46,11 @@ export interface ExtractedAssetRef {
   readonly alt: string;
   readonly isComplex: boolean;
   readonly blockId: string;
+}
+
+export interface IndexGroupCount {
+  readonly heading: string;
+  readonly count: number;
 }
 
 export interface RenderedMarkdownResult {
@@ -51,6 +68,14 @@ export interface RenderedMarkdownResult {
   readonly readSeconds: number;
   readonly isUncalibratedLanguage: boolean;
   readonly canonicalBodyText: string;
+  readonly ordinaryFigures: number;
+  readonly complexFigureCount: number;
+  readonly codeNonBlankLines: number;
+  readonly displayMathCount: number;
+  readonly indexGroupEntryCounts: readonly IndexGroupCount[];
+  readonly referenceSections: readonly ReferenceSectionTiming[];
+  readonly glossaryEntryCount: number;
+  readonly faqEntryCount: number;
 }
 
 export interface MarkdownRenderContext {
@@ -70,8 +95,6 @@ export interface MarkdownRenderContext {
   };
 }
 
-const CALIBRATED_LANGS = new Set(["zh", "en", "fr"]);
-
 const SANITIZE_SCHEMA = {
   ...defaultSchema,
   tagNames: [
@@ -89,6 +112,9 @@ const SANITIZE_SCHEMA = {
     "kbd",
     "mark",
     "abbr",
+    "dl",
+    "dt",
+    "dd",
   ],
   attributes: {
     ...defaultSchema.attributes,
@@ -202,27 +228,185 @@ function headingSlug(text: string): string {
   return base || "section";
 }
 
-function detectUnsafeRawMarkdown(body: string, sourcePath: string): void {
-  if (/<script\b/i.test(body)) {
+function isEscaped(text: string, index: number): boolean {
+  let backslashes = 0;
+  let cursor = index - 1;
+  while (cursor >= 0 && text[cursor] === "\\") {
+    backslashes += 1;
+    cursor -= 1;
+  }
+  return backslashes % 2 === 1;
+}
+
+/**
+ * Splits a Markdown line into segments separating multi-backtick inline code
+ * spans from regular prose/markup so checks never misfire on code literals.
+ */
+function splitInlineCodeSpans(line: string): Array<{
+  readonly text: string;
+  readonly isCode: boolean;
+}> {
+  const segments: Array<{ text: string; isCode: boolean }> = [];
+  let i = 0;
+  let proseStart = 0;
+
+  while (i < line.length) {
+    if (line[i] === "`" && !isEscaped(line, i)) {
+      let tickLen = 0;
+      const tickStart = i;
+      while (i < line.length && line[i] === "`") {
+        tickLen += 1;
+        i += 1;
+      }
+      const closer = "`".repeat(tickLen);
+      let closeIdx = -1;
+      let search = i;
+      while (search < line.length) {
+        const found = line.indexOf(closer, search);
+        if (found === -1) break;
+        const beforeOk = found === 0 || line[found - 1] !== "`";
+        const afterOk =
+          found + tickLen >= line.length || line[found + tickLen] !== "`";
+        if (beforeOk && afterOk) {
+          closeIdx = found;
+          break;
+        }
+        search = found + 1;
+      }
+      if (closeIdx !== -1) {
+        if (tickStart > proseStart) {
+          segments.push({
+            text: line.slice(proseStart, tickStart),
+            isCode: false,
+          });
+        }
+        segments.push({
+          text: line.slice(tickStart, closeIdx + tickLen),
+          isCode: true,
+        });
+        i = closeIdx + tickLen;
+        proseStart = i;
+        continue;
+      }
+      continue;
+    }
+    i += 1;
+  }
+
+  if (proseStart < line.length) {
+    segments.push({ text: line.slice(proseStart), isCode: false });
+  }
+  return segments;
+}
+
+const FORBIDDEN_RAW_TAG_RE = /<\s*(script|iframe|object|embed|form|style)\b/i;
+const INLINE_HANDLER_RE = /<[^>]+\s+on[a-z]+\s*=/i;
+const UNSAFE_MD_LINK_RE =
+  /\]\(\s*(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/i;
+const UNSAFE_HTML_URL_ATTR_RE =
+  /\b(?:href|src|action|formaction)\s*=\s*["']?\s*(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/i;
+const HOTLINK_MD_IMAGE_RE = /!\[[^\]]*\]\(\s*(?:https?:\/\/|data:)/i;
+const HOTLINK_HTML_IMAGE_RE =
+  /<img\b[^>]*\bsrc\s*=\s*["']?\s*(?:https?:\/\/|data:)/i;
+
+function validateAuthorSpanAttributes(text: string, sourcePath: string): void {
+  const spanRe = /<span\b([^>]*)>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = spanRe.exec(text)) !== null) {
+    const attrText = (match[1] ?? "").trim();
+    if (attrText.length === 0) continue;
+    const attrRe =
+      /([A-Za-z][A-Za-z0-9:_-]*)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
+    let am: RegExpExecArray | null;
+    while ((am = attrRe.exec(attrText)) !== null) {
+      const name = (am[1] ?? "").toLowerCase();
+      if (name !== "lang") {
+        throw new GroveError(
+          GROVE_ERROR_CODES.UNSAFE_CONTENT,
+          `Disallowed attribute '${am[1] ?? name}' on author <span> in ${sourcePath} (only 'lang' is permitted)`,
+          { field: "span" },
+        );
+      }
+    }
+  }
+}
+
+function detectUnsafeFragment(fragment: string, sourcePath: string): void {
+  const tagMatch = FORBIDDEN_RAW_TAG_RE.exec(fragment);
+  if (tagMatch && tagMatch[1]) {
     throw new GroveError(
       GROVE_ERROR_CODES.UNSAFE_CONTENT,
-      `Forbidden <script> tag detected in ${sourcePath}`,
+      `Forbidden <${tagMatch[1].toLowerCase()}> tag detected in ${sourcePath}`,
       { field: "body" },
     );
   }
-  if (/\son[a-z]+\s*=\s*["']?/i.test(body)) {
+  if (INLINE_HANDLER_RE.test(fragment)) {
     throw new GroveError(
       GROVE_ERROR_CODES.UNSAFE_CONTENT,
       `Forbidden inline event handler attribute detected in ${sourcePath}`,
       { field: "body" },
     );
   }
-  if (/\]\(\s*javascript:/i.test(body)) {
+  if (
+    UNSAFE_MD_LINK_RE.test(fragment) ||
+    UNSAFE_HTML_URL_ATTR_RE.test(fragment)
+  ) {
     throw new GroveError(
       GROVE_ERROR_CODES.UNSAFE_CONTENT,
-      `Forbidden javascript: link protocol detected in ${sourcePath}`,
-      { field: "body" },
+      `Forbidden unsafe URL scheme detected in ${sourcePath}`,
+      { field: "link" },
     );
+  }
+  if (
+    HOTLINK_MD_IMAGE_RE.test(fragment) ||
+    HOTLINK_HTML_IMAGE_RE.test(fragment)
+  ) {
+    throw new GroveError(
+      GROVE_ERROR_CODES.UNSAFE_CONTENT,
+      `Forbidden hotlinked or data: image detected in ${sourcePath}`,
+      { field: "image" },
+    );
+  }
+  validateAuthorSpanAttributes(fragment, sourcePath);
+}
+
+/**
+ * Checks author Markdown outside fenced code blocks and inline code spans for
+ * F10-forbidden HTML elements, inline handlers, unsafe URL schemes, hotlinked
+ * images, and disallowed attributes on `<span>`.
+ */
+function detectUnsafeRawMarkdown(body: string, sourcePath: string): void {
+  const normalized = body.replaceAll("\r\n", "\n").replaceAll("\r", "\n");
+  const lines = normalized.split("\n");
+  let inFence = false;
+  let fenceChar = "";
+  let fenceLen = 0;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const fenceMatch = /^(`{3,}|~{3,})/.exec(trimmed);
+    if (fenceMatch && fenceMatch[1] !== undefined) {
+      const ch = fenceMatch[1][0]!;
+      const len = fenceMatch[1].length;
+      if (!inFence) {
+        inFence = true;
+        fenceChar = ch;
+        fenceLen = len;
+        continue;
+      }
+      if (ch === fenceChar && len >= fenceLen) {
+        inFence = false;
+        fenceChar = "";
+        fenceLen = 0;
+        continue;
+      }
+    }
+    if (inFence) continue;
+
+    for (const seg of splitInlineCodeSpans(line)) {
+      if (seg.isCode) continue;
+      detectUnsafeFragment(seg.text, sourcePath);
+    }
   }
 }
 
@@ -233,6 +417,89 @@ interface PreprocessResult {
     { readonly display: boolean; readonly tex: string }
   >;
   readonly footnoteDefs: ReadonlyMap<string, string>;
+}
+
+function parseInlineMathSegment(
+  prose: string,
+  sourcePath: string,
+  register: (tex: string) => string,
+): string {
+  let out = "";
+  let i = 0;
+
+  while (i < prose.length) {
+    const ch = prose[i]!;
+    if (ch === "$" && !isEscaped(prose, i)) {
+      if (prose[i + 1] === "$") {
+        // Inline `$$...$$` on a single line.
+        const endIdx = (() => {
+          let cursor = i + 2;
+          while (cursor < prose.length) {
+            const found = prose.indexOf("$$", cursor);
+            if (found === -1) return -1;
+            if (!isEscaped(prose, found)) return found;
+            cursor = found + 2;
+          }
+          return -1;
+        })();
+        if (endIdx === -1) {
+          throw new GroveError(
+            GROVE_ERROR_CODES.INVALID_MATH,
+            `Unclosed display math delimiter '$$' in ${sourcePath}`,
+            { field: "math" },
+          );
+        }
+        const tex = prose.slice(i + 2, endIdx).trim();
+        if (tex.length === 0) {
+          throw new GroveError(
+            GROVE_ERROR_CODES.INVALID_MATH,
+            `Empty display math delimiter '$$$$' in ${sourcePath}`,
+            { field: "math" },
+          );
+        }
+        const key = register(tex);
+        out += `<span data-grove-math="inline">${key}</span>`;
+        i = endIdx + 2;
+        continue;
+      }
+
+      // Single-dollar inline math `$...$`.
+      let closeIdx = -1;
+      let cursor = i + 1;
+      while (cursor < prose.length) {
+        const found = prose.indexOf("$", cursor);
+        if (found === -1) break;
+        if (!isEscaped(prose, found)) {
+          closeIdx = found;
+          break;
+        }
+        cursor = found + 1;
+      }
+      if (closeIdx === -1) {
+        throw new GroveError(
+          GROVE_ERROR_CODES.INVALID_MATH,
+          `Unclosed inline math delimiter '$' in ${sourcePath}`,
+          { field: "math" },
+        );
+      }
+      const tex = prose.slice(i + 1, closeIdx).trim();
+      if (tex.length === 0) {
+        throw new GroveError(
+          GROVE_ERROR_CODES.INVALID_MATH,
+          `Empty inline math expression '$$' in ${sourcePath}`,
+          { field: "math" },
+        );
+      }
+      const key = register(tex);
+      out += `<span data-grove-math="inline">${key}</span>`;
+      i = closeIdx + 1;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+
+  return out;
 }
 
 /**
@@ -258,6 +525,7 @@ function preprocessMarkdown(
 
   let inFence = false;
   let fenceChar = "";
+  let fenceLen = 0;
   let inDisplayMath = false;
   let mathBuf: string[] = [];
   let mathCounter = 0;
@@ -270,12 +538,15 @@ function preprocessMarkdown(
       const fenceMatch = /^(`{3,}|~{3,})/.exec(trimmed);
       if (fenceMatch && fenceMatch[1] !== undefined) {
         const ch = fenceMatch[1][0]!;
+        const len = fenceMatch[1].length;
         if (!inFence) {
           inFence = true;
           fenceChar = ch;
-        } else if (ch === fenceChar) {
+          fenceLen = len;
+        } else if (ch === fenceChar && len >= fenceLen) {
           inFence = false;
           fenceChar = "";
+          fenceLen = 0;
         }
         outLines.push(line);
         continue;
@@ -293,11 +564,16 @@ function preprocessMarkdown(
         mathBuf = [];
       } else {
         inDisplayMath = false;
+        const tex = mathBuf.join("\n").trim();
+        if (tex.length === 0) {
+          throw new GroveError(
+            GROVE_ERROR_CODES.INVALID_MATH,
+            `Empty display math block in ${sourcePath}`,
+            { field: "math" },
+          );
+        }
         const key = `GROVEMATHDISP${String(mathCounter++)}TOKEN`;
-        mathPlaceholders.set(key, {
-          display: true,
-          tex: mathBuf.join("\n").trim(),
-        });
+        mathPlaceholders.set(key, { display: true, tex });
         outLines.push("", `<div data-grove-math="display">${key}</div>`, "");
       }
       continue;
@@ -307,11 +583,12 @@ function preprocessMarkdown(
       continue;
     }
 
-    // Collect GFM-style footnote definitions `[^id]: text` so we can render
-    // clean previewable footnotes with exact back-link IDs.
+    // Collect GFM-style footnote definitions `[^id]: text` cleanly.
     const fnDefMatch = /^\[\^([a-zA-Z0-9_-]+)\]:\s*(.*)$/.exec(trimmed);
     if (fnDefMatch && fnDefMatch[1] !== undefined) {
-      footnoteDefs.set(fnDefMatch[1], fnDefMatch[2] ?? "");
+      const defBody = fnDefMatch[2] ?? "";
+      detectUnsafeFragment(defBody, sourcePath);
+      footnoteDefs.set(fnDefMatch[1], defBody);
       continue;
     }
 
@@ -320,18 +597,14 @@ function preprocessMarkdown(
       continue;
     }
 
-    // Replace inline `$...$` outside code spans with safe placeholders.
-    const parts = line.split(/(`[^`]*`)/g);
-    const rewritten = parts
-      .map((part, idx) => {
-        if (idx % 2 === 1) return part;
-        return part.replace(/(?<!\\)\$([^$\n]+?)(?<!\\)\$/g, (_m, tex) => {
+    const segments = splitInlineCodeSpans(line);
+    const rewritten = segments
+      .map((seg) => {
+        if (seg.isCode) return seg.text;
+        return parseInlineMathSegment(seg.text, sourcePath, (tex) => {
           const key = `GROVEMATHINL${String(mathCounter++)}TOKEN`;
-          mathPlaceholders.set(key, {
-            display: false,
-            tex: String(tex).trim(),
-          });
-          return `<span data-grove-math="inline">${key}</span>`;
+          mathPlaceholders.set(key, { display: false, tex });
+          return key;
         });
       })
       .join("");
@@ -340,13 +613,12 @@ function preprocessMarkdown(
 
   if (inDisplayMath) {
     throw new GroveError(
-      GROVE_ERROR_CODES.UNSAFE_CONTENT,
+      GROVE_ERROR_CODES.INVALID_MATH,
       `Unclosed display math block in ${sourcePath}`,
-      { field: "body" },
+      { field: "math" },
     );
   }
 
-  // Validate footnote references exist before finishing.
   const joined = outLines.join("\n");
   for (const match of joined.matchAll(/\[\^([a-zA-Z0-9_-]+)\]/g)) {
     const fnId = match[1];
@@ -376,67 +648,6 @@ function countWordsAndHan(text: string): {
 
 function baseLanguage(tag: string): string {
   return tag.trim().toLowerCase().split("-")[0] ?? "en";
-}
-
-function estimateReadingSeconds(input: {
-  readonly language: string;
-  readonly readingParameters: ReadingParameters;
-  readonly proseSegments: readonly {
-    readonly lang: string;
-    readonly text: string;
-  }[];
-  readonly codeBlockEntries: readonly CodeBlockVersionEntry[];
-  readonly mathBlockEntries: readonly MathBlockVersionEntry[];
-  readonly ordinaryFigures: number;
-  readonly complexFigures: number;
-}): { readonly readSeconds: number; readonly isUncalibratedLanguage: boolean } {
-  const primaryBase = baseLanguage(input.language);
-  const isUncalibrated = !CALIBRATED_LANGS.has(primaryBase);
-  if (isUncalibrated) {
-    return { readSeconds: 0, isUncalibratedLanguage: true };
-  }
-
-  const p = input.readingParameters;
-  let zhChars = 0;
-  let enWords = 0;
-  let frWords = 0;
-
-  for (const seg of input.proseSegments) {
-    const counts = countWordsAndHan(seg.text);
-    zhChars += counts.han;
-    const segLang = baseLanguage(seg.lang || primaryBase);
-    if (segLang === "fr") {
-      frWords += counts.nonHanWords;
-    } else {
-      enWords += counts.nonHanWords;
-    }
-  }
-
-  let codeNonBlankLines = 0;
-  for (const cb of input.codeBlockEntries) {
-    if (cb.language.toLowerCase() === "mermaid") continue;
-    for (const line of cb.code.split("\n")) {
-      if (line.trim().length > 0) codeNonBlankLines += 1;
-    }
-  }
-
-  const displayMathCount = input.mathBlockEntries.filter(
-    (m) => m.display,
-  ).length;
-
-  const seconds =
-    (zhChars / p.zhCharsPerMin) * 60 +
-    (enWords / p.enWordsPerMin) * 60 +
-    (frWords / p.frWordsPerMin) * 60 +
-    (codeNonBlankLines / p.codeNonBlankLinesPerMin) * 60 +
-    displayMathCount * p.displayMathSeconds +
-    input.ordinaryFigures * p.ordinaryFigureSeconds +
-    input.complexFigures * p.complexFigureSeconds;
-
-  return {
-    readSeconds: seconds > 0 ? seconds : 0,
-    isUncalibratedLanguage: false,
-  };
 }
 
 function isStandaloneItalicParagraph(node: ElementContent): string | null {
@@ -471,17 +682,62 @@ function escapeHtml(text: string): string {
 }
 
 function stripInlineStyleSafety(style: string): string {
-  // Only permit aspect-ratio set by the trusted engine transform.
   const match = /^aspect-ratio:\s*\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?$/.exec(
     style.trim(),
   );
   return match ? style.trim() : "";
 }
 
+function countAllListItems(listNode: Element): number {
+  let count = 0;
+  for (const child of listNode.children) {
+    if (!isElement(child)) continue;
+    if (child.tagName === "li") {
+      count += 1;
+      for (const nested of child.children) {
+        if (
+          isElement(nested) &&
+          (nested.tagName === "ul" || nested.tagName === "ol")
+        ) {
+          count += countAllListItems(nested);
+        }
+      }
+    } else if (child.tagName === "ul" || child.tagName === "ol") {
+      count += countAllListItems(child);
+    }
+  }
+  return count;
+}
+
+function normalizeTermKey(text: string): string {
+  return text.trim().normalize("NFC").toLowerCase();
+}
+
+function createMutableCounts(): {
+  zhChars: number;
+  enWords: number;
+  frWords: number;
+  codeNonBlankLines: number;
+  displayMathCount: number;
+  ordinaryFigures: number;
+  complexFigures: number;
+} {
+  return {
+    zhChars: 0,
+    enWords: 0,
+    frWords: 0,
+    codeNonBlankLines: 0,
+    displayMathCount: 0,
+    ordinaryFigures: 0,
+    complexFigures: 0,
+  };
+}
+
 /**
  * Renders one Markdown body through a single unified/remark/rehype/sanitize
- * AST pipeline while extracting headings, footnotes, links, assets, reading
- * budgets, and shared Unicode code-point canonical blocks in exact lockstep.
+ * AST pipeline with build-time KaTeX, Shiki CSS-variable highlighting,
+ * sanitized Mermaid diagrams, strict F10 safety rejection, D17/D37 reading
+ * metrics, and shared Unicode code-point canonical blocks in exact lockstep.
  */
 export function renderMarkdownDocument(
   bodyMarkdown: string,
@@ -510,17 +766,66 @@ export function renderMarkdownDocument(
   const mathBlockEntries: MathBlockVersionEntry[] = [];
   const linkRefs: ExtractedLinkRef[] = [];
   const assetRefs: ExtractedAssetRef[] = [];
-  const proseSegments: { readonly lang: string; readonly text: string }[] = [];
-  let ordinaryFigures = 0;
-  let complexFigures = 0;
+  const primaryBase = baseLanguage(ctx.language);
+  const isUncalibratedLanguage = !isCalibratedLanguage(ctx.language);
+
+  const totalCounts = createMutableCounts();
+  let currentRefSection = {
+    label: "Introduction",
+    counts: createMutableCounts(),
+  };
+  const refSectionAccumulators = [currentRefSection];
+
+  const addProse = (
+    lang: string,
+    text: string,
+    includeInSection = true,
+  ): void => {
+    if (!text) return;
+    const { han, nonHanWords } = countWordsAndHan(text);
+    const segLang = baseLanguage(lang || primaryBase);
+    totalCounts.zhChars += han;
+    if (segLang === "fr") totalCounts.frWords += nonHanWords;
+    else totalCounts.enWords += nonHanWords;
+    if (includeInSection) {
+      currentRefSection.counts.zhChars += han;
+      if (segLang === "fr") currentRefSection.counts.frWords += nonHanWords;
+      else currentRefSection.counts.enWords += nonHanWords;
+    }
+  };
+
+  // Track complexFigures matches across BOTH local image src AND Mermaid captions.
+  const complexMatchCounts = new Map<string, number>();
+  for (const entry of ctx.complexFigures) {
+    complexMatchCounts.set(entry, 0);
+  }
+  const registerComplexCandidate = (candidate: string | null): boolean => {
+    if (!candidate) return false;
+    if (complexMatchCounts.has(candidate)) {
+      complexMatchCounts.set(
+        candidate,
+        (complexMatchCounts.get(candidate) ?? 0) + 1,
+      );
+      return true;
+    }
+    return false;
+  };
+
+  // Track structural entry counts for D37 special types.
+  const indexGroupCounts = new Map<string, number>();
+  let currentIndexHeading = "Ungrouped";
+  const dtTerms = new Set<string>();
+  const h2Terms = new Set<string>();
+  const h3Terms = new Set<string>();
+  const summaryItems = new Set<string>();
+  const topLevelListItems = new Set<string>();
+
   let currentHeadingPath: string[] = [];
   let currentHeadingAnchor = "top";
   let blockOrder = 0;
 
-  const allocateBlockId = (): string => {
-    const id = `blk-${String(blockOrder).padStart(4, "0")}`;
-    return id;
-  };
+  const allocateBlockId = (): string =>
+    `blk-${String(blockOrder).padStart(4, "0")}`;
 
   const pushBlock = (
     kind: BlockKind,
@@ -551,7 +856,6 @@ export function renderMarkdownDocument(
     return blockId;
   };
 
-  // Push synthetic title entry into block-map so search/anchors can target top.
   blockMapEntries.push({
     blockId: "blk-title",
     kind: "title",
@@ -563,7 +867,6 @@ export function renderMarkdownDocument(
     codePointLength: [...ctx.title].length,
   });
 
-  // Track footnote references in order of appearance.
   const footnoteRefCounts = new Map<string, number>();
   const usedFootnoteOrder: string[] = [];
 
@@ -573,7 +876,6 @@ export function renderMarkdownDocument(
     collectProse: boolean,
   ): ElementContent {
     if (isText(node)) {
-      // Rewrite footnote references `[^id]` into previewable superscript links.
       const re = /\[\^([a-zA-Z0-9_-]+)\]/g;
       if (re.test(node.value)) {
         const parts: ElementContent[] = [];
@@ -583,8 +885,7 @@ export function renderMarkdownDocument(
         while ((m = re.exec(node.value)) !== null) {
           if (m.index > lastIndex) {
             const before = node.value.slice(lastIndex, m.index);
-            if (collectProse)
-              proseSegments.push({ lang: activeLang, text: before });
+            if (collectProse) addProse(activeLang, before);
             parts.push({ type: "text", value: before });
           }
           const fnId = m[1]!;
@@ -616,8 +917,7 @@ export function renderMarkdownDocument(
         }
         if (lastIndex < node.value.length) {
           const after = node.value.slice(lastIndex);
-          if (collectProse)
-            proseSegments.push({ lang: activeLang, text: after });
+          if (collectProse) addProse(activeLang, after);
           parts.push({ type: "text", value: after });
         }
         return {
@@ -628,7 +928,7 @@ export function renderMarkdownDocument(
         };
       }
       if (collectProse && node.value.length > 0) {
-        proseSegments.push({ lang: activeLang, text: node.value });
+        addProse(activeLang, node.value);
       }
       return node;
     }
@@ -639,28 +939,30 @@ export function renderMarkdownDocument(
     const nodeLang =
       typeof props["lang"] === "string" ? props["lang"] : activeLang;
 
-    // Restore inline math token cleanly without counting math as prose words.
-    if (node.tagName === "span" && props["dataGroveMath"] === "inline") {
+    // Restore inline math token cleanly via KaTeX without counting math as prose words.
+    if (node.tagName === "span") {
       const key = nodeText(node).trim();
       const entry = mathPlaceholders.get(key);
-      if (entry) {
+      if (entry && !entry.display) {
         mathBlockEntries.push({ display: false, tex: entry.tex });
+        const renderedMath = renderKatexMath(
+          entry.tex,
+          false,
+          ctx.sourceRelativePath,
+        );
+        const copyBtn = `<button type="button" class="grove-inline-math-copy" data-grove-ignore="true" data-grove-copy-kind="inline-math" data-grove-copy-source="${escapeHtml(entry.tex)}" aria-label="Copy formula" title="Copy formula">⧉</button>`;
         return {
-          type: "element",
-          tagName: "span",
-          properties: {
-            className: ["grove-math-inline"],
-            "data-grove-math": "inline",
-          },
-          children: [{ type: "text", value: entry.tex }],
-        };
+          type: "raw",
+          value: `<span class="grove-math-inline" data-grove-math="inline" data-grove-math-source="${escapeHtml(entry.tex)}">${renderedMath}${copyBtn}</span>`,
+        } as unknown as ElementContent;
       }
     }
 
-    // Rewrite links and record outgoing citation targets.
     if (node.tagName === "a" && typeof props["href"] === "string") {
       const rawHref = props["href"];
       const isAnchorOnly = rawHref.startsWith("#");
+      const hashIdx = rawHref.indexOf("#");
+      const fragment = hashIdx >= 0 ? rawHref.slice(hashIdx + 1) : null;
       const resolved = isAnchorOnly
         ? { href: rawHref, isExternal: false }
         : ctx.resolveHref(rawHref);
@@ -668,6 +970,7 @@ export function renderMarkdownDocument(
         rawHref,
         isExternal: resolved.isExternal,
         isAnchorOnly,
+        fragment,
       });
       node.properties = {
         ...props,
@@ -678,11 +981,48 @@ export function renderMarkdownDocument(
       };
     }
 
-    // Sanitize image attributes on any inline images.
-    if (node.tagName === "img" && typeof props["style"] === "string") {
-      const safeStyle = stripInlineStyleSafety(props["style"]);
-      if (safeStyle) node.properties = { ...props, style: safeStyle };
-      else delete node.properties["style"];
+    if (node.tagName === "img" && typeof props["src"] === "string") {
+      const rawSrc = props["src"];
+      const alt = typeof props["alt"] === "string" ? props["alt"] : "";
+      const isComplex = registerComplexCandidate(rawSrc);
+      if (isComplex) {
+        totalCounts.complexFigures += 1;
+        currentRefSection.counts.complexFigures += 1;
+      } else {
+        totalCounts.ordinaryFigures += 1;
+        currentRefSection.counts.ordinaryFigures += 1;
+      }
+      const resolvedAsset = ctx.resolveAsset(rawSrc);
+      assetRefs.push({
+        rawSrc,
+        alt,
+        isComplex,
+        blockId: currentHeadingAnchor,
+      });
+      const imgProps: Record<string, unknown> = {
+        ...props,
+        src: resolvedAsset.src,
+        alt,
+        loading: "lazy",
+        decoding: "async",
+      };
+      if (
+        resolvedAsset.width !== undefined &&
+        resolvedAsset.height !== undefined &&
+        resolvedAsset.width > 0 &&
+        resolvedAsset.height > 0
+      ) {
+        imgProps["width"] = resolvedAsset.width;
+        imgProps["height"] = resolvedAsset.height;
+        imgProps["style"] =
+          `aspect-ratio: ${String(resolvedAsset.width)} / ${String(resolvedAsset.height)}`;
+      } else if (typeof props["style"] === "string") {
+        const safeStyle = stripInlineStyleSafety(props["style"]);
+        if (safeStyle) imgProps["style"] = safeStyle;
+        else delete imgProps["style"];
+      }
+      node.properties = imgProps as Element["properties"];
+      return node;
     }
 
     const skipProse =
@@ -711,35 +1051,30 @@ export function renderMarkdownDocument(
         continue;
       }
 
-      // Display math block restored from placeholder.
-      if (
-        child.tagName === "div" &&
-        child.properties?.["dataGroveMath"] === "display"
-      ) {
+      // Display math block restored from placeholder via KaTeX.
+      if (child.tagName === "div") {
         const key = nodeText(child).trim();
         const entry = mathPlaceholders.get(key);
-        if (entry) {
+        if (entry && entry.display) {
           mathBlockEntries.push({ display: true, tex: entry.tex });
+          totalCounts.displayMathCount += 1;
+          currentRefSection.counts.displayMathCount += 1;
+          const renderedMath = renderKatexMath(
+            entry.tex,
+            true,
+            ctx.sourceRelativePath,
+          );
           const blockId = pushBlock("display-math", entry.tex, collapsed);
+          const orderStr = String(blockOrder - 1);
+          const escapedTex = escapeHtml(entry.tex);
           out.push({
-            type: "element",
-            tagName: "div",
-            properties: {
-              className: ["grove-math-display"],
-              "data-grove-math": "display",
-              "data-block-id": blockId,
-              "data-block-kind": "display-math",
-              "data-block-order": String(blockOrder - 1),
-            },
-            children: [
-              {
-                type: "element",
-                tagName: "code",
-                properties: { className: ["grove-math-source"] },
-                children: [{ type: "text", value: entry.tex }],
-              },
-            ],
-          });
+            type: "raw",
+            value:
+              `<div class="grove-math-display" data-grove-math="display" data-grove-math-source="${escapedTex}" data-block-id="${blockId}" data-block-kind="display-math" data-block-order="${orderStr}">` +
+              `<div class="grove-math-toolbar" data-grove-ignore="true"><span class="grove-math-lang">Math</span><button type="button" class="grove-copy-btn" data-grove-copy-kind="display-math" data-grove-copy-source="${escapedTex}" aria-label="Copy display formula">Copy</button></div>` +
+              `<div class="grove-math-rendered">${renderedMath}</div>` +
+              `</div>`,
+          } as unknown as ElementContent);
           continue;
         }
       }
@@ -752,9 +1087,14 @@ export function renderMarkdownDocument(
           typeof img.properties["alt"] === "string"
             ? img.properties["alt"]
             : "";
-        const isComplex = ctx.complexFigures.includes(rawSrc);
-        if (isComplex) complexFigures += 1;
-        else ordinaryFigures += 1;
+        const isComplex = registerComplexCandidate(rawSrc);
+        if (isComplex) {
+          totalCounts.complexFigures += 1;
+          currentRefSection.counts.complexFigures += 1;
+        } else {
+          totalCounts.ordinaryFigures += 1;
+          currentRefSection.counts.ordinaryFigures += 1;
+        }
 
         const resolvedAsset = ctx.resolveAsset(rawSrc);
         const figBlockId = pushBlock("figure", alt || rawSrc, collapsed);
@@ -792,7 +1132,6 @@ export function renderMarkdownDocument(
           },
         ];
 
-        // Look ahead for adjacent standalone italic caption paragraph.
         let lookIdx = i + 1;
         while (
           lookIdx < children.length &&
@@ -807,7 +1146,7 @@ export function renderMarkdownDocument(
             : null;
         if (captionText !== null) {
           const capBlockId = pushBlock("caption", captionText, collapsed);
-          proseSegments.push({ lang: ctx.language, text: captionText });
+          addProse(ctx.language, captionText);
           figureChildren.push({
             type: "element",
             tagName: "figcaption",
@@ -856,13 +1195,18 @@ export function renderMarkdownDocument(
 
         if (level === 2) {
           currentHeadingPath = [text];
+          h2Terms.add(normalizeTermKey(text));
+          currentRefSection = { label: text, counts: createMutableCounts() };
+          refSectionAccumulators.push(currentRefSection);
         } else {
+          if (level === 3) h3Terms.add(normalizeTermKey(text));
           currentHeadingPath = [
             ...currentHeadingPath.slice(0, Math.max(0, level - 2)),
             text,
           ];
         }
         currentHeadingAnchor = anchor;
+        currentIndexHeading = text;
 
         const blockId = pushBlock("heading", text, collapsed);
         headings.push({ level, text, anchor, blockId });
@@ -880,7 +1224,7 @@ export function renderMarkdownDocument(
         continue;
       }
 
-      // Fenced code blocks (distinguish Mermaid diagrams as figures per 02 §8).
+      // Fenced code blocks (Shiki for code; sanitized inline SVG figure for Mermaid).
       if (child.tagName === "pre") {
         const codeEl = child.children.find(
           (c): c is Element => isElement(c) && c.tagName === "code",
@@ -898,51 +1242,116 @@ export function renderMarkdownDocument(
         codeBlockEntries.push({ language: codeLang, code: normalizedCode });
 
         if (codeLang.toLowerCase() === "mermaid") {
-          ordinaryFigures += 1;
+          let lookIdx = i + 1;
+          while (
+            lookIdx < children.length &&
+            isText(children[lookIdx]!) &&
+            (children[lookIdx] as Text).value.trim().length === 0
+          ) {
+            lookIdx += 1;
+          }
+          const captionText =
+            lookIdx < children.length
+              ? isStandaloneItalicParagraph(children[lookIdx]!)
+              : null;
+
+          const isComplex = registerComplexCandidate(captionText);
+          if (isComplex) {
+            totalCounts.complexFigures += 1;
+            currentRefSection.counts.complexFigures += 1;
+          } else {
+            totalCounts.ordinaryFigures += 1;
+            currentRefSection.counts.ordinaryFigures += 1;
+          }
+
+          const sanitizedSvg = renderMermaidDiagram(
+            normalizedCode,
+            ctx.sourceRelativePath,
+            captionText ?? undefined,
+          );
           const blockId = pushBlock(
             "mermaid-diagram",
             normalizedCode,
             collapsed,
           );
+          const orderStr = String(blockOrder - 1);
+          let captionHtml = "";
+          if (captionText !== null) {
+            const capBlockId = pushBlock("caption", captionText, collapsed);
+            addProse(ctx.language, captionText);
+            captionHtml = `<figcaption data-block-id="${capBlockId}" data-block-kind="caption" data-block-order="${String(blockOrder - 1)}">${escapeHtml(captionText)}</figcaption>`;
+            i = lookIdx;
+          }
           out.push({
-            type: "element",
-            tagName: "pre",
-            properties: {
-              className: ["grove-mermaid-source"],
-              "data-block-id": blockId,
-              "data-block-kind": "mermaid-diagram",
-              "data-block-order": String(blockOrder - 1),
-              "data-grove-lang": "mermaid",
-            },
-            children: [
-              {
-                type: "element",
-                tagName: "code",
-                properties: { className: ["language-mermaid"] },
-                children: [{ type: "text", value: normalizedCode }],
-              },
-            ],
-          });
+            type: "raw",
+            value:
+              `<figure class="grove-figure grove-mermaid-figure" data-block-id="${blockId}" data-block-kind="mermaid-diagram" data-block-order="${orderStr}">` +
+              `<div class="grove-mermaid-stage">${sanitizedSvg}</div>` +
+              captionHtml +
+              `</figure>`,
+          } as unknown as ElementContent);
         } else {
+          let nonBlankLines = 0;
+          for (const line of normalizedCode.split("\n")) {
+            if (line.trim().length > 0) nonBlankLines += 1;
+          }
+          totalCounts.codeNonBlankLines += nonBlankLines;
+          currentRefSection.counts.codeNonBlankLines += nonBlankLines;
+
+          const highlighted = highlightCodeToHast(normalizedCode, codeLang);
           const blockId = pushBlock("code", normalizedCode, collapsed);
+          const preClasses = highlighted.highlighted
+            ? ["grove-code-block", "shiki", "grove-vars"]
+            : ["grove-code-block"];
           out.push({
             type: "element",
-            tagName: "pre",
+            tagName: "div",
             properties: {
-              className: ["grove-code-block"],
-              "data-block-id": blockId,
-              "data-block-kind": "code",
-              "data-block-order": String(blockOrder - 1),
-              "data-grove-lang": codeLang || "text",
+              className: ["grove-code-wrap"],
+              "data-grove-lang": highlighted.resolvedLang,
             },
             children: [
               {
                 type: "element",
-                tagName: "code",
-                properties: codeLang
-                  ? { className: [`language-${codeLang}`] }
-                  : {},
-                children: [{ type: "text", value: normalizedCode }],
+                tagName: "div",
+                properties: {
+                  className: ["grove-code-toolbar"],
+                  "data-grove-ignore": "true",
+                },
+                children: [
+                  {
+                    type: "element",
+                    tagName: "span",
+                    properties: { className: ["grove-code-lang"] },
+                    children: [
+                      { type: "text", value: highlighted.resolvedLang },
+                    ],
+                  },
+                  {
+                    type: "element",
+                    tagName: "button",
+                    properties: {
+                      type: "button",
+                      className: ["grove-copy-btn"],
+                      "data-grove-copy-kind": "code",
+                      "data-grove-copy-source": normalizedCode,
+                      "aria-label": "Copy code",
+                    },
+                    children: [{ type: "text", value: "Copy" }],
+                  },
+                ],
+              },
+              {
+                type: "element",
+                tagName: "pre",
+                properties: {
+                  className: preClasses,
+                  "data-block-id": blockId,
+                  "data-block-kind": "code",
+                  "data-block-order": String(blockOrder - 1),
+                  "data-grove-lang": highlighted.resolvedLang,
+                },
+                children: [highlighted.codeElement],
               },
             ],
           });
@@ -960,6 +1369,7 @@ export function renderMarkdownDocument(
         const inner = child.children.filter((_, idx) => idx !== summaryIdx);
         const rebuilt: ElementContent[] = [];
         if (summaryEl) {
+          summaryItems.add(normalizeTermKey(nodeText(summaryEl)));
           rebuilt.push(transformInlineAndMath(summaryEl, ctx.language, true));
         }
         rebuilt.push(...processContainerChildren(inner, true));
@@ -972,6 +1382,18 @@ export function renderMarkdownDocument(
           },
           children: rebuilt,
         });
+        continue;
+      }
+
+      // Definition lists (<dl><dt>...</dt><dd>...</dd></dl>).
+      if (child.tagName === "dl") {
+        child.children = child.children.map((dlChild) => {
+          if (isElement(dlChild) && dlChild.tagName === "dt") {
+            dtTerms.add(normalizeTermKey(nodeText(dlChild)));
+          }
+          return transformInlineAndMath(dlChild, ctx.language, true);
+        });
+        out.push(child);
         continue;
       }
 
@@ -989,7 +1411,6 @@ export function renderMarkdownDocument(
             );
           if (m && m[1]) {
             calloutKind = m[1];
-            // Strip marker token from rendered text node while preserving badge.
             const firstText = firstP.children[0];
             if (firstText && isText(firstText)) {
               firstText.value = firstText.value.replace(m[0], "");
@@ -1033,7 +1454,7 @@ export function renderMarkdownDocument(
         continue;
       }
 
-      // Tables: wrap in horizontally scrollable container so narrow viewports never overflow.
+      // Tables wrapped in horizontally scrollable container.
       if (child.tagName === "table") {
         const tableTransformed = transformInlineAndMath(
           child,
@@ -1059,10 +1480,19 @@ export function renderMarkdownDocument(
         continue;
       }
 
-      // Lists: process inner items individually for clean coordinate blocks.
+      // Lists: count all nested <li> entries inside the current peer group heading
+      // so nesting cannot conceal excess Index/Glossary/FAQ entries (D37).
       if (child.tagName === "ul" || child.tagName === "ol") {
+        const listCount = countAllListItems(child);
+        indexGroupCounts.set(
+          currentIndexHeading,
+          (indexGroupCounts.get(currentIndexHeading) ?? 0) + listCount,
+        );
         child.children = child.children.map((li) => {
           if (!isElement(li) || li.tagName !== "li") return li;
+          const rawLiText = nodeText(li).split("\n")[0] ?? "";
+          if (rawLiText.trim())
+            topLevelListItems.add(normalizeTermKey(rawLiText));
           const transformed = transformInlineAndMath(
             li,
             ctx.language,
@@ -1127,11 +1557,23 @@ export function renderMarkdownDocument(
     false,
   );
 
+  // Enforce exact-1 match for every `frontmatter.complexFigures` entry (F02).
+  for (const [entry, count] of complexMatchCounts) {
+    if (count !== 1) {
+      throw new GroveError(
+        GROVE_ERROR_CODES.AMBIGUOUS_COMPLEX_FIGURE,
+        `complexFigures entry '${entry}' in ${ctx.sourceRelativePath} matched ${String(count)} figures (must match exactly 1 local image path or Mermaid caption)`,
+        { field: "complexFigures" },
+      );
+    }
+  }
+
   const footnotes: FootnoteEntry[] = [];
   const footnoteVersionEntries: FootnoteVersionEntry[] = [];
   for (const fnId of usedFootnoteOrder) {
     const rawText = footnoteDefs.get(fnId) ?? "";
-    proseSegments.push({ lang: ctx.language, text: rawText });
+    // Footnotes count once in document total (not attributed to the final ## section).
+    addProse(ctx.language, rawText, false);
     const fnBlockId = pushBlock("footnote", rawText, false);
     const fnHtml = `<li id="fn-${encodeURIComponent(fnId)}" data-block-id="${fnBlockId}" data-block-kind="footnote">${escapeHtml(rawText)} <a href="#fnref-${encodeURIComponent(fnId)}-1" data-grove-ignore="true" aria-label="Return to reference">↩</a></li>`;
     footnotes.push({
@@ -1143,20 +1585,49 @@ export function renderMarkdownDocument(
     footnoteVersionEntries.push({ id: fnId, text: rawText });
   }
 
-  let html = unified().use(rehypeStringify).stringify(hast);
+  let html = unified()
+    .use(rehypeStringify, { allowDangerousHtml: true })
+    .stringify(hast);
   if (footnotes.length > 0) {
     html += `\n<section class="grove-footnotes" aria-label="Footnotes"><hr /><ol>${footnotes.map((fn) => fn.html).join("")}</ol></section>`;
   }
 
-  const { readSeconds, isUncalibratedLanguage } = estimateReadingSeconds({
-    language: ctx.language,
-    readingParameters: ctx.readingParameters,
-    proseSegments,
-    codeBlockEntries,
-    mathBlockEntries,
-    ordinaryFigures,
-    complexFigures,
-  });
+  const readSeconds = isUncalibratedLanguage
+    ? 0
+    : calculateReadingSeconds(
+        totalCounts as ReadingUnitCounts,
+        ctx.readingParameters,
+      );
+
+  const referenceSections: ReferenceSectionTiming[] =
+    refSectionAccumulators.map((acc) => ({
+      label: acc.label,
+      seconds: isUncalibratedLanguage
+        ? 0
+        : calculateReadingSeconds(acc.counts, ctx.readingParameters),
+    }));
+
+  const indexGroupEntryCounts: IndexGroupCount[] = [
+    ...indexGroupCounts.entries(),
+  ].map(([heading, count]) => ({ heading, count }));
+
+  const glossaryEntryCount =
+    dtTerms.size > 0
+      ? dtTerms.size
+      : h3Terms.size > 0
+        ? h3Terms.size
+        : h2Terms.size > 0
+          ? h2Terms.size
+          : topLevelListItems.size;
+
+  const faqEntryCount =
+    h3Terms.size > 0
+      ? h3Terms.size
+      : h2Terms.size > 0
+        ? h2Terms.size
+        : summaryItems.size > 0
+          ? summaryItems.size
+          : topLevelListItems.size;
 
   const canonicalBodyText = canonicalBlocks.map((b) => b.text).join("\n");
 
@@ -1175,5 +1646,13 @@ export function renderMarkdownDocument(
     readSeconds,
     isUncalibratedLanguage,
     canonicalBodyText,
+    ordinaryFigures: totalCounts.ordinaryFigures,
+    complexFigureCount: totalCounts.complexFigures,
+    codeNonBlankLines: totalCounts.codeNonBlankLines,
+    displayMathCount: totalCounts.displayMathCount,
+    indexGroupEntryCounts,
+    referenceSections,
+    glossaryEntryCount,
+    faqEntryCount,
   };
 }

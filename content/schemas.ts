@@ -220,6 +220,26 @@ export const ChangeBatchRecordSchema = z
   })
   .strict();
 
+export const ExceptionRecordSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    libraryId: ENTITY_ID_SCHEMA,
+    articleId: ENTITY_ID_SCHEMA,
+    rule: z.string().min(1),
+    actualValue: z.number().finite().min(0),
+    contentVersion: SHA256_SCHEMA,
+    resourceVersion: SHA256_SCHEMA,
+    readingParametersVersion: z.number().int().min(1),
+    reason: z.string().min(1),
+    userConfirmed: z.boolean(),
+    confirmedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
+      message: "Must be YYYY-MM-DD",
+    }),
+    manualDurationSeconds: z.number().finite().positive().optional(),
+    manualReviewBasis: z.string().min(1).optional(),
+  })
+  .strict();
+
 export interface ValidatedFrontmatter {
   readonly id: string;
   readonly title: string;
@@ -238,6 +258,24 @@ export interface ValidatedFrontmatter {
 export type IdentitiesRecord = z.infer<typeof IdentitiesRecordSchema>;
 export type TranslationsRecord = z.infer<typeof TranslationsRecordSchema>;
 export type ChangeBatchRecord = z.infer<typeof ChangeBatchRecordSchema>;
+export type ExceptionRecord = z.infer<typeof ExceptionRecordSchema>;
+
+export function parseExceptionRecord(
+  raw: unknown,
+  sourcePath: string,
+): ExceptionRecord {
+  const parsed = ExceptionRecordSchema.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    const path = first?.path.join(".") || sourcePath;
+    throw new GroveError(
+      GROVE_ERROR_CODES.INVALID_EXCEPTION,
+      `Invalid exception record ${sourcePath} at '${path}': ${first?.message ?? "schema violation"}`,
+      { field: path },
+    );
+  }
+  return parsed.data;
+}
 
 export function parseKnowledgeConfig(raw: unknown): LibraryConfig {
   const result = KnowledgeConfigSchema.safeParse(raw);

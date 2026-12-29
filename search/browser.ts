@@ -1,0 +1,31 @@
+export {
+  articleMatchesFilters,
+  createStaticSearchClient,
+  directoryPrefixesFromPath,
+  extractArticleIdFromUrl,
+  hasActiveSearchFilters,
+  normalizeExact,
+  normalizeFolded,
+  rankSearchResults,
+  segmentCjkQuery,
+  toPagefindFilters,
+  type AccentTier,
+  type ExpectedSearchContext,
+  type MatchTier,
+  type RawCandidatePage,
+  type SearchDiscardReason,
+  type SearchFacets,
+  type SearchFilters,
+  type SearchHit,
+  type SearchMode,
+  type SearchResponse,
+  type StaticSearchClient,
+  type StaticSearchClientOptions,
+} from "./adapter.js";
+
+export {
+  createLocalFindController,
+  type LocalFindController,
+  type LocalFindControllerOptions,
+  type LocalFindState,
+} from "./local-find.js";

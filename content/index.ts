@@ -1,6 +1,16 @@
 export {
+  checkKnowledgeLibrary,
+  type CheckIssue,
+  type CheckKnowledgeLibraryOptions,
+  type CheckLibraryResult,
+  type CheckScope,
+} from "./checker.js";
+
+export {
   loadKnowledgeLibrary,
+  parseImageDimensions,
   resolveRelativeContentPath,
+  splitFrontmatter,
   type LoadedAssetFile,
   type LoadedKnowledgeLibrary,
   type RawArticleSource,
@@ -10,20 +20,45 @@ export {
   renderMarkdownDocument,
   type ExtractedAssetRef,
   type ExtractedLinkRef,
+  type IndexGroupCount,
   type MarkdownRenderContext,
   type RenderedMarkdownResult,
 } from "./markdown.js";
 
 export {
+  SPECIAL_HARD_LIMITS,
+  STANDARD_READING_LIMITS,
+  calculateReadingSeconds,
+  computeCombinedResourceVersion,
+  evaluateReadingBudget,
+  isCalibratedLanguage,
+  type ReadingBudgetEvaluation,
+  type ReadingBudgetInput,
+  type ReadingBudgetIssue,
+  type ReadingUnitCounts,
+  type ReferenceSectionTiming,
+  type StandardLimitRule,
+} from "./reading-budget.js";
+
+export {
+  highlightCodeToHast,
+  renderKatexMath,
+  renderMermaidDiagram,
+} from "./rich-render.js";
+
+export {
   ARTICLE_TYPES,
   CONTENT_LABELS,
+  ExceptionRecordSchema,
   FrontmatterSchema,
   KnowledgeConfigSchema,
   RELATION_KINDS,
+  parseExceptionRecord,
   parseFrontmatter,
   parseKnowledgeConfig,
   validateAliases,
   type ChangeBatchRecord,
+  type ExceptionRecord,
   type IdentitiesRecord,
   type TranslationsRecord,
   type ValidatedFrontmatter,
@@ -36,3 +71,9 @@ export {
   buildScopedSiteModel,
   type BuildScopedSiteOptions,
 } from "./site-builder.js";
+
+export {
+  sanitizeSvg,
+  validateSvgSafety,
+  type SanitizeSvgOptions,
+} from "./svg-sanitize.js";

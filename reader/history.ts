@@ -1,5 +1,19 @@
 import { createMemoryStorage, type KeyValueStorage } from "./storage.js";
 
+export interface SearchOverlaySnapshot {
+  readonly open: boolean;
+  readonly query: string;
+  readonly mode: "default" | "title-only";
+  readonly filters: {
+    readonly tags: readonly string[];
+    readonly directories: readonly string[];
+    readonly languages: readonly string[];
+  };
+  readonly filtersExpanded: boolean;
+  readonly selectedIndex: number;
+  readonly resultsScrollTop: number;
+}
+
 export interface VisitSnapshot {
   readonly visitId: string;
   readonly route: string;
@@ -12,6 +26,7 @@ export interface VisitSnapshot {
   readonly sidebarCollapsed: boolean;
   readonly activeElementId: string | null;
   readonly savedAt: string;
+  readonly searchState?: SearchOverlaySnapshot | null;
 }
 
 export interface VisitSnapshotStore {

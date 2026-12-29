@@ -1057,6 +1057,36 @@ export function buildScopedSiteModel(
     },
   };
 
+  // Build D07 retired-article notices strictly in full library builds.
+  const retiredNotices =
+    mode === "full"
+      ? (library.identities?.retiredArticles ?? [])
+          .map((ret) => {
+            const replacement = ret.replacementArticleId
+              ? memberById.get(ret.replacementArticleId)
+              : undefined;
+            return {
+              articleId: ret.articleId,
+              formerUrl: ret.formerUrl,
+              route: deriveArticleRoute(
+                ret.articleId,
+                "article",
+                normalizedBase,
+              ),
+              retiredAt: ret.retiredAt,
+              replacementArticleId: ret.replacementArticleId ?? null,
+              replacementTitle: replacement
+                ? replacement.frontmatter.title
+                : null,
+              replacementRoute: replacement
+                ? (routeById.get(replacement.frontmatter.id) ?? null)
+                : null,
+              approvalBasis: ret.approvalBasis ?? null,
+            };
+          })
+          .sort((a, b) => compareLex(a.articleId, b.articleId))
+      : [];
+
   return {
     config: library.config,
     scope: {
@@ -1071,6 +1101,7 @@ export function buildScopedSiteModel(
     home,
     categories,
     articles,
+    retiredNotices,
     lists,
     notFound: {
       route: `${normalizedBase}/404.html`,

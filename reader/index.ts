@@ -29,6 +29,7 @@ export {
 
 export {
   createVisitSnapshotStore,
+  type SearchOverlaySnapshot,
   type VisitSnapshot,
   type VisitSnapshotStore,
 } from "./history.js";
@@ -40,3 +41,15 @@ export {
   type IntentResolutionInput,
   type NavigationIntent,
 } from "./navigation.js";
+
+export {
+  bindCopyAndFootnotes,
+  type CopyAndFootnoteController,
+} from "./copy-and-footnotes.js";
+
+export { bindSearchUi, type SearchUiController } from "./search-ui.js";
+
+export {
+  bindLocalFindUi,
+  type LocalFindUiController,
+} from "./local-find-ui.js";

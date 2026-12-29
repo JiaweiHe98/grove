@@ -178,7 +178,7 @@ describe("M1-02 minimal static grove build and output hygiene", () => {
     ).rejects.toThrow(GroveError);
 
     // CLI rejects unknown command and missing required flags cleanly.
-    const badCmd = await runGroveCli(["start"]);
+    const badCmd = await runGroveCli(["unknown-cmd"]);
     expect(badCmd.exitCode).toBe(2);
     const missingFlags = await runGroveCli(["build", "--json"]);
     expect(missingFlags.exitCode).toBe(1);

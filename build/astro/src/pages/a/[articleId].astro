@@ -2,206 +2,322 @@
 import {
   formatReadMinutes,
   type ArticlePageModel,
+  type RetiredArticleNotice,
 } from "../../../../../core/index.js";
 import Shell from "../../layouts/Shell.astro";
 import { siteModel } from "../../lib/site-data.js";
 
 export function getStaticPaths() {
-  return siteModel.articles.map((article) => ({
+  const articlePaths = siteModel.articles.map((article) => ({
     params: { articleId: article.articleId },
-    props: { article },
+    props: { kind: "article" as const, article },
   }));
+  const retiredPaths = siteModel.retiredNotices.map((retired) => ({
+    params: { articleId: retired.articleId },
+    props: { kind: "retired" as const, retired },
+  }));
+  return [...articlePaths, ...retiredPaths];
 }
 
-interface Props {
-  article: ArticlePageModel;
-}
+type Props =
+  | { readonly kind: "article"; readonly article: ArticlePageModel }
+  | { readonly kind: "retired"; readonly retired: RetiredArticleNotice };
 
-const { article } = Astro.props;
-const readLabel = article.isUncalibratedLanguage
-  ? ""
-  : formatReadMinutes(article.readSeconds);
-const hasRelated = article.relatedTopics.length > 0;
-const hasOutline = article.headings.length > 0;
-const hasBacklinks = article.backlinks.length > 0;
-const hasRail = hasRelated || hasOutline || hasBacklinks;
-const sectionMappingsJson = JSON.stringify(article.sectionMappings);
+const props = Astro.props;
+const base = siteModel.scope.basePath;
 ---
 
-<Shell
-  title={article.title}
-  routeKind="article"
-  breadcrumbs={article.breadcrumbs}
-  articleId={article.articleId}
-  contentVersion={article.contentVersion}
-  groupId={article.translationGroupId}
-  pageLang={article.language}
->
-  <div class="grove-reader-grid">
-    <article class="grove-article" lang={article.language} data-article-id={article.articleId}>
-      <div class="grove-article-kicker">
-        {article.categoryRoute ? (
-          <a href={article.categoryRoute} data-grove-intent="ordinary">
-            {article.categoryLabel}
-          </a>
-        ) : (
-          <span>{article.categoryLabel}</span>
-        )}
-        <span aria-hidden="true">/</span>
-        <span>{article.type}</span>
-      </div>
-
-      <h1>{article.title}</h1>
-
-      <div class="grove-article-meta">
-        {readLabel && (
-          <span class="grove-article-meta-item">
-            <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2" />
-            </svg>
-            <span>{readLabel}</span>
-          </span>
-        )}
-        <span class="grove-article-meta-item">{article.language.toUpperCase()}</span>
-        {article.labels.map((label) => (
-          <span class="grove-label-chip">{label}</span>
-        ))}
-        {article.showLanguageSwitcher && (
-          <span class="grove-lang-switcher" aria-label="Language versions">
-            {article.translationVersions.map((ver) => (
-              <a
-                href={ver.route}
-                class={ver.articleId === article.articleId ? "is-current" : ""}
-                data-grove-intent="ordinary"
-                aria-current={ver.articleId === article.articleId ? "true" : undefined}
-              >
-                {ver.language.toUpperCase()}
-              </a>
-            ))}
-          </span>
-        )}
-      </div>
-
-      {hasRelated && (
-        <details id="grove-inline-related" class="grove-inline-related">
-          <summary>
-            <span>Related Topics ·</span>
-            <span class="grove-inline-first-title">
-              {article.relatedTopics[0]!.title}
-            </span>
-            <span aria-hidden="true">({article.relatedTopics.length})</span>
-          </summary>
-          <ul class="grove-inline-related-list">
-            {article.relatedTopics.map((rel) => (
-              <li>
-                <a href={rel.route} data-grove-intent="ordinary">
-                  {rel.title}
-                </a>
-                {rel.reason && (
-                  <span class="grove-rail-reason">{rel.reason}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      <div id="grove-article-body" class="grove-article-body" set:html={article.html} />
-
-      <section class="grove-article-history" aria-label="Article history">
-        <h2>History</h2>
-        {article.historyEntries.length > 0 ? (
-          <ul class="grove-rail-list">
-            {article.historyEntries.map((ev) => (
-              <li>
-                <span>{ev.time.slice(0, 10)}</span> · <span>{ev.kind}</span> ·{" "}
-                <span>{ev.summary}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p style="margin:0;">
-            {article.historyOmittedReason ?? "No public change events recorded for this article yet."}
+{props.kind === "retired" ? (
+  <Shell
+    title="Retired article"
+    routeKind="not-found"
+    breadcrumbs={[
+      { label: siteModel.config.name, route: `${base}/` },
+      { label: "Retired", route: null },
+    ]}
+  >
+    <article
+      class="grove-article grove-retired-notice"
+      data-pagefind-ignore="true"
+      data-retired-article-id={props.retired.articleId}
+    >
+      <h1 class="grove-page-title">Article retired</h1>
+      <div class="grove-empty-state">
+        <p style="margin-bottom: 10px;">
+          This page (<code>{props.retired.formerUrl}</code>) was retired on{" "}
+          {props.retired.retiredAt.slice(0, 10)}. Its previous body is no longer
+          part of this library, and saved positions or annotations are not
+          transferred automatically.
+        </p>
+        {props.retired.replacementRoute && props.retired.replacementTitle && (
+          <p style="margin-bottom: 12px;">
+            Suggested replacement:{" "}
+            <a
+              href={props.retired.replacementRoute}
+              class="grove-inline-link"
+              data-grove-intent="ordinary"
+            >
+              {props.retired.replacementTitle}
+            </a>
           </p>
         )}
-      </section>
-
-      <script
-        is:inline
-        type="application/json"
-        id="grove-section-mappings"
-        set:html={sectionMappingsJson}
-      />
+        <a
+          href={`${base}/`}
+          class="grove-subtle-action"
+          data-grove-intent="ordinary"
+        >
+          Return to {siteModel.config.name}
+        </a>
+      </div>
     </article>
+  </Shell>
+) : (() => {
+  const { article } = props;
+  const readLabel = article.isUncalibratedLanguage
+    ? ""
+    : formatReadMinutes(article.readSeconds);
+  const hasRelated = article.relatedTopics.length > 0;
+  const hasOutline = article.headings.length > 0;
+  const hasBacklinks = article.backlinks.length > 0;
+  const hasRail = hasRelated || hasOutline || hasBacklinks;
+  const sectionMappingsJson = JSON.stringify(article.sectionMappings);
+  const verifiedFragmentsJson = JSON.stringify(
+    article.headings.map((h) => h.anchor),
+  );
+  const dirPrefixes = article.categoryPath
+    ? article.categoryPath
+        .split("/")
+        .filter(Boolean)
+        .map((_seg, idx, arr) => arr.slice(0, idx + 1).join("/"))
+    : [];
 
-    {hasRail && (
-      <aside id="grove-right-rail" aria-label="Article context">
-        {hasRelated && (
-          <section class="grove-rail-section" aria-label="Related Topics">
-            <h2 class="grove-rail-heading">
-              <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M15 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2" />
-              </svg>
-              <span>Related Topics</span>
-            </h2>
-            <ul class="grove-rail-list">
-              {article.relatedTopics.map((rel) => (
-                <li>
-                  <a href={rel.route} data-grove-intent="ordinary">
-                    {rel.title}
-                  </a>
-                  {rel.reason && (
-                    <span class="grove-rail-reason">{rel.reason}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+  return (
+    <Shell
+      title={article.title}
+      routeKind="article"
+      breadcrumbs={article.breadcrumbs}
+      articleId={article.articleId}
+      contentVersion={article.contentVersion}
+      groupId={article.translationGroupId}
+      pageLang={article.language}
+    >
+      <div class="grove-reader-grid">
+        <article
+          class="grove-article"
+          lang={article.language}
+          data-pagefind-body
+          data-article-id={article.articleId}
+          data-article-title={article.title}
+          data-verified-fragments={verifiedFragmentsJson}
+        >
+          <div class="grove-article-kicker" data-pagefind-ignore="true">
+            {article.categoryRoute ? (
+              <a href={article.categoryRoute} data-grove-intent="ordinary">
+                {article.categoryLabel}
+              </a>
+            ) : (
+              <span>{article.categoryLabel}</span>
+            )}
+            <span aria-hidden="true">/</span>
+            <span>{article.type}</span>
+          </div>
 
-        {hasOutline && (
-          <section class="grove-rail-section grove-rail-outline" aria-label="On this page">
-            <h2 class="grove-rail-heading">
-              <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5" />
-              </svg>
-              <span>On this page</span>
-            </h2>
-            <ul class="grove-rail-list">
-              {article.headings.map((h) => (
-                <li data-level={String(h.level)}>
+          <h1
+            id="blk-title"
+            data-block-id="blk-title"
+            data-pagefind-meta="title"
+          >
+            {article.title}
+          </h1>
+
+          <div class="grove-article-meta" data-pagefind-ignore="true">
+            {readLabel && (
+              <span class="grove-article-meta-item">
+                <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2" />
+                </svg>
+                <span>{readLabel}</span>
+              </span>
+            )}
+            <span class="grove-article-meta-item">{article.language.toUpperCase()}</span>
+            {article.labels.map((label) => (
+              <span class="grove-label-chip">{label}</span>
+            ))}
+            {article.showLanguageSwitcher && (
+              <span class="grove-lang-switcher" aria-label="Language versions">
+                {article.translationVersions.map((ver) => (
                   <a
-                    href={`#${encodeURIComponent(h.anchor)}`}
-                    data-grove-intent="explicit"
+                    href={ver.route}
+                    class={ver.articleId === article.articleId ? "is-current" : ""}
+                    data-grove-intent="ordinary"
+                    aria-current={ver.articleId === article.articleId ? "true" : undefined}
                   >
-                    {h.text}
+                    {ver.language.toUpperCase()}
                   </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+                ))}
+              </span>
+            )}
+            <span
+              class="grove-citation-actions"
+              data-grove-ignore="true"
+              data-pagefind-ignore="true"
+            >
+              <button
+                type="button"
+                class="grove-copy-btn"
+                data-grove-copy-citation="article"
+                aria-label="Copy Markdown citation"
+              >
+                Copy citation
+              </button>
+            </span>
+          </div>
 
-        {hasBacklinks && (
-          <section class="grove-rail-section" aria-label="Backlinks">
-            <h2 class="grove-rail-heading">
-              <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 12h16m-6-6 6 6-6 6" />
-              </svg>
-              <span>Backlinks</span>
-            </h2>
-            <ul class="grove-rail-list">
-              {article.backlinks.map((bl) => (
-                <li>
-                  <a href={bl.route} data-grove-intent="ordinary">
-                    {bl.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {hasRelated && (
+            <details
+              id="grove-inline-related"
+              class="grove-inline-related"
+              data-pagefind-ignore="true"
+            >
+              <summary>
+                <span>Related Topics ·</span>
+                <span class="grove-inline-first-title">
+                  {article.relatedTopics[0]!.title}
+                </span>
+                <span aria-hidden="true">({article.relatedTopics.length})</span>
+              </summary>
+              <ul class="grove-inline-related-list">
+                {article.relatedTopics.map((rel) => (
+                  <li>
+                    <a href={rel.route} data-grove-intent="ordinary">
+                      {rel.title}
+                    </a>
+                    {rel.reason && (
+                      <span class="grove-rail-reason">{rel.reason}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <div id="grove-article-body" class="grove-article-body" set:html={article.html} />
+
+          <section
+            class="grove-article-history"
+            aria-label="Article history"
+            data-pagefind-ignore="true"
+          >
+            <h2>History</h2>
+            {article.historyEntries.length > 0 ? (
+              <ul class="grove-rail-list">
+                {article.historyEntries.map((ev) => (
+                  <li>
+                    <span>{ev.time.slice(0, 10)}</span> · <span>{ev.kind}</span> ·{" "}
+                    <span>{ev.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p style="margin:0;">
+                {article.historyOmittedReason ?? "No public change events recorded for this article yet."}
+              </p>
+            )}
           </section>
+
+          <script
+            is:inline
+            type="application/json"
+            id="grove-section-mappings"
+            set:html={sectionMappingsJson}
+          />
+        </article>
+
+        <div hidden aria-hidden="true" data-grove-search-meta="true">
+          <span data-pagefind-meta={`articleId:${article.articleId}`}></span>
+          <span data-pagefind-filter={`lang:${article.language}`}></span>
+          {article.tags.map((tag) => (
+            <span data-pagefind-filter={`tag:${tag}`}></span>
+          ))}
+          {dirPrefixes.map((dir) => (
+            <span data-pagefind-filter={`dir:${dir}`}></span>
+          ))}
+        </div>
+
+        {hasRail && (
+          <aside
+            id="grove-right-rail"
+            aria-label="Article context"
+            data-pagefind-ignore="true"
+          >
+            {hasRelated && (
+              <section class="grove-rail-section" aria-label="Related Topics">
+                <h2 class="grove-rail-heading">
+                  <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M15 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2" />
+                  </svg>
+                  <span>Related Topics</span>
+                </h2>
+                <ul class="grove-rail-list">
+                  {article.relatedTopics.map((rel) => (
+                    <li>
+                      <a href={rel.route} data-grove-intent="ordinary">
+                        {rel.title}
+                      </a>
+                      {rel.reason && (
+                        <span class="grove-rail-reason">{rel.reason}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {hasOutline && (
+              <section class="grove-rail-section grove-rail-outline" aria-label="On this page">
+                <h2 class="grove-rail-heading">
+                  <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5" />
+                  </svg>
+                  <span>On this page</span>
+                </h2>
+                <ul class="grove-rail-list">
+                  {article.headings.map((h) => (
+                    <li data-level={String(h.level)}>
+                      <a
+                        href={`#${encodeURIComponent(h.anchor)}`}
+                        data-grove-intent="explicit"
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {hasBacklinks && (
+              <section class="grove-rail-section" aria-label="Backlinks">
+                <h2 class="grove-rail-heading">
+                  <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12h16m-6-6 6 6-6 6" />
+                  </svg>
+                  <span>Backlinks</span>
+                </h2>
+                <ul class="grove-rail-list">
+                  {article.backlinks.map((bl) => (
+                    <li>
+                      <a href={bl.route} data-grove-intent="ordinary">
+                        {bl.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </aside>
         )}
-      </aside>
-    )}
-  </div>
-</Shell>
+      </div>
+    </Shell>
+  );
+})()}
