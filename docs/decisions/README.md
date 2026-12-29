@@ -7,3 +7,4 @@ Use the next four-digit number and an English slug. Include status (Proposed, Ac
 - [0001 · Development toolchain](0001-development-toolchain.md)
 - [0002 · Single-package layout and enforced module boundaries](0002-package-layout-and-boundaries.md)
 - [0003 · Reader navigation transitions, `#viewport` scrolling and sharded static payloads](0003-reader-navigation-and-static-sharding.md)
+- [0004 · Unified `forceLanguage: "zh"` Pagefind 1.6.0 index with shared Grove search adapter](0004-search-strategy.md)

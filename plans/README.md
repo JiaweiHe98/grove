@@ -6,11 +6,11 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M0-05. M0-04 is DONE; M0-05, M0-07, M0-08 and M0-09 are ready.
+**Next task** — M0-06. M0-05 is DONE; M0-06, M0-07, M0-08 and M0-09 are ready.
 
-**Last verified state** — M0-01 through M0-04 DONE and independently verified on Node v26.13.1 and v24.24.0 with pnpm 11.25.0.
+**Last verified state** — M0-01 through M0-05 DONE and independently verified on Node v26.13.1 and v24.24.0 with pnpm 11.25.0 and pagefind 1.6.0.
 
-**Blockers and decisions** — No blocker. ADR 0002 and ADR 0003 accepted.
+**Blockers and decisions** — No blocker. ADR 0002, ADR 0003 and ADR 0004 (unified Pagefind `forceLanguage: "zh"` with shared adapter) accepted.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 

@@ -7,11 +7,12 @@
     "node": "^24.24.0 || ^26.13.1"
   },
   "scripts": {
-    "format": "prettier --write package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts",
-    "format:check": "prettier --check package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts",
+    "format": "prettier --write package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts tests/search-feasibility",
+    "format:check": "prettier --check package.json tsconfig.json tsconfig.base.json tsconfig.node.json tsconfig.browser.json eslint.config.js pnpm-workspace.yaml tooling .github/workflows prototypes tests/AGENTS.md tests/expectations tests/schemas tests/browser-env tests/fixture-smoke.test.ts tests/fixtures/README.md tests/fixtures/generate-libraries.ts tests/fixtures/libraries.test.ts tests/fixtures/manifests/libraries-manifest.json core tests/core-contracts tests/search-feasibility",
     "lint": "eslint core tooling eslint.config.js tests",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.browser.json --noEmit",
     "test": "vitest run --exclude '**/*.browser.test.ts' core tooling tests",
+    "test:browser": "vitest run --no-file-parallelism tests/search-feasibility/pagefind.browser.test.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
@@ -19,6 +20,7 @@
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
+    "pagefind": "1.6.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
