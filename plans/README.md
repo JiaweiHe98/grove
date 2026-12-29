@@ -4,13 +4,13 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — M2-03.
+**Active tasks** — none.
 
-**Next task** — M2-03.
+**Next task** — M2-04.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01, M2-02, M3-01, and M3-02 DONE; M2-03 PENDING APPROVAL (`m2-03-20261229-v1`, 32 synthetic Search/Find PNGs + `index.json` under `/tmp/grove-m2-03-20261229-v1`, 18 M2-01 rich-content PNGs under `/tmp/grove-m2-01-20261229-v1`). Independent `@verifier` audit verdict: PASS (0 blocking, 7 non-blocking hardening items). Verified on Node v26.13.1 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests, M2-01 & M2-03 browser suites 2/2 files / 8/8 tests, `0 CSS px` peak/final motion, `0 px` overflow, min contrast `6.39:1`, Han 2–4-gram `308/308` recall) and Node v24.24.0 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests).
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-03, M3-01, and M3-02 DONE; M2-03 Search UI baseline confirmed (`m2-search-baseline-20261229-v1`, 32 PNGs + SHA-256 manifest in `visual-baselines/m2-search/`). Independent `@verifier` audit verdict: PASS (0 blocking, 7 non-blocking hardening items). Verified on Node v26.13.1 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests, M2-01 & M2-03 browser suites 2/2 files / 8/8 tests, `0 CSS px` peak/final motion, `0 px` overflow, min contrast `6.39:1`, Han 2–4-gram `308/308` recall) and Node v24.24.0 (`pnpm peers check` clean, `pnpm verify` 26/26 files / 171/171 tests).
 
-**Blockers and decisions** — M2-03 awaits explicit user visual confirmation of `m2-03-20261229-v1` before starting M2-04 and M3-03. M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
+**Blockers and decisions** — M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 mobile software keyboard remains Blocked pending real mobile device/simulator.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 

@@ -1,0 +1,370 @@
+{
+  "approvalReference": "m2-search-baseline-20261229-v1",
+  "approvalDate": "2026-12-29",
+  "candidate": "m2-03-20261229-v1",
+  "approvedScope": "First static Search overlay (multilingual hits, D23 filters, alias badges, zero-results, index-error) and Find-in-article bar across Chromium and WebKit (1440x900, 900x1024, 390x844, 320px, light and dark)",
+  "environment": {
+    "os": "Linux 6.18.65",
+    "platform": "linux",
+    "arch": "x64",
+    "nodeVersion": "v26.13.1",
+    "browsers": {
+      "chromium": "161.0.8219.4",
+      "webkit": "27.2"
+    }
+  },
+  "files": [
+    {
+      "file": "m2-03-chromium-dark-1440x900-alias-dof.png",
+      "sha256": "05e457f48a227da15fb23a12daeb843b2b70937c4e55daef81322ce6fccd8d6a",
+      "bytes": 112134,
+      "browser": "chromium",
+      "state": "alias-dof",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-chromium-dark-1440x900-filters-zero.png",
+      "sha256": "36da3f0a622891f2a8714a74a19bcffca1fa4265db1e581e9f00b1e0dc114374",
+      "bytes": 121886,
+      "browser": "chromium",
+      "state": "filters-zero",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-dark-1440x900-find-bar.png",
+      "sha256": "20ff8d8343356d02831632d3cd37664d21dc8e253bef455172b72f56a64e6f18",
+      "bytes": 221405,
+      "browser": "chromium",
+      "state": "find-bar",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-dark-1440x900-hits-alias.png",
+      "sha256": "aaa1b2710c2af101689937d5d419691d7a403d1611e7d905dec64f74b27ffcc4",
+      "bytes": 154344,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-chromium-dark-1440x900-index-error.png",
+      "sha256": "2921483840897f9b568afa2c0c2a4d794e31e6a4d2658d2e81d4169e39549592",
+      "bytes": 110668,
+      "browser": "chromium",
+      "state": "index-error",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-chromium-dark-320x700-hits-alias.png",
+      "sha256": "c2c920b7b5f64d4c7d5ddea551ac5f9b02bc9693928e210feae89ed0bb000ba6",
+      "bytes": 43776,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "320x700",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-chromium-dark-390x844-hits-alias.png",
+      "sha256": "02ce88909deb1c4481c19eabc1c1d3bdd7bd5f4f6511c9367257c361bfaa825a",
+      "bytes": 63913,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "390x844",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-chromium-dark-900x1024-hits-alias.png",
+      "sha256": "53c07114380578854eb01d2a4c5c32f34a99871161ed6d33a6d3d342b7f56160",
+      "bytes": 133792,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "900x1024",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-chromium-light-1440x900-alias-dof.png",
+      "sha256": "846d1dd7820c0f29e0634e98293f9b852a02b3db633840934a1c16c17732961e",
+      "bytes": 120340,
+      "browser": "chromium",
+      "state": "alias-dof",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-light-1440x900-filters-zero.png",
+      "sha256": "20028519939945ceae0252680e0510f97330f49e67dd741733af0476fc06e7a5",
+      "bytes": 129640,
+      "browser": "chromium",
+      "state": "filters-zero",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-light-1440x900-find-bar.png",
+      "sha256": "8c129ba6ca5ffd3ced3dee3a153a4b9d2c257d2cc97a5dd72071d2068dff69fd",
+      "bytes": 223241,
+      "browser": "chromium",
+      "state": "find-bar",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-light-1440x900-hits-alias.png",
+      "sha256": "60bfacd685b4d317af21698724b32c566df1a79de2d4d65f277690ad0c21ebcc",
+      "bytes": 163019,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-light-1440x900-index-error.png",
+      "sha256": "78bffb400b03a54875ea5669a6da9db23bfe6fea08044f0683517c7bda087367",
+      "bytes": 119091,
+      "browser": "chromium",
+      "state": "index-error",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.45
+    },
+    {
+      "file": "m2-03-chromium-light-320x700-hits-alias.png",
+      "sha256": "ae585969c84316c041d88310cff4f5efb73f1d948bc239ed9335835c06203eba",
+      "bytes": 46618,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "320x700",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-light-390x844-hits-alias.png",
+      "sha256": "962a002e3cd185aaa62c3852c27cd6b95d9d65b0ea4b7995552c97cfea82d196",
+      "bytes": 67448,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "390x844",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-chromium-light-900x1024-hits-alias.png",
+      "sha256": "dbcb2a501188e8a6ae54a53ad1e37d703145adc49c7d0e12f193b4161656ea2e",
+      "bytes": 142641,
+      "browser": "chromium",
+      "state": "hits-alias",
+      "viewport": "900x1024",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-dark-1440x900-alias-dof.png",
+      "sha256": "a00e4f8bcf655456799f8d2967fe7376cefbc52f42e63eeb3fe4515eed7c0d3d",
+      "bytes": 119806,
+      "browser": "webkit",
+      "state": "alias-dof",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-webkit-dark-1440x900-filters-zero.png",
+      "sha256": "96a1814824f74d64405c07641183bc6f2ecaf5308f5132cae8d5e3876f7678ac",
+      "bytes": 132815,
+      "browser": "webkit",
+      "state": "filters-zero",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-dark-1440x900-find-bar.png",
+      "sha256": "b5aa3c2d5ba43991c0ddc4513bf358fe3cf943de4c3bfb8fd7ac33a33dfcd021",
+      "bytes": 249690,
+      "browser": "webkit",
+      "state": "find-bar",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-dark-1440x900-hits-alias.png",
+      "sha256": "6004bbd8360d3281d5923621dca5f94981a413f5b717d2767ca8cbdae735a0f4",
+      "bytes": 169811,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-webkit-dark-1440x900-index-error.png",
+      "sha256": "63b333396fabfbc1647e4d09e7ed3a89253ed236f1598d75db9caf0165e160cb",
+      "bytes": 119067,
+      "browser": "webkit",
+      "state": "index-error",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-webkit-dark-320x700-hits-alias.png",
+      "sha256": "266fc6894bcd7c633ee6175fd3ca11a7f197c3dad6cc5ae30df2989701d5c93e",
+      "bytes": 49052,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "320x700",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-webkit-dark-390x844-hits-alias.png",
+      "sha256": "a275857f62ab9227d05092f13214d7b39c3200d0a9dbbbba00bbbd172d43fcc2",
+      "bytes": 73552,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "390x844",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-webkit-dark-900x1024-hits-alias.png",
+      "sha256": "f1b5bef8c84278bd51e1464c1ea94c39530a2b6a730d17053a2466d9eb15122a",
+      "bytes": 150821,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "900x1024",
+      "theme": "dark",
+      "overflowPx": 0,
+      "minContrast": 6.88
+    },
+    {
+      "file": "m2-03-webkit-light-1440x900-alias-dof.png",
+      "sha256": "df27f96d5e2bdd780e3170b95df573952899150e7a9b40077dbbfcf0273a8d24",
+      "bytes": 134302,
+      "browser": "webkit",
+      "state": "alias-dof",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-light-1440x900-filters-zero.png",
+      "sha256": "6aed95dd7b8061eca935cafa2f0b3385712662051d12f593011d7ee9924e6232",
+      "bytes": 146928,
+      "browser": "webkit",
+      "state": "filters-zero",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-light-1440x900-find-bar.png",
+      "sha256": "0cca4f71cf543fc56770d33179bd24205b996f3f28136fe3d519c2a93863d463",
+      "bytes": 257178,
+      "browser": "webkit",
+      "state": "find-bar",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-light-1440x900-hits-alias.png",
+      "sha256": "37bb59c16e4822c9390bca4f3fe1defa2fb35f3dcd3c63c1e79459b93b4069dd",
+      "bytes": 184215,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-light-1440x900-index-error.png",
+      "sha256": "488b6229953461135d6904abb508e81f9e8283e4d74a5ab9bd67741676dec79d",
+      "bytes": 132687,
+      "browser": "webkit",
+      "state": "index-error",
+      "viewport": "1440x900",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.45
+    },
+    {
+      "file": "m2-03-webkit-light-320x700-hits-alias.png",
+      "sha256": "d99818f8ee81066be68518674d2ac40a215fa2aea25637e45695af348ac92aef",
+      "bytes": 53678,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "320x700",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-light-390x844-hits-alias.png",
+      "sha256": "33edc2e8dbd45e85957f3bc4e4bc980ce214fad46a41c74193d56fee8f4c6690",
+      "bytes": 79480,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "390x844",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    },
+    {
+      "file": "m2-03-webkit-light-900x1024-hits-alias.png",
+      "sha256": "af56b6ec78c9bfe1ee019300ab4ec42d21036d6aad5fa72facd26db0cf9c8a65",
+      "bytes": 164249,
+      "browser": "webkit",
+      "state": "hits-alias",
+      "viewport": "900x1024",
+      "theme": "light",
+      "overflowPx": 0,
+      "minContrast": 6.39
+    }
+  ]
+}
