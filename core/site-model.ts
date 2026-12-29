@@ -48,6 +48,7 @@ export interface StaticDiscoveryManifest extends DiscoveryEnvelope {
     readonly previewBuckets: readonly string[];
     readonly blockMapPrefix: string;
     readonly blockMapBuckets: readonly string[];
+    readonly pagefindPrefix?: string;
   };
 }
 
@@ -360,6 +361,17 @@ export interface NotFoundPageModel {
   readonly homeRoute: string;
 }
 
+export interface RetiredArticleNotice {
+  readonly articleId: string;
+  readonly formerUrl: string;
+  readonly route: string;
+  readonly retiredAt: string;
+  readonly replacementArticleId: string | null;
+  readonly replacementTitle: string | null;
+  readonly replacementRoute: string | null;
+  readonly approvalBasis: string | null;
+}
+
 export interface SiteModel {
   readonly config: LibraryConfig;
   readonly scope: PublicationScope;
@@ -367,6 +379,7 @@ export interface SiteModel {
   readonly home: HomePageModel;
   readonly categories: readonly CategoryPageModel[];
   readonly articles: readonly ArticlePageModel[];
+  readonly retiredNotices: readonly RetiredArticleNotice[];
   readonly lists: readonly ListPageModel[];
   readonly notFound: NotFoundPageModel;
   readonly tree: ScopedTreePayload;

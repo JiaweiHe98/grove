@@ -131,6 +131,7 @@ export {
   type ReadingParameters,
   type RelationKind,
   type ResolvedLinkItem,
+  type RetiredArticleNotice,
   type ScopedAliasEntry,
   type ScopedAliasesPayload,
   type ScopedBlockMapShard,
@@ -154,3 +155,23 @@ export {
   type CitationTargetResult,
   type SectionPreviewTarget,
 } from "./targets.js";
+
+export type {
+  AttachmentState,
+  BindingsRegistry,
+  DeviceArticleReadingRecord,
+  DeviceBindingRecord,
+  DeviceReadingPoint,
+  DeviceReadingState,
+  DeviceRecentEntry,
+  FavoriteItemRecord,
+  FavoritesRecord,
+  LockFileRecord,
+  NoteDraftRecord,
+  NoteRecord,
+  NoteResolution,
+  OperationJournalRecord,
+  OperationStage,
+  ProcessingState,
+  SseLifecycleEvent,
+} from "./personal-types.js";
