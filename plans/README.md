@@ -4,13 +4,13 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — M3-04.
+**Active tasks** — none.
 
-**Next task** — M3-04.
+**Next task** — M4-01.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, and M3-01..M3-03 DONE; M3-04 is `PENDING APPROVAL` with UI/UX polish candidate `m3-04-20261230-v2` (plus `m3-03-20261230-v4` regression: 16/16 `m3-04` captures `0 px` overflow / contrast >=`6.42:1`, 38/38 `m3-03` captures `0 px` overflow / contrast >=`6.12:1`, 14/14 motion traces `0 CSS px`, `m2-04` `4/4` static regression, dual-Node `pnpm verify` 29/29 files / 193/193 tests). M4-01 remains READY.
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, and M3-01..M3-04 DONE (Phase M3 complete; approved baseline `m3-personal-baseline-20261230-v2` archives 54 synthetic PNGs across `m3-03-20261230-v4` + `m3-04-20261230-v2` in `visual-baselines/m3-personal/`, `0 px` overflow, contrast >=`6.12:1`, 14/14 motion traces `0 CSS px`, `m2-04` `4/4` static regression, dual-Node `pnpm verify` 29/29 files / 193/193 tests). M4-01 is READY awaiting explicit user authorization.
 
-**Blockers and decisions** — Awaiting explicit user visual approval of M3-04 polish candidate `m3-04-20261230-v2` before updating `visual-baselines/m3-personal/` and re-closing M3-04. M3-03 visual baseline confirmed (`m3-personal-baseline-20261230-v1`); V03 real mobile software-keyboard verification remains Blocked (desktop Playwright emulation does not substitute) and is deferred to M5-02 by user decision. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`.
+**Blockers and decisions** — M3 Personal Mode visual baseline updated and confirmed (`m3-personal-baseline-20261230-v2`); V03 real mobile software-keyboard verification remains Blocked (desktop Playwright emulation does not substitute) and is deferred to M5-02 by user decision. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`.
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 
@@ -19,7 +19,7 @@ The contributor toolchain and documentation are available. Setup grants no produ
 | [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | Complete |
 | [M1](M1-reader.md) | Deliver the first static reading flow | Complete |
 | [M2](M2-content.md) | Complete content and search | Complete |
-| [M3](M3-personal.md) | Add the personal service and notes | In progress |
+| [M3](M3-personal.md) | Add the personal service and notes | Complete |
 | [M4](M4-export.md) | Exercise exports and operating workflows | Not started |
 | [M5](M5-release.md) | Audit release evidence | Not started |
 
