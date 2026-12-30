@@ -6,7 +6,7 @@ Follow the [root guide](../AGENTS.md), [module boundaries](../docs/development/a
 
 - Export the programmatic CLI runner through [cli/index.ts](index.ts) and execute directly via `cli/bin.ts` on Node 24/26.
 - Allowed internal imports: `core/index.ts`, `content/index.ts`, `build/index.ts`, `personal/index.ts` (M3), and `reader/personal.ts` (M3).
-- M1 implements only the static `build` command (`--library`, `--out`, `--base`, `--scope`, `--root`, `--id`, `--json`). Never read personal repositories during static builds.
+- Static `build` and `check` paths must never import `personal/` modules or read personal repositories. Restricted `notes` subcommands (`queue`, `read`, `begin`, `commit`, `archive`, `resume`, `snapshot`) live in `notes-commands.ts` and are dynamically imported.
 - Emit safe error codes and actionable messages without raw bodies, private notes, or unintended path leakage.
 
 ## Verification

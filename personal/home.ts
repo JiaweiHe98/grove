@@ -87,6 +87,58 @@ export function getLibraryReadingStatePath(
   return join(getLibraryStateDir(groveHome, libraryId), "reading-state.json");
 }
 
+export function getLibraryGrantsPath(
+  groveHome: string,
+  libraryId: string,
+): string {
+  return join(getLibraryOperationsDir(groveHome, libraryId), "grants.json");
+}
+
+export function getLibraryIsolatedDir(
+  groveHome: string,
+  libraryId: string,
+  operationId: string,
+): string {
+  assertEntityId(operationId, "operationId");
+  return join(
+    getLibraryStateDir(groveHome, libraryId),
+    "isolated",
+    operationId,
+  );
+}
+
+export function getLibraryParkedDir(
+  groveHome: string,
+  libraryId: string,
+  operationId: string,
+): string {
+  assertEntityId(operationId, "operationId");
+  return join(getLibraryStateDir(groveHome, libraryId), "parked", operationId);
+}
+
+export function getLibraryNoticesPath(
+  groveHome: string,
+  libraryId: string,
+): string {
+  return join(
+    getLibraryStateDir(groveHome, libraryId),
+    "notices",
+    "user-notices.json",
+  );
+}
+
+export function getLibraryArchiveTargetPath(
+  groveHome: string,
+  libraryId: string,
+  operationId: string,
+): string {
+  assertEntityId(operationId, "operationId");
+  return join(
+    getLibraryOperationsDir(groveHome, libraryId),
+    `${operationId}.archive-target.json`,
+  );
+}
+
 export function isSubPathOrSame(parent: string, child: string): boolean {
   const rel = relative(parent, child);
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));

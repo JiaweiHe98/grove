@@ -441,6 +441,59 @@ export const listNotesQuerySchema = z.strictObject({
   cursor: z.string().optional(),
 });
 
+export const noteGrantSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  grantId: entityIdSchema,
+  batchId: entityIdSchema,
+  libraryId: entityIdSchema,
+  noteId: entityIdSchema,
+  issuedAtRevision: z.number().int().min(1),
+  scope: z.enum(["queue", "individual"]),
+  valid: z.boolean(),
+  issuedAt: isoTimestampSchema,
+});
+
+export const grantsRegistrySchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  grants: z.array(noteGrantSchema),
+});
+
+export const userNoticeSchema = z.strictObject({
+  noticeId: entityIdSchema,
+  libraryId: entityIdSchema,
+  code: z.enum([
+    "PARKED_FOR_USER_DISPOSITION",
+    "COMMITTED_REQUIRES_USER_OUTCOME",
+  ]),
+  operationId: entityIdSchema,
+  recordedAt: isoTimestampSchema,
+  audience: z.literal("user-only"),
+});
+
+export const userNoticesRegistrySchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  notices: z.array(userNoticeSchema),
+});
+
+export const isolatedEditManifestSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  operationId: entityIdSchema,
+  libraryId: entityIdSchema,
+  noteId: entityIdSchema,
+  batchId: entityIdSchema,
+  files: z.array(z.string().min(1)),
+  createdAt: isoTimestampSchema,
+});
+
+export const archiveTargetSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  operationId: entityIdSchema,
+  libraryId: entityIdSchema,
+  noteId: entityIdSchema,
+  archiveYear: yearStringSchema,
+  processedAt: isoTimestampSchema,
+});
+
 export type CreateNoteRequest = z.infer<typeof createNoteRequestSchema>;
 export type PatchNoteRequest = z.infer<typeof patchNoteRequestSchema>;
 export type ProtectionUpdateRequest = z.infer<
@@ -453,3 +506,8 @@ export type PutDraftRequest = z.infer<typeof putDraftRequestSchema>;
 export type PutFavoriteRequest = z.infer<typeof putFavoriteRequestSchema>;
 export type PutReadingRequest = z.infer<typeof putReadingRequestSchema>;
 export type ListNotesQuery = z.infer<typeof listNotesQuerySchema>;
+export type NoteGrantRecord = z.infer<typeof noteGrantSchema>;
+export type GrantsRegistryRecord = z.infer<typeof grantsRegistrySchema>;
+export type UserNoticeRecord = z.infer<typeof userNoticeSchema>;
+export type IsolatedEditManifest = z.infer<typeof isolatedEditManifestSchema>;
+export type ArchiveTargetRecord = z.infer<typeof archiveTargetSchema>;

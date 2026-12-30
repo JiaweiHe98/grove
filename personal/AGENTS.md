@@ -16,11 +16,11 @@ Follow the [root guide](../AGENTS.md), [module boundaries](../docs/development/a
 - Never read or expose note drafts, parked copies, or private note text in logs, errors, SSE events, or session payloads.
 - Disable Fastify request logging and sanitize all HTTP error responses so raw request bodies, cookies, CSRF tokens, and absolute filesystem paths never leak.
 - Reject unknown schema versions, mismatched `libraryId`, duplicate partition files, stale revisions, and reused `operationId` with mismatched payloads without modifying or resetting existing data.
-- Never auto-commit to Git, execute arbitrary filesystem operations, or expose article-write endpoints.
+- Never auto-commit to Git via web endpoints, execute arbitrary filesystem operations, or expose article-write endpoints. Restricted CLI `notes` operations (`queue`, `read`, `begin`, `commit`, `archive`, `resume`, `snapshot`) live in `notes-workflow.ts` and `git-isolated.ts`, using temporary `GIT_INDEX_FILE` commits so unrelated user staging stays intact, never running `git push`, and enforcing fail-closed `Agent Keep Out` checks across `noteLock -> knowledgeCommitLock -> operationLock -> grantsLock`.
 
 ## Verification
 
 - Run `pnpm verify` after edits and after coordinator registration in `tsconfig.node.json` and `package.json`.
-- Exercise isolated temporary copies of synthetic fixtures and isolated `GROVE_HOME` directories in `tests/m3-01-binding-and-service.test.ts`, `tests/m3-02-notes-and-state.test.ts`, and `tests/m3-02-lock-worker.ts`.
+- Exercise isolated temporary copies of synthetic fixtures and isolated `GROVE_HOME` directories in `tests/m3-01-binding-and-service.test.ts`, `tests/m3-02-notes-and-state.test.ts`, `tests/m3-02-lock-worker.ts`, and `tests/m3-04-notes-workflow.test.ts`.
 - Never read or reference real knowledge libraries or personal repositories during tests or development.
 - Related workflows: [development](../skills/development/development/SKILL.md), [debugging](../skills/development/debugging/SKILL.md), and [code review](../skills/development/code-review/SKILL.md).

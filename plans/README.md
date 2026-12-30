@@ -6,9 +6,9 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M3-04.
+**Next task** — M4-01.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, and M3-01..M3-03 DONE (M3-03 approved as `m3-personal-baseline-20261230-v1`, 38 synthetic PNG baselines archived in `visual-baselines/m3-personal/`, 12/12 motion traces `0 CSS px`, dual-Node `pnpm verify` 28/28 files / 186/186 tests). M3-04 is READY awaiting explicit user authorization.
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, and M3-01..M3-04 DONE (Phase M3 complete; M3-04 verified via `m3-04-20261230-v1` against approved baseline `m3-personal-baseline-20261230-v1`, 12/12 Chromium/WebKit captures `0 px` overflow, contrast >=`6.42:1`, 2/2 theme motion traces `0 CSS px`, M3-03 regression `2/2`, zero protected leaks, dual-Node `pnpm verify` 29/29 files / 193/193 tests). M4-01 is READY awaiting explicit user authorization.
 
 **Blockers and decisions** — M3-03 visual baseline confirmed (`m3-personal-baseline-20261230-v1`); V03 real mobile software-keyboard verification remains Blocked (desktop Playwright emulation does not substitute) and is deferred to M5-02 by user decision. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`.
 
@@ -19,7 +19,7 @@ The contributor toolchain and documentation are available. Setup grants no produ
 | [M0](M0-foundation.md) | Validate assumptions and build test infrastructure | Complete |
 | [M1](M1-reader.md) | Deliver the first static reading flow | Complete |
 | [M2](M2-content.md) | Complete content and search | Complete |
-| [M3](M3-personal.md) | Add the personal service and notes | In progress |
+| [M3](M3-personal.md) | Add the personal service and notes | Complete |
 | [M4](M4-export.md) | Exercise exports and operating workflows | Not started |
 | [M5](M5-release.md) | Audit release evidence | Not started |
 

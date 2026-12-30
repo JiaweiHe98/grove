@@ -22,6 +22,7 @@ import {
   type AtomicWriteHooks,
 } from "./fs-atomic.js";
 import { DraftsService, RevisionConflictError } from "./drafts-service.js";
+import { invalidateGrantsForNote } from "./grants-store.js";
 import { withOrderedLocks, type NoteLockTarget } from "./locks.js";
 import {
   computeRequestFingerprint,
@@ -823,7 +824,7 @@ export class NotesService {
           requestFingerprint: fingerprint,
           nowIso,
           ...(this.hooks !== undefined ? { hooks: this.hooks } : {}),
-          execute: () => {
+          execute: async () => {
             const located = this.requireLocatedNote(noteId);
             const existing = located.record;
 
@@ -912,6 +913,11 @@ export class NotesService {
             }
 
             atomicWriteJson(located.filePath, updated, this.hooks);
+            await invalidateGrantsForNote(
+              this.groveHome,
+              this.libraryId,
+              existing.noteId,
+            );
             return { statusCode: 200, body: updated };
           },
         });
@@ -952,7 +958,7 @@ export class NotesService {
           requestFingerprint: fingerprint,
           nowIso,
           ...(this.hooks !== undefined ? { hooks: this.hooks } : {}),
-          execute: () => {
+          execute: async () => {
             const located = this.requireLocatedNote(noteId);
             const existing = located.record;
 
@@ -995,6 +1001,11 @@ export class NotesService {
               resolution: existing.resolution,
             });
             atomicWriteJson(located.filePath, updated, this.hooks);
+            await invalidateGrantsForNote(
+              this.groveHome,
+              this.libraryId,
+              existing.noteId,
+            );
             return { statusCode: 200, body: updated };
           },
         });
@@ -1052,7 +1063,7 @@ export class NotesService {
           requestFingerprint: fingerprint,
           nowIso,
           ...(this.hooks !== undefined ? { hooks: this.hooks } : {}),
-          execute: () => {
+          execute: async () => {
             const located = this.requireLocatedNote(noteId);
             const existing = located.record;
 
@@ -1102,6 +1113,11 @@ export class NotesService {
               updatedAt: nowIso,
             });
             atomicMoveJson(located.filePath, destPath, updated, this.hooks);
+            await invalidateGrantsForNote(
+              this.groveHome,
+              this.libraryId,
+              existing.noteId,
+            );
             return { statusCode: 200, body: updated };
           },
         });
