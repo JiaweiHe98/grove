@@ -165,6 +165,57 @@ const NOTE_ICON_SVG =
   '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>';
 const QUOTE_ICON_SVG =
   '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11H6a2 2 0 0 1 2-4h1V5H8a4 4 0 0 0-4 4v6h6v-4zm10 0h-4a2 2 0 0 1 2-4h1V5h-1a4 4 0 0 0-4 4v6h6v-4z"/></svg>';
+const ALERT_ICON_SVG =
+  '<svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>';
+const REFRESH_ICON_SVG =
+  '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>';
+const EMPTY_ICON_SVG =
+  '<svg class="grove-icon grove-notes-empty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5.5 5h13L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5l1.5-8z"/></svg>';
+const CHEVRON_RIGHT_ICON_SVG =
+  '<svg class="grove-icon grove-icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+const EMPTY_VIEW_COPY: Readonly<
+  Record<string, { readonly title: string; readonly desc: string }>
+> = {
+  active: {
+    title: "No active notes yet",
+    desc: "Select text or use the article note button to add one.",
+  },
+  highlights: {
+    title: "No highlights yet",
+    desc: "Select text in an article and pick a highlight color to save it here.",
+  },
+  updates: {
+    title: "No updates yet",
+    desc: "Resolved answers and article updates will appear here.",
+  },
+  withdrawn: {
+    title: "No withdrawn notes",
+    desc: "Notes you withdraw stay here and can be restored anytime.",
+  },
+  archive: {
+    title: "Archive is empty",
+    desc: "Processed notes and their recorded outcomes will appear here.",
+  },
+};
+
+function countActiveFilters(view: string, filters: NotesFilterState): number {
+  let count = 0;
+  if (filters.articleId) count++;
+  if (view === "highlights") {
+    if (filters.libraryCategory) count++;
+    if (filters.color) count++;
+    if (filters.attachmentState) count++;
+    if (filters.dateFrom) count++;
+    if (filters.dateTo) count++;
+  } else if (view === "updates") {
+    if (filters.category) count++;
+  } else {
+    if (filters.category) count++;
+    if (filters.attachmentState) count++;
+  }
+  return count;
+}
 
 const SCOPE_LABELS: Readonly<Record<string, string>> = {
   article: "Article",
@@ -1328,14 +1379,14 @@ export function createPersonalUi(
         el(
           "strong",
           undefined,
-          `Revision conflict — server has rev ${String(srv.revision)} (${srv.category}${srv.agentKeepOut ? ", Agent Keep Out" : ""}):`,
+          `Updated elsewhere (Revision ${String(srv.revision)} · ${srv.category}${srv.agentKeepOut ? " · Agent Keep Out" : ""})`,
         ),
       );
       box.appendChild(el("pre", undefined, srv.body || "(empty body)"));
       const adoptBtn = el(
         "button",
         "grove-btn grove-btn-sm",
-        `Adopt rev ${String(srv.revision)} & retry`,
+        "Use latest & retry",
       );
       adoptBtn.type = "button";
       adoptBtn.id = "grove-editor-adopt-revision";
@@ -1867,7 +1918,14 @@ export function createPersonalUi(
     if (!mount) return;
     mount.innerHTML = "";
     mount.classList.toggle("is-highlights", view === "highlights");
+    mount.classList.toggle("is-updates", view === "updates");
+    mount.classList.toggle(
+      "is-three-col",
+      view !== "highlights" && view !== "updates",
+    );
     const catalogs = readCatalogs();
+
+    let syncClearButton = (): void => {};
 
     const makeSelectField = (
       id: string,
@@ -1899,6 +1957,7 @@ export function createPersonalUi(
       }
       sel.addEventListener("change", () => {
         onChange(sel.value);
+        syncClearButton();
         void loadNotesView(view);
       });
       wrap.append(lbl, sel);
@@ -1949,6 +2008,20 @@ export function createPersonalUi(
           },
         ),
       );
+      mount.appendChild(
+        makeSelectField(
+          "grove-filter-attachment",
+          "Attachment",
+          [
+            { value: "Attached", label: "Attached" },
+            { value: "Detached", label: "Detached" },
+          ],
+          filterState.attachmentState,
+          (v) => {
+            filterState.attachmentState = v;
+          },
+        ),
+      );
       const fromWrap = el("div", "grove-filter-field is-date");
       const fromLbl = el("label", undefined, "From date");
       fromLbl.setAttribute("for", "grove-filter-date-from");
@@ -1959,6 +2032,7 @@ export function createPersonalUi(
       fromInput.value = filterState.dateFrom;
       fromInput.addEventListener("change", () => {
         filterState.dateFrom = fromInput.value;
+        syncClearButton();
         void loadNotesView(view);
       });
       fromWrap.append(fromLbl, fromInput);
@@ -1974,6 +2048,7 @@ export function createPersonalUi(
       toInput.value = filterState.dateTo;
       toInput.addEventListener("change", () => {
         filterState.dateTo = toInput.value;
+        syncClearButton();
         void loadNotesView(view);
       });
       toWrap.append(toLbl, toInput);
@@ -1994,7 +2069,7 @@ export function createPersonalUi(
       );
     }
 
-    if (view !== "updates") {
+    if (view !== "updates" && view !== "highlights") {
       mount.appendChild(
         makeSelectField(
           "grove-filter-attachment",
@@ -2007,6 +2082,7 @@ export function createPersonalUi(
           (v) => {
             filterState.attachmentState = v;
           },
+          "is-attachment",
         ),
       );
     }
@@ -2014,7 +2090,22 @@ export function createPersonalUi(
     const clearBtn = el("button", "grove-btn", "Clear");
     clearBtn.type = "button";
     clearBtn.id = "grove-notes-clear-filters";
+    syncClearButton = (): void => {
+      const n = countActiveFilters(view, filterState);
+      mount.classList.toggle("has-active-filters", n > 0);
+      clearBtn.disabled = n === 0;
+      clearBtn.classList.toggle("is-idle", n === 0);
+      clearBtn.textContent = n > 0 ? `Clear (${String(n)})` : "Clear";
+      clearBtn.setAttribute(
+        "aria-label",
+        n > 0
+          ? `Clear ${String(n)} active filter${n === 1 ? "" : "s"}`
+          : "No active filters to clear",
+      );
+    };
+    syncClearButton();
     clearBtn.addEventListener("click", () => {
+      if (countActiveFilters(view, filterState) === 0) return;
       filterState = emptyFilters();
       renderFiltersBar(view);
       void loadNotesView(view);
@@ -2084,20 +2175,42 @@ export function createPersonalUi(
     }
 
     if (note.resolution) {
-      const resBox = el("div", "grove-note-card-resolution");
-      resBox.appendChild(
-        el(
-          "strong",
-          undefined,
-          note.resolution.knowledgeCommitRef
-            ? `Knowledge updated (${note.resolution.knowledgeCommitRef})`
-            : "Answer recorded (no article edit)",
-        ),
+      const fullRef = note.resolution.knowledgeCommitRef;
+      const resBox = el(
+        "div",
+        `grove-note-card-resolution ${fullRef ? "is-commit" : "is-answer"}`,
       );
+      const resHead = el("div", "grove-note-resolution-head");
+      if (fullRef) {
+        resHead.appendChild(el("strong", undefined, "Knowledge updated"));
+        const shortRef = /^[0-9a-f]{12,40}$/i.test(fullRef)
+          ? fullRef.slice(0, 7)
+          : fullRef;
+        const refBtn = el("button", "grove-commit-ref", shortRef);
+        refBtn.type = "button";
+        refBtn.title = fullRef;
+        refBtn.setAttribute("data-commit-ref", fullRef);
+        refBtn.setAttribute("aria-label", `Copy commit ${fullRef}`);
+        refBtn.addEventListener("click", () => {
+          void (async () => {
+            try {
+              await navigator.clipboard?.writeText(fullRef);
+              showToast("Commit reference copied");
+            } catch {
+              showToast("Could not copy commit reference", { isError: true });
+            }
+          })();
+        });
+        resHead.appendChild(refBtn);
+      } else {
+        resHead.appendChild(
+          el("strong", undefined, "Answer recorded (no article edit)"),
+        );
+      }
+      resBox.appendChild(resHead);
       resBox.appendChild(
-        el("p", "grove-note-pop-body", note.resolution.resultSummary),
+        el("p", "grove-note-resolution-summary", note.resolution.resultSummary),
       );
-      resBox.style.marginBottom = "0";
       card.appendChild(resBox);
     }
 
@@ -2139,6 +2252,7 @@ export function createPersonalUi(
       const recLink = el("a", "grove-btn grove-btn-sm", "View record");
       recLink.href = `${basePath}/notes/archive/#note-${encodeURIComponent(note.noteId)}`;
       recLink.setAttribute("data-grove-intent", "ordinary");
+      recLink.insertAdjacentHTML("beforeend", CHEVRON_RIGHT_ICON_SVG);
       actions.appendChild(recLink);
     } else {
       if (note.processingState === "Active") {
@@ -2236,36 +2350,58 @@ export function createPersonalUi(
           note.agentKeepOut ? "Remove Agent Keep Out" : "Enable Agent Keep Out",
         ),
       );
+      const runProtectionToggle = async (
+        confirmRemoval: boolean,
+      ): Promise<void> => {
+        try {
+          const updated = await options.api.updateProtection(note.noteId, {
+            operationId: createOperationId("op"),
+            expectedRevision: note.revision,
+            agentKeepOut: !note.agentKeepOut,
+            ...(confirmRemoval ? { confirmRemoval: true } : {}),
+          });
+          await refreshAfterNoteMutation(updated);
+          showToast(
+            updated.agentKeepOut
+              ? "Agent Keep Out enabled"
+              : "Agent Keep Out removed",
+          );
+        } catch (err) {
+          showToast(
+            err instanceof PersonalApiError
+              ? err.message
+              : "Protection update failed",
+            { isError: true },
+          );
+        }
+      };
       protBtn.addEventListener("click", () => {
-        void (async () => {
-          if (
-            note.agentKeepOut &&
-            !window.confirm("Remove Agent Keep Out for this note?")
-          ) {
-            return;
-          }
-          try {
-            const updated = await options.api.updateProtection(note.noteId, {
-              operationId: createOperationId("op"),
-              expectedRevision: note.revision,
-              agentKeepOut: !note.agentKeepOut,
-              ...(note.agentKeepOut ? { confirmRemoval: true } : {}),
-            });
-            await refreshAfterNoteMutation(updated);
-            showToast(
-              updated.agentKeepOut
-                ? "Agent Keep Out enabled"
-                : "Agent Keep Out removed",
-            );
-          } catch (err) {
-            showToast(
-              err instanceof PersonalApiError
-                ? err.message
-                : "Protection update failed",
-              { isError: true },
-            );
-          }
-        })();
+        if (!note.agentKeepOut) {
+          void runProtectionToggle(false);
+          return;
+        }
+        const confirmGroup = el("div", "grove-inline-confirm");
+        confirmGroup.appendChild(
+          el("span", "grove-inline-confirm-label", "Remove protection?"),
+        );
+        const confirmBtn = el(
+          "button",
+          "grove-btn grove-btn-sm grove-btn-danger",
+          "Confirm",
+        );
+        confirmBtn.type = "button";
+        confirmBtn.addEventListener("click", () => {
+          void runProtectionToggle(true);
+        });
+        const keepBtn = el("button", "grove-btn grove-btn-sm", "Keep");
+        keepBtn.type = "button";
+        keepBtn.addEventListener("click", () => {
+          confirmGroup.replaceWith(protBtn);
+          protBtn.focus({ preventScroll: true });
+        });
+        confirmGroup.append(confirmBtn, keepBtn);
+        protBtn.replaceWith(confirmGroup);
+        keepBtn.focus({ preventScroll: true });
       });
       actions.appendChild(protBtn);
     }
@@ -2295,15 +2431,44 @@ export function createPersonalUi(
           )
         : items;
 
+    const activeFilterCount = countActiveFilters(view, filterState);
     statusEl.textContent =
       visible.length === 0
-        ? "No matching records in this view."
+        ? activeFilterCount > 0
+          ? "0 matching records"
+          : "0 records"
         : `${String(visible.length)} record${visible.length === 1 ? "" : "s"}${nextCursor ? " (more available)" : ""}`;
 
     listEl.innerHTML = "";
     if (visible.length === 0) {
-      const box = el("div", "grove-empty-state");
-      box.appendChild(el("p", undefined, "No matching notes in this view."));
+      const box = el("div", "grove-empty-state grove-notes-empty-card");
+      box.insertAdjacentHTML("beforeend", EMPTY_ICON_SVG);
+      const copy =
+        activeFilterCount > 0
+          ? {
+              title: "No matching notes",
+              desc: "Try adjusting or clearing your active filters.",
+            }
+          : (EMPTY_VIEW_COPY[view] ?? {
+              title: "No records in this view",
+              desc: "Matching notes will appear here.",
+            });
+      box.appendChild(el("strong", "grove-notes-empty-title", copy.title));
+      box.appendChild(el("p", "grove-notes-empty-desc", copy.desc));
+      if (activeFilterCount > 0) {
+        const clearCta = el(
+          "button",
+          "grove-btn grove-notes-empty-clear",
+          "Clear filters",
+        );
+        clearCta.type = "button";
+        clearCta.addEventListener("click", () => {
+          filterState = emptyFilters();
+          renderFiltersBar(view);
+          void loadNotesView(view);
+        });
+        box.appendChild(clearCta);
+      }
       listEl.appendChild(box);
     } else {
       for (const note of visible) {
@@ -2313,7 +2478,7 @@ export function createPersonalUi(
 
     pagerEl.innerHTML = "";
     if (nextCursor) {
-      const moreBtn = el("button", "grove-subtle-action", "Load more");
+      const moreBtn = el("button", "grove-btn", "Load more");
       moreBtn.type = "button";
       moreBtn.id = "grove-notes-load-more";
       moreBtn.addEventListener("click", () => {
@@ -2419,16 +2584,27 @@ export function createPersonalUi(
         err instanceof PersonalApiError
           ? err.message
           : "Could not load records from local service";
-      statusEl.textContent = msg;
+      statusEl.textContent = "Unable to load records";
       listEl.innerHTML = "";
-      const errBox = el("div", "grove-empty-state");
-      errBox.appendChild(el("p", undefined, msg));
-      const retryBtn = el("button", "grove-subtle-action", "Retry");
+      const errBox = el("div", "grove-notes-error-state");
+      errBox.setAttribute("role", "alert");
+      const errMain = el("div", "grove-notes-error-main");
+      const iconWrap = el("span", "grove-notes-error-icon");
+      iconWrap.innerHTML = ALERT_ICON_SVG;
+      const copyWrap = el("div", "grove-notes-error-copy");
+      copyWrap.appendChild(
+        el("strong", "grove-notes-error-title", "Could not load notes"),
+      );
+      copyWrap.appendChild(el("p", "grove-notes-error-msg", msg));
+      errMain.append(iconWrap, copyWrap);
+      const retryBtn = el("button", "grove-btn grove-notes-retry-btn");
       retryBtn.type = "button";
+      retryBtn.innerHTML = REFRESH_ICON_SVG;
+      retryBtn.appendChild(document.createTextNode("Retry"));
       retryBtn.addEventListener("click", () => {
         void loadNotesView(view);
       });
-      errBox.appendChild(retryBtn);
+      errBox.append(errMain, retryBtn);
       listEl.appendChild(errBox);
       pagerEl.hidden = true;
     }
@@ -2646,6 +2822,10 @@ export function createPersonalUi(
       ) {
         await loadArticleNotes(meta.articleId, meta.contentVersion);
       } else if (meta.routeKind === "notes" && currentNotesView) {
+        const activeTab = document.querySelector<HTMLElement>(
+          ".grove-notes-tab.is-active",
+        );
+        activeTab?.scrollIntoView({ inline: "nearest", block: "nearest" });
         renderFiltersBar(currentNotesView);
         await loadNotesView(currentNotesView);
       } else {

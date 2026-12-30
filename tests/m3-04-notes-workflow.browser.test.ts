@@ -41,13 +41,13 @@ const F06_TOKENS = (
 
 const EVIDENCE_DIR =
   process.env["GROVE_M3_04_EVIDENCE_DIR"] ??
-  join(tmpdir(), "grove-m3-04-20261230-v1");
+  join(tmpdir(), "grove-m3-04-20261230-v2");
 mkdirSync(EVIDENCE_DIR, { recursive: true });
 
 const tempRoots: string[] = [];
 
 interface CaptureRecord {
-  readonly candidateId: "m3-04-20261230-v1";
+  readonly candidateId: "m3-04-20261230-v2";
   readonly browser: "chromium" | "webkit";
   readonly state: string;
   readonly viewport: string;
@@ -134,6 +134,13 @@ const DEFAULT_CONTRAST_SELECTORS = [
   ".grove-note-badge",
   ".grove-note-pop-body",
   ".grove-note-card-resolution",
+  ".grove-note-resolution-summary",
+  ".grove-commit-ref",
+  ".grove-notes-error-title",
+  ".grove-notes-error-msg",
+  ".grove-notes-retry-btn",
+  ".grove-notes-empty-title",
+  ".grove-notes-empty-desc",
   ".grove-btn",
   ".grove-subtle-action",
   ".grove-empty-state",
@@ -257,7 +264,7 @@ async function captureAndAudit(
   const metrics = await auditMetrics(page);
   await page.screenshot({ path: join(EVIDENCE_DIR, file) });
   captures.push({
-    candidateId: "m3-04-20261230-v1",
+    candidateId: "m3-04-20261230-v2",
     browser: browserName,
     state,
     viewport,
@@ -657,7 +664,7 @@ afterAll(() => {
     join(EVIDENCE_DIR, "summary.json"),
     JSON.stringify(
       {
-        candidateId: "m3-04-20261230-v1",
+        candidateId: "m3-04-20261230-v2",
         baselineReference: "m3-personal-baseline-20261230-v1",
         captures,
         motionResults,
@@ -723,7 +730,13 @@ describe("M3-04 real workflow outcomes and V08 browser verification", () => {
         expect(listText).toContain(
           "Yes, area scales with the square of diameter.",
         );
-        expect(listText).toContain(ws.commitRef);
+        const commitPill = page.locator(
+          `.grove-commit-ref[data-commit-ref="${ws.commitRef}"]`,
+        );
+        await commitPill.waitFor({ state: "visible" });
+        expect((await commitPill.textContent())?.trim()).toBe(
+          ws.commitRef.slice(0, 7),
+        );
         expect(listText).toContain(
           "Added Fraunhofer diffraction note to aperture guide.",
         );
@@ -771,10 +784,20 @@ describe("M3-04 real workflow outcomes and V08 browser verification", () => {
 
         // 2. V08 zero-match empty state via category filter -> Discussion.
         await page.locator("#grove-filter-category").selectOption("Discussion");
-        await page.locator("#grove-notes-list .grove-empty-state").waitFor();
+        await page
+          .locator("#grove-notes-list .grove-notes-empty-card")
+          .waitFor();
         expect(
           (await page.locator("#grove-notes-status").textContent()) ?? "",
-        ).toContain("No matching records in this view.");
+        ).toContain("0 matching records");
+        const clearBtn = page.locator("#grove-notes-clear-filters");
+        expect(await clearBtn.isEnabled()).toBe(true);
+        expect((await clearBtn.textContent())?.trim()).toBe("Clear (1)");
+        const emptyClearBtn = page.locator(".grove-notes-empty-clear");
+        await emptyClearBtn.waitFor({ state: "visible" });
+        expect((await emptyClearBtn.textContent())?.trim()).toBe(
+          "Clear filters",
+        );
         await captureAndAudit(
           page,
           browserName,
@@ -838,6 +861,10 @@ describe("M3-04 real workflow outcomes and V08 browser verification", () => {
         await page.goto(`${service.url}/notes/updates/`, {
           waitUntil: "networkidle",
         });
+        await page.locator(".grove-notes-error-state").waitFor();
+        expect(
+          (await page.locator("#grove-notes-status").textContent()) ?? "",
+        ).not.toContain("Temporary service outage");
         const retryBtn = page.getByRole("button", { name: "Retry" });
         await retryBtn.waitFor();
         await captureAndAudit(
@@ -879,6 +906,20 @@ describe("M3-04 real workflow outcomes and V08 browser verification", () => {
           .locator("#grove-notes-list .grove-note-card")
           .first()
           .waitFor();
+        // Verify idle Clear is hidden on mobile, tabs stay single-row, and Library brand remains visible.
+        expect(
+          await page.locator("#grove-notes-clear-filters").isVisible(),
+        ).toBe(false);
+        const tabTops = await page
+          .locator(".grove-notes-tabs .grove-notes-tab")
+          .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+        expect(tabTops.length).toBe(5);
+        expect(Math.max(...tabTops) - Math.min(...tabTops)).toBeLessThanOrEqual(
+          2,
+        );
+        expect(await page.locator(".grove-header-brand").isVisible()).toBe(
+          true,
+        );
         await captureAndAudit(
           page,
           browserName,
@@ -886,6 +927,72 @@ describe("M3-04 real workflow outcomes and V08 browser verification", () => {
           "390x844",
           "light",
         );
+
+        // Mobile filtered state: Clear (1) spans full width; empty-state CTA resets cleanly.
+        await page.locator("#grove-filter-category").selectOption("Discussion");
+        await page
+          .locator("#grove-notes-list .grove-notes-empty-card")
+          .waitFor();
+        const mobileClearBox = await page
+          .locator("#grove-notes-clear-filters")
+          .boundingBox();
+        const mobileFiltersBox = await page
+          .locator("#grove-notes-filters")
+          .boundingBox();
+        expect(mobileClearBox).not.toBeNull();
+        expect(mobileFiltersBox).not.toBeNull();
+        expect(mobileClearBox!.width).toBeGreaterThanOrEqual(
+          mobileFiltersBox!.width - 28,
+        );
+        await captureAndAudit(
+          page,
+          browserName,
+          "updates-mobile-filtered",
+          "390x844",
+          "light",
+        );
+        await page.locator(".grove-notes-empty-clear").click();
+        await page
+          .locator("#grove-notes-list .grove-note-card")
+          .first()
+          .waitFor();
+
+        // Mobile 503 outage state: stacked layout with full-width Retry button.
+        let failMobileOnce = true;
+        await page.route("**/api/libraries/**/notes*", async (route) => {
+          if (failMobileOnce) {
+            failMobileOnce = false;
+            await route.fulfill({
+              status: 503,
+              contentType: "application/json",
+              body: JSON.stringify({
+                error: {
+                  code: "PERSISTENCE_ERROR",
+                  message: "Temporary service outage",
+                },
+              }),
+            });
+            return;
+          }
+          await route.continue();
+        });
+        await page.goto(`${service.url}/notes/updates/`, {
+          waitUntil: "networkidle",
+        });
+        await page.locator(".grove-notes-error-state").waitFor();
+        await captureAndAudit(
+          page,
+          browserName,
+          "updates-error-mobile",
+          "390x844",
+          "light",
+        );
+        await page.getByRole("button", { name: "Retry" }).click();
+        await page
+          .locator("#grove-notes-list .grove-note-card")
+          .first()
+          .waitFor();
+        await page.unroute("**/api/libraries/**/notes*");
 
         await context.close();
       } finally {
