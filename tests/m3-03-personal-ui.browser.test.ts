@@ -38,13 +38,13 @@ const PERS_BETA = resolve("tests/fixtures/personal/lib-beta-personal");
 
 const EVIDENCE_DIR =
   process.env["GROVE_M3_03_EVIDENCE_DIR"] ??
-  join(tmpdir(), "grove-m3-03-20261230-v2");
+  join(tmpdir(), "grove-m3-03-20261230-v3");
 mkdirSync(EVIDENCE_DIR, { recursive: true });
 
 const tempRoots: string[] = [];
 
 interface CaptureRecord {
-  readonly candidateId: "m3-03-20261230-v2";
+  readonly candidateId: "m3-03-20261230-v3";
   readonly browser: "chromium" | "webkit";
   readonly state: string;
   readonly viewport: string;
@@ -356,6 +356,8 @@ const DEFAULT_CONTRAST_SELECTORS = [
   ".grove-notes-tab",
   ".grove-note-pop-body",
   ".grove-note-overlap-count",
+  ".grove-note-overlap-tab",
+  ".grove-btn",
   ".grove-color-chip",
   ".grove-reattach-kind",
   ".grove-block-note-btn",
@@ -468,7 +470,7 @@ async function captureAndAudit(
   const metrics = await auditMetrics(page, extraSelectors);
   await page.screenshot({ path: fullPath });
   captures.push({
-    candidateId: "m3-03-20261230-v2",
+    candidateId: "m3-03-20261230-v3",
     browser: browserName,
     state,
     viewport,
@@ -1209,6 +1211,21 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           "1440x900",
           "light",
         );
+        // Capture Notion-style highlight color picker chips inside the Note Editor.
+        await page.click('.grove-note-card button:has-text("Edit")');
+        await pwExpect(page.locator("#grove-note-editor-modal")).toBeVisible();
+        await pwExpect(
+          page.locator("#grove-note-editor-modal .grove-color-chip").first(),
+        ).toBeVisible();
+        await captureAndAudit(
+          page,
+          browserName,
+          "editor-highlight-color",
+          "1440x900",
+          "light",
+        );
+        await page.click("#grove-editor-cancel");
+        await pwExpect(page.locator("#grove-note-editor-modal")).toBeHidden();
         await page.click("#grove-nav-notes");
         await page.waitForURL("**/notes/");
         await waitForNotesLoaded(page);
@@ -1465,6 +1482,15 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
         await pwExpect(
           page.locator("#grove-editor-conflict-box"),
         ).toBeVisible();
+        const cancelBox = await page
+          .locator("#grove-editor-cancel")
+          .boundingBox();
+        const saveBox = await page.locator("#grove-editor-save").boundingBox();
+        expect(cancelBox).not.toBeNull();
+        expect(saveBox).not.toBeNull();
+        expect(
+          Math.abs(cancelBox!.height - saveBox!.height),
+        ).toBeLessThanOrEqual(1);
         await captureAndAudit(
           page,
           browserName,
@@ -1728,7 +1754,7 @@ afterAll(() => {
     join(EVIDENCE_DIR, "summary.json"),
     JSON.stringify(
       {
-        candidateId: "m3-03-20261230-v2",
+        candidateId: "m3-03-20261230-v3",
         captures,
         motionResults,
         v03RealMobileKeyboard:

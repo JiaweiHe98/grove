@@ -159,6 +159,12 @@ const SHIELD_ICON_SVG =
   '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/></svg>';
 const HIGHLIGHT_ICON_SVG =
   '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 9 19H5v-4L15.5 4.5zM4 21h16"/></svg>';
+const CHECK_ICON_SVG =
+  '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+const NOTE_ICON_SVG =
+  '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>';
+const QUOTE_ICON_SVG =
+  '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11H6a2 2 0 0 1 2-4h1V5H8a4 4 0 0 0-4 4v6h6v-4zm10 0h-4a2 2 0 0 1 2-4h1V5h-1a4 4 0 0 0-4 4v6h6v-4z"/></svg>';
 
 const SCOPE_LABELS: Readonly<Record<string, string>> = {
   article: "Article",
@@ -218,10 +224,10 @@ function makePrimaryNoteBadge(note: {
   if (note.highlightColor) {
     const c = note.highlightColor.toLowerCase();
     const badge = el("span", `grove-note-badge is-${c}`);
-    const dot = el("span", `grove-color-dot is-${c}`);
-    dot.setAttribute("aria-hidden", "true");
+    const mark = el("span", `grove-swatch-mark is-${c}`);
+    mark.setAttribute("aria-hidden", "true");
     badge.append(
-      dot,
+      mark,
       document.createTextNode(`${note.highlightColor} Highlight`),
     );
     return badge;
@@ -427,14 +433,11 @@ export function createPersonalUi(
     swatches.setAttribute("aria-label", "Highlight color");
     for (const color of HIGHLIGHT_COLORS) {
       const c = color.toLowerCase();
-      const sBtn = el("button", `grove-sel-swatch is-${c}`);
+      const sBtn = el("button", `grove-sel-swatch is-${c}`, "A");
       sBtn.type = "button";
       sBtn.setAttribute("data-grove-hl-color", color);
       sBtn.setAttribute("aria-label", `Highlight ${color}`);
       sBtn.title = `Highlight ${color}`;
-      const dot = el("span", `grove-color-dot is-${c}`);
-      dot.setAttribute("aria-hidden", "true");
-      sBtn.appendChild(dot);
       sBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -446,13 +449,17 @@ export function createPersonalUi(
     const divider = el("span", "grove-sel-divider");
     divider.setAttribute("aria-hidden", "true");
 
-    const addNoteBtn = el("button", "grove-sel-btn", "Add note");
+    const addNoteBtn = el("button", "grove-sel-btn");
     addNoteBtn.type = "button";
     addNoteBtn.id = "grove-sel-add-note-btn";
+    addNoteBtn.innerHTML = NOTE_ICON_SVG;
+    addNoteBtn.appendChild(document.createTextNode("Add note"));
 
-    const quoteBtn = el("button", "grove-sel-btn", "Copy quote");
+    const quoteBtn = el("button", "grove-sel-btn");
     quoteBtn.type = "button";
     quoteBtn.id = "grove-sel-quote-btn";
+    quoteBtn.innerHTML = QUOTE_ICON_SVG;
+    quoteBtn.appendChild(document.createTextNode("Copy quote"));
 
     hlBtn.addEventListener("click", (ev) => {
       ev.preventDefault();
@@ -533,7 +540,11 @@ export function createPersonalUi(
     toast.classList.toggle("is-error", opts?.isError === true);
     toast.appendChild(el("span", undefined, message));
     if (opts?.actionLabel && opts?.onAction) {
-      const actionBtn = el("button", "grove-copy-btn", opts.actionLabel);
+      const actionBtn = el(
+        "button",
+        "grove-btn grove-btn-sm",
+        opts.actionLabel,
+      );
       actionBtn.type = "button";
       actionBtn.addEventListener("click", () => {
         toast.hidden = true;
@@ -541,7 +552,7 @@ export function createPersonalUi(
       });
       toast.appendChild(actionBtn);
     }
-    const closeBtn = el("button", "grove-copy-btn", "Dismiss");
+    const closeBtn = el("button", "grove-btn grove-btn-sm", "Dismiss");
     closeBtn.type = "button";
     closeBtn.addEventListener("click", () => {
       toast.hidden = true;
@@ -581,7 +592,7 @@ export function createPersonalUi(
     ta.value = text;
     ta.style.minHeight = "64px";
     toast.appendChild(ta);
-    const closeBtn = el("button", "grove-copy-btn", "Close");
+    const closeBtn = el("button", "grove-btn grove-btn-sm", "Close");
     closeBtn.type = "button";
     closeBtn.addEventListener("click", () => {
       toast.hidden = true;
@@ -858,9 +869,11 @@ export function createPersonalUi(
             "button",
             `grove-note-overlap-tab is-swatch is-${tone}${isActive ? " is-active" : ""}`,
           );
-          const dot = el("span", `grove-color-dot is-${tone}`);
-          dot.setAttribute("aria-hidden", "true");
-          tab.appendChild(dot);
+          if (isActive) {
+            tab.innerHTML = CHECK_ICON_SVG;
+          } else {
+            tab.textContent = "A";
+          }
           const desc = `${item.note.highlightColor} highlight`;
           tab.setAttribute(
             "aria-label",
@@ -872,9 +885,14 @@ export function createPersonalUi(
             "button",
             `grove-note-overlap-tab is-tone-chip is-${tone}${isActive ? " is-active" : ""}`,
           );
-          const dot = el("span", `grove-tone-dot is-${tone}`);
-          dot.setAttribute("aria-hidden", "true");
-          tab.append(dot, document.createTextNode(item.note.category));
+          if (isActive) {
+            tab.innerHTML = CHECK_ICON_SVG;
+            tab.appendChild(document.createTextNode(item.note.category));
+          } else {
+            const dot = el("span", `grove-tone-dot is-${tone}`);
+            dot.setAttribute("aria-hidden", "true");
+            tab.append(dot, document.createTextNode(item.note.category));
+          }
           tab.setAttribute(
             "aria-label",
             `${item.note.category} (${String(idx + 1)} of ${String(resolvedList.length)})`,
@@ -918,14 +936,12 @@ export function createPersonalUi(
     if (selected.note.body) {
       pop.appendChild(el("p", "grove-note-pop-body", selected.note.body));
     } else if (selected.note.category === "Bookmark") {
-      pop.appendChild(
-        el("p", "grove-note-card-date", "Saved passage marker (no comment)."),
-      );
+      pop.appendChild(el("p", "grove-note-card-date", "No note added yet."));
     }
 
     const actions = el("div", "grove-note-pop-actions");
     if (selected.note.processingState === "Active") {
-      const editBtn = el("button", "grove-copy-btn", "Edit");
+      const editBtn = el("button", "grove-btn grove-btn-sm", "Edit");
       editBtn.type = "button";
       editBtn.addEventListener("click", () => {
         const trig = activePopoverTrigger;
@@ -940,7 +956,7 @@ export function createPersonalUi(
       actions.appendChild(editBtn);
 
       if (selected.effectiveAttachment === "Detached") {
-        const reBtn = el("button", "grove-copy-btn", "Reattach");
+        const reBtn = el("button", "grove-btn grove-btn-sm", "Reattach");
         reBtn.type = "button";
         reBtn.addEventListener("click", () => {
           const trig = activePopoverTrigger;
@@ -950,7 +966,11 @@ export function createPersonalUi(
         actions.appendChild(reBtn);
       }
 
-      const wdBtn = el("button", "grove-copy-btn", "Withdraw");
+      const wdBtn = el(
+        "button",
+        "grove-btn grove-btn-sm grove-btn-danger",
+        "Withdraw",
+      );
       wdBtn.type = "button";
       wdBtn.addEventListener("click", () => {
         void (async () => {
@@ -1217,12 +1237,9 @@ export function createPersonalUi(
       );
       b.type = "button";
       b.setAttribute("aria-pressed", isActive ? "true" : "false");
-      if (color) {
-        const dot = el("span", `grove-color-dot is-${key}`);
-        dot.setAttribute("aria-hidden", "true");
-        b.appendChild(dot);
-      }
-      b.appendChild(document.createTextNode(label));
+      const tile = el("span", `grove-chip-tile is-${key}`, color ? "A" : "∅");
+      tile.setAttribute("aria-hidden", "true");
+      b.append(tile, document.createTextNode(label));
       b.addEventListener("click", () => {
         session.highlightColor = color;
         renderEditor();
@@ -1253,13 +1270,18 @@ export function createPersonalUi(
     panel.appendChild(bodyRow);
 
     // Independent Agent Keep Out control (D13)
-    const protBox = el("div", "grove-editor-protection");
+    const protBox = el(
+      "div",
+      `grove-editor-protection${session.agentKeepOut ? " is-protected" : ""}`,
+    );
     const protLabel = document.createElement("label");
     const protCheck = document.createElement("input");
     protCheck.type = "checkbox";
     protCheck.id = "grove-editor-keep-out";
     protCheck.checked = session.agentKeepOut;
-    protLabel.append(protCheck, document.createTextNode("Agent Keep Out"));
+    protLabel.appendChild(protCheck);
+    protLabel.insertAdjacentHTML("beforeend", SHIELD_ICON_SVG);
+    protLabel.appendChild(document.createTextNode("Agent Keep Out"));
     const protStatus = el(
       "p",
       "grove-editor-hint",
@@ -1276,13 +1298,17 @@ export function createPersonalUi(
       confirmWrap.appendChild(
         el("span", "grove-editor-hint", "Confirm removing Agent Keep Out?"),
       );
-      const confirmBtn = el("button", "grove-copy-btn", "Confirm remove");
+      const confirmBtn = el(
+        "button",
+        "grove-btn grove-btn-sm grove-btn-danger",
+        "Confirm remove",
+      );
       confirmBtn.type = "button";
       confirmBtn.id = "grove-editor-confirm-unprotect";
       confirmBtn.addEventListener("click", () => {
         void applyProtectionChange(session, false, true, protStatus, protCheck);
       });
-      const keepBtn = el("button", "grove-copy-btn", "Keep protected");
+      const keepBtn = el("button", "grove-btn grove-btn-sm", "Keep protected");
       keepBtn.type = "button";
       keepBtn.addEventListener("click", () => {
         session.pendingRemoveConfirm = false;
@@ -1308,7 +1334,7 @@ export function createPersonalUi(
       box.appendChild(el("pre", undefined, srv.body || "(empty body)"));
       const adoptBtn = el(
         "button",
-        "grove-copy-btn",
+        "grove-btn grove-btn-sm",
         `Adopt rev ${String(srv.revision)} & retry`,
       );
       adoptBtn.type = "button";
@@ -1339,7 +1365,11 @@ export function createPersonalUi(
     statusEl.setAttribute("role", "status");
 
     const btnGroup = el("div", "grove-note-pop-actions");
-    const discardBtn = el("button", "grove-copy-btn", "Discard draft");
+    const discardBtn = el(
+      "button",
+      "grove-btn grove-btn-danger",
+      "Discard draft",
+    );
     discardBtn.type = "button";
     discardBtn.id = "grove-editor-discard";
     discardBtn.hidden = !(session.draftRevision > 0 || session.dirty);
@@ -1362,7 +1392,7 @@ export function createPersonalUi(
     });
     btnGroup.appendChild(discardBtn);
 
-    const cancelBtn = el("button", "grove-copy-btn", "Cancel");
+    const cancelBtn = el("button", "grove-btn", "Cancel");
     cancelBtn.type = "button";
     cancelBtn.id = "grove-editor-cancel";
     cancelBtn.addEventListener("click", () =>
@@ -1407,6 +1437,7 @@ export function createPersonalUi(
       const wantProtected = protCheck.checked;
       if (!session.existingNote) {
         session.agentKeepOut = wantProtected;
+        protBox.classList.toggle("is-protected", wantProtected);
         protStatus.textContent = wantProtected
           ? "Will save with Agent Keep Out enabled."
           : "Not protected until you enable Agent Keep Out.";
@@ -1835,6 +1866,7 @@ export function createPersonalUi(
     const mount = document.getElementById("grove-notes-filters");
     if (!mount) return;
     mount.innerHTML = "";
+    mount.classList.toggle("is-highlights", view === "highlights");
     const catalogs = readCatalogs();
 
     const makeSelectField = (
@@ -1843,8 +1875,12 @@ export function createPersonalUi(
       items: readonly { value: string; label: string }[],
       value: string,
       onChange: (next: string) => void,
+      extraClass?: string,
     ): HTMLElement => {
-      const wrap = el("div", "grove-filter-field");
+      const wrap = el(
+        "div",
+        extraClass ? `grove-filter-field ${extraClass}` : "grove-filter-field",
+      );
       const lbl = el("label", undefined, labelText);
       lbl.setAttribute("for", id);
       const sel = document.createElement("select");
@@ -1886,6 +1922,7 @@ export function createPersonalUi(
         (v) => {
           filterState.articleId = v;
         },
+        "is-article",
       ),
     );
 
@@ -1912,7 +1949,7 @@ export function createPersonalUi(
           },
         ),
       );
-      const fromWrap = el("div", "grove-filter-field");
+      const fromWrap = el("div", "grove-filter-field is-date");
       const fromLbl = el("label", undefined, "From date");
       fromLbl.setAttribute("for", "grove-filter-date-from");
       const fromInput = document.createElement("input");
@@ -1927,7 +1964,7 @@ export function createPersonalUi(
       fromWrap.append(fromLbl, fromInput);
       mount.appendChild(fromWrap);
 
-      const toWrap = el("div", "grove-filter-field");
+      const toWrap = el("div", "grove-filter-field is-date");
       const toLbl = el("label", undefined, "To date");
       toLbl.setAttribute("for", "grove-filter-date-to");
       const toInput = document.createElement("input");
@@ -1974,7 +2011,7 @@ export function createPersonalUi(
       );
     }
 
-    const clearBtn = el("button", "grove-subtle-action", "Clear");
+    const clearBtn = el("button", "grove-btn", "Clear");
     clearBtn.type = "button";
     clearBtn.id = "grove-notes-clear-filters";
     clearBtn.addEventListener("click", () => {
@@ -2099,13 +2136,13 @@ export function createPersonalUi(
 
     const actions = el("div", "grove-note-pop-actions");
     if (view === "updates") {
-      const recLink = el("a", "grove-copy-btn", "View record");
+      const recLink = el("a", "grove-btn grove-btn-sm", "View record");
       recLink.href = `${basePath}/notes/archive/#note-${encodeURIComponent(note.noteId)}`;
       recLink.setAttribute("data-grove-intent", "ordinary");
       actions.appendChild(recLink);
     } else {
       if (note.processingState === "Active") {
-        const editBtn = el("button", "grove-copy-btn", "Edit");
+        const editBtn = el("button", "grove-btn grove-btn-sm", "Edit");
         editBtn.type = "button";
         editBtn.addEventListener("click", () =>
           openEditor({
@@ -2118,13 +2155,17 @@ export function createPersonalUi(
         actions.appendChild(editBtn);
 
         if (note.attachmentState === "Detached") {
-          const reBtn = el("button", "grove-copy-btn", "Reattach");
+          const reBtn = el("button", "grove-btn grove-btn-sm", "Reattach");
           reBtn.type = "button";
           reBtn.addEventListener("click", () => openReattachModal(note, reBtn));
           actions.appendChild(reBtn);
         }
 
-        const wdBtn = el("button", "grove-copy-btn", "Withdraw");
+        const wdBtn = el(
+          "button",
+          "grove-btn grove-btn-sm grove-btn-danger",
+          "Withdraw",
+        );
         wdBtn.type = "button";
         wdBtn.addEventListener("click", () => {
           void (async () => {
@@ -2147,7 +2188,7 @@ export function createPersonalUi(
         });
         actions.appendChild(wdBtn);
       } else if (note.processingState === "Withdrawn") {
-        const restBtn = el("button", "grove-copy-btn", "Restore");
+        const restBtn = el("button", "grove-btn grove-btn-sm", "Restore");
         restBtn.type = "button";
         restBtn.addEventListener("click", () => {
           void (async () => {
@@ -2170,7 +2211,7 @@ export function createPersonalUi(
         });
         actions.appendChild(restBtn);
       } else if (note.processingState === "Archived") {
-        const followBtn = el("button", "grove-copy-btn", "Follow up");
+        const followBtn = el("button", "grove-btn grove-btn-sm", "Follow up");
         followBtn.type = "button";
         followBtn.addEventListener("click", () =>
           openEditor({
@@ -2186,7 +2227,7 @@ export function createPersonalUi(
 
       const protBtn = el(
         "button",
-        `grove-copy-btn grove-protection-btn${note.agentKeepOut ? " is-protected" : ""}`,
+        `grove-btn grove-btn-sm grove-protection-btn${note.agentKeepOut ? " is-protected" : ""}`,
       );
       protBtn.type = "button";
       protBtn.innerHTML = SHIELD_ICON_SVG;
