@@ -8,9 +8,9 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Next task** — M3-03.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01, and M3-02 DONE; M3-03 is PENDING APPROVAL (`m3-03-20261229-v1`, 30 Chromium/WebKit PNGs, 12/12 motion traces `0 CSS px`, dual-Node `pnpm verify` 28/28 files / 186/186 tests). M3-04 remains TODO.
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01, and M3-02 DONE; M3-03 is PENDING APPROVAL (`m3-03-20261230-v2`, 36 Chromium/WebKit PNGs, 12/12 motion traces `0 CSS px`, dual-Node `pnpm verify` 28/28 files / 186/186 tests). M3-04 remains TODO.
 
-**Blockers and decisions** — Candidate `m3-03-20261229-v1` awaits user visual approval before closing M3-03 and starting M3-04. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 real mobile software keyboard remains Blocked pending real mobile device/simulator (desktop Playwright emulation does not substitute).
+**Blockers and decisions** — Candidate `m3-03-20261230-v2` awaits user visual approval before closing M3-03 and starting M3-04. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`. V03 real mobile software keyboard remains Blocked pending real mobile device/simulator (desktop Playwright emulation does not substitute).
 
 **Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
 

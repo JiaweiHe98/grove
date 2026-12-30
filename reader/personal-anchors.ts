@@ -733,7 +733,7 @@ function unwrapExistingAnnotations(bodyEl: HTMLElement): void {
 
 function makePinButton(
   noteIds: readonly string[],
-  tone: AnnotationTone,
+  tone: AnnotationTone | "multi",
   extraClass: string,
   onOpenNotes: (noteIds: readonly string[], trigger: HTMLElement) => void,
 ): HTMLButtonElement {
@@ -917,9 +917,12 @@ export function renderArticleAnnotations(
         actions.appendChild(btn);
       }
     } else if (isIndivisibleBlock(blk.kind)) {
+      const mathToolbar = el.querySelector<HTMLElement>(".grove-math-toolbar");
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "grove-block-note-btn";
+      btn.className = mathToolbar
+        ? "grove-block-note-btn is-inline"
+        : "grove-block-note-btn";
       btn.setAttribute("data-grove-ignore", "true");
       btn.setAttribute("aria-label", `Add note to ${blk.kind}`);
       btn.title = `Add note to ${blk.kind}`;
@@ -937,7 +940,11 @@ export function renderArticleAnnotations(
           }),
         );
       });
-      el.appendChild(btn);
+      if (mathToolbar) {
+        mathToolbar.appendChild(btn);
+      } else {
+        el.appendChild(btn);
+      }
     }
   }
 
@@ -1032,7 +1039,12 @@ export function renderArticleAnnotations(
           ? "grove-block-note-pin"
           : "";
     el.appendChild(
-      makePinButton(ids, pinInfo.primaryTone, extraClass, handlers.onOpenNotes),
+      makePinButton(
+        ids,
+        ids.length > 1 ? "multi" : pinInfo.primaryTone,
+        extraClass,
+        handlers.onOpenNotes,
+      ),
     );
   }
 }

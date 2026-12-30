@@ -36,6 +36,22 @@ html[data-theme="light"] {
   --grove-badge-purple-ink: #462375;
   --grove-badge-danger-bg: #f9e3e5;
   --grove-badge-danger-ink: #7d1923;
+  --grove-badge-note-bg: #ecefe9;
+  --grove-badge-note-ink: #2f3b33;
+  --grove-badge-question-bg: #fae9cc;
+  --grove-badge-question-ink: #5a3800;
+  --grove-badge-correction-bg: #f9e0e3;
+  --grove-badge-correction-ink: #7d1923;
+  --grove-badge-improvement-bg: #daf0e1;
+  --grove-badge-improvement-ink: #154d2f;
+  --grove-badge-discussion-bg: #ebe1f9;
+  --grove-badge-discussion-ink: #442375;
+  --grove-badge-bookmark-bg: #ddeaf7;
+  --grove-badge-bookmark-ink: #153e6a;
+  --grove-swatch-yellow: #eab308;
+  --grove-swatch-green: #38a169;
+  --grove-swatch-blue: #3b82f6;
+  --grove-swatch-purple: #8b5cf6;
 }
 
 html[data-theme="dark"] {
@@ -71,6 +87,27 @@ html[data-theme="dark"] {
   --grove-badge-purple-ink: #dabefa;
   --grove-badge-danger-bg: #421f23;
   --grove-badge-danger-ink: #f9b3ba;
+  --grove-badge-note-bg: #2a2f2b;
+  --grove-badge-note-ink: #dce4dd;
+  --grove-badge-question-bg: #463210;
+  --grove-badge-question-ink: #f8d892;
+  --grove-badge-correction-bg: #451e24;
+  --grove-badge-correction-ink: #fab7be;
+  --grove-badge-improvement-bg: #1b3b28;
+  --grove-badge-improvement-ink: #9be2b8;
+  --grove-badge-discussion-bg: #31214a;
+  --grove-badge-discussion-ink: #dbc1fb;
+  --grove-badge-bookmark-bg: #1a314a;
+  --grove-badge-bookmark-ink: #a2d0fb;
+  --grove-swatch-yellow: #f0cf65;
+  --grove-swatch-green: #67bf8c;
+  --grove-swatch-blue: #67a9ea;
+  --grove-swatch-purple: #b58ef2;
+}
+
+.grove-icon-sm {
+  width: 14px;
+  height: 14px;
 }
 
 /* Header add-note icon + compact count badge (zero width jump). */
@@ -160,27 +197,28 @@ html[data-theme="dark"] {
   box-shadow: inset 0 -2px 0 var(--grove-hl-bookmark-line);
 }
 
-/* Non-color overlap cues: distinct stripes + double inset line. */
+/* Non-color overlap cues: calm subtle diagonal stripes + neutral double underline. */
 #grove-article-body mark.grove-hl-pattern-hatched {
   background-image: repeating-linear-gradient(
     -45deg,
     transparent,
-    transparent 4px,
-    rgba(31, 42, 35, 0.14) 4px,
-    rgba(31, 42, 35, 0.14) 5px
+    transparent 5px,
+    rgba(31, 42, 35, 0.08) 5px,
+    rgba(31, 42, 35, 0.08) 6px
   );
   box-shadow:
-    inset 0 -2px 0 var(--grove-accent-text),
-    inset 0 1px 0 var(--grove-accent-text);
+    inset 0 -1.5px 0 var(--grove-muted),
+    inset 0 -3px 0 var(--grove-bg),
+    inset 0 -4px 0 var(--grove-muted);
 }
 
 html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-hatched {
   background-image: repeating-linear-gradient(
     -45deg,
     transparent,
-    transparent 4px,
-    rgba(243, 245, 242, 0.18) 4px,
-    rgba(243, 245, 242, 0.18) 5px
+    transparent 5px,
+    rgba(243, 245, 242, 0.11) 5px,
+    rgba(243, 245, 242, 0.11) 6px
   );
 }
 
@@ -190,20 +228,21 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-hatched {
     repeating-linear-gradient(
       -45deg,
       transparent,
-      transparent 4px,
-      rgba(31, 42, 35, 0.18) 4px,
-      rgba(31, 42, 35, 0.18) 5px
+      transparent 5px,
+      rgba(31, 42, 35, 0.09) 5px,
+      rgba(31, 42, 35, 0.09) 6px
     ),
     repeating-linear-gradient(
       45deg,
       transparent,
-      transparent 4px,
-      rgba(31, 42, 35, 0.14) 4px,
-      rgba(31, 42, 35, 0.14) 5px
+      transparent 5px,
+      rgba(31, 42, 35, 0.07) 5px,
+      rgba(31, 42, 35, 0.07) 6px
     );
   box-shadow:
-    inset 0 -3px 0 var(--grove-title),
-    inset 0 1px 0 var(--grove-title);
+    inset 0 -1.5px 0 var(--grove-title),
+    inset 0 -3px 0 var(--grove-bg),
+    inset 0 -4.5px 0 var(--grove-title);
 }
 
 html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-crosshatch,
@@ -212,16 +251,16 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
     repeating-linear-gradient(
       -45deg,
       transparent,
-      transparent 4px,
-      rgba(243, 245, 242, 0.22) 4px,
-      rgba(243, 245, 242, 0.22) 5px
+      transparent 5px,
+      rgba(243, 245, 242, 0.12) 5px,
+      rgba(243, 245, 242, 0.12) 6px
     ),
     repeating-linear-gradient(
       45deg,
       transparent,
-      transparent 4px,
-      rgba(243, 245, 242, 0.16) 4px,
-      rgba(243, 245, 242, 0.16) 5px
+      transparent 5px,
+      rgba(243, 245, 242, 0.09) 5px,
+      rgba(243, 245, 242, 0.09) 6px
     );
 }
 
@@ -260,21 +299,66 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   background: var(--grove-tint);
 }
 
+.grove-pin-multi {
+  background: var(--grove-side);
+  color: var(--grove-title);
+  border-color: var(--grove-muted);
+  box-shadow: 0 1px 3px rgba(16, 32, 25, 0.12);
+}
+
 .grove-pin-yellow {
   background: var(--grove-badge-yellow-bg);
   color: var(--grove-badge-yellow-ink);
+  border-color: var(--grove-hl-yellow-line);
 }
 .grove-pin-green {
   background: var(--grove-badge-green-bg);
   color: var(--grove-badge-green-ink);
+  border-color: var(--grove-hl-green-line);
 }
 .grove-pin-blue {
   background: var(--grove-badge-blue-bg);
   color: var(--grove-badge-blue-ink);
+  border-color: var(--grove-hl-blue-line);
 }
 .grove-pin-purple {
   background: var(--grove-badge-purple-bg);
   color: var(--grove-badge-purple-ink);
+  border-color: var(--grove-hl-purple-line);
+}
+.grove-pin-note {
+  background: var(--grove-badge-note-bg);
+  color: var(--grove-badge-note-ink);
+  border-color: var(--grove-hl-note-line);
+}
+.grove-pin-question {
+  background: var(--grove-badge-question-bg);
+  color: var(--grove-badge-question-ink);
+  border-color: var(--grove-hl-question-line);
+}
+.grove-pin-correction {
+  background: var(--grove-badge-correction-bg);
+  color: var(--grove-badge-correction-ink);
+  border-color: var(--grove-hl-correction-line);
+}
+.grove-pin-improvement {
+  background: var(--grove-badge-improvement-bg);
+  color: var(--grove-badge-improvement-ink);
+  border-color: var(--grove-hl-improvement-line);
+}
+.grove-pin-discussion {
+  background: var(--grove-badge-discussion-bg);
+  color: var(--grove-badge-discussion-ink);
+  border-color: var(--grove-hl-discussion-line);
+}
+.grove-pin-bookmark {
+  background: var(--grove-badge-bookmark-bg);
+  color: var(--grove-badge-bookmark-ink);
+  border-color: var(--grove-hl-bookmark-line);
+}
+
+.grove-math-toolbar .grove-math-lang {
+  margin-right: auto;
 }
 
 .grove-block-note-btn {
@@ -292,16 +376,31 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   z-index: 3;
 }
 
+.grove-block-note-btn.is-inline {
+  position: static;
+  top: auto;
+  right: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  line-height: 1.2;
+  opacity: 1;
+}
+
 .grove-block-note-btn:hover {
   border-color: var(--grove-accent);
   background: var(--grove-tint);
+  color: var(--grove-accent-text);
 }
 
 .grove-section-note-btn {
   font-size: 12px;
 }
 
-/* Selection floating toolbar (fixed, never shifts prose). */
+/* Selection floating toolbar (fixed, inline one-click color swatches, never shifts prose). */
 #grove-selection-toolbar {
   position: fixed;
   z-index: 62;
@@ -309,7 +408,8 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding: 4px;
+  max-width: calc(100vw - 16px);
+  padding: 4px 6px;
   border: 1px solid var(--grove-border);
   border-radius: var(--grove-radius-md);
   background: var(--grove-bg);
@@ -340,50 +440,116 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   border-color: var(--grove-border);
 }
 
-.grove-sel-palette {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 4px);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 124px;
-  padding: 4px;
-  border: 1px solid var(--grove-border);
-  border-radius: var(--grove-radius-md);
-  background: var(--grove-bg);
-  box-shadow: 0 8px 20px rgba(16, 32, 25, 0.16);
+.grove-sel-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px;
 }
 
-.grove-sel-palette[hidden] {
-  display: none;
+.grove-sel-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.grove-sel-palette.is-above {
-  top: auto;
-  bottom: calc(100% + 4px);
+.grove-sel-swatch:hover {
+  background: var(--grove-surface);
+}
+.grove-sel-swatch.is-yellow:hover {
+  border-color: var(--grove-hl-yellow-line);
+  background: var(--grove-badge-yellow-bg);
+}
+.grove-sel-swatch.is-green:hover {
+  border-color: var(--grove-hl-green-line);
+  background: var(--grove-badge-green-bg);
+}
+.grove-sel-swatch.is-blue:hover {
+  border-color: var(--grove-hl-blue-line);
+  background: var(--grove-badge-blue-bg);
+}
+.grove-sel-swatch.is-purple:hover {
+  border-color: var(--grove-hl-purple-line);
+  background: var(--grove-badge-purple-bg);
+}
+
+.grove-sel-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--grove-border);
+  margin: 0 2px;
+  flex: none;
 }
 
 .grove-color-dot {
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  border: 1px solid rgba(31, 42, 35, 0.35);
+  border: 1px solid rgba(31, 42, 35, 0.28);
   display: inline-block;
   flex-shrink: 0;
 }
 
+html[data-theme="dark"] .grove-color-dot {
+  border-color: rgba(243, 245, 242, 0.28);
+}
+
+.grove-sel-swatch .grove-color-dot {
+  width: 12px;
+  height: 12px;
+}
+
+.grove-note-overlap-tab.is-swatch .grove-color-dot {
+  width: 14px;
+  height: 14px;
+}
+
 .grove-color-dot.is-yellow {
-  background: #f0cf65;
+  background: var(--grove-swatch-yellow);
 }
 .grove-color-dot.is-green {
-  background: #67bf8c;
+  background: var(--grove-swatch-green);
 }
 .grove-color-dot.is-blue {
-  background: #67a9ea;
+  background: var(--grove-swatch-blue);
 }
 .grove-color-dot.is-purple {
-  background: #aa82ea;
+  background: var(--grove-swatch-purple);
+}
+
+.grove-tone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--grove-muted);
+}
+
+.grove-tone-dot.is-note {
+  background: var(--grove-hl-note-line);
+}
+.grove-tone-dot.is-question {
+  background: var(--grove-hl-question-line);
+}
+.grove-tone-dot.is-correction {
+  background: var(--grove-hl-correction-line);
+}
+.grove-tone-dot.is-improvement {
+  background: var(--grove-hl-improvement-line);
+}
+.grove-tone-dot.is-discussion {
+  background: var(--grove-hl-discussion-line);
+}
+.grove-tone-dot.is-bookmark {
+  background: var(--grove-hl-bookmark-line);
 }
 
 /* Inline annotation popover / mobile bottom sheet. */
@@ -400,6 +566,10 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   color: var(--grove-text);
   box-shadow: 0 12px 32px rgba(16, 32, 25, 0.22);
   font-family: var(--grove-font-sans);
+}
+
+#grove-note-popover:focus {
+  outline: none;
 }
 
 #grove-note-popover[hidden] {
@@ -427,40 +597,192 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   margin-bottom: 8px;
 }
 
+.grove-note-overlap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--grove-border);
+}
+
 .grove-note-overlap-tabs {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
-  margin-bottom: 10px;
+  margin: 0;
+}
+
+.grove-note-overlap-count {
+  font: 600 11px/1 var(--grove-font-sans);
+  color: var(--grove-muted);
+  white-space: nowrap;
+  flex: none;
 }
 
 .grove-note-overlap-tab {
   min-height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--grove-border);
+  padding: 0 9px;
+  border: 1.5px solid var(--grove-border);
   border-radius: 999px;
   background: var(--grove-side);
   color: var(--grove-text);
   font: 500 12px/1 var(--grove-font-sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   cursor: pointer;
 }
 
+.grove-note-overlap-tab.is-swatch {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+}
+
+.grove-note-overlap-tab.is-yellow:hover,
+.grove-note-overlap-tab.is-yellow.is-active {
+  background: var(--grove-badge-yellow-bg);
+  color: var(--grove-badge-yellow-ink);
+  border-color: var(--grove-hl-yellow-line);
+}
+.grove-note-overlap-tab.is-green:hover,
+.grove-note-overlap-tab.is-green.is-active {
+  background: var(--grove-badge-green-bg);
+  color: var(--grove-badge-green-ink);
+  border-color: var(--grove-hl-green-line);
+}
+.grove-note-overlap-tab.is-blue:hover,
+.grove-note-overlap-tab.is-blue.is-active {
+  background: var(--grove-badge-blue-bg);
+  color: var(--grove-badge-blue-ink);
+  border-color: var(--grove-hl-blue-line);
+}
+.grove-note-overlap-tab.is-purple:hover,
+.grove-note-overlap-tab.is-purple.is-active {
+  background: var(--grove-badge-purple-bg);
+  color: var(--grove-badge-purple-ink);
+  border-color: var(--grove-hl-purple-line);
+}
+.grove-note-overlap-tab.is-note:hover,
+.grove-note-overlap-tab.is-note.is-active {
+  background: var(--grove-badge-note-bg);
+  color: var(--grove-badge-note-ink);
+  border-color: var(--grove-hl-note-line);
+}
+.grove-note-overlap-tab.is-question:hover,
+.grove-note-overlap-tab.is-question.is-active {
+  background: var(--grove-badge-question-bg);
+  color: var(--grove-badge-question-ink);
+  border-color: var(--grove-hl-question-line);
+}
+.grove-note-overlap-tab.is-correction:hover,
+.grove-note-overlap-tab.is-correction.is-active {
+  background: var(--grove-badge-correction-bg);
+  color: var(--grove-badge-correction-ink);
+  border-color: var(--grove-hl-correction-line);
+}
+.grove-note-overlap-tab.is-improvement:hover,
+.grove-note-overlap-tab.is-improvement.is-active {
+  background: var(--grove-badge-improvement-bg);
+  color: var(--grove-badge-improvement-ink);
+  border-color: var(--grove-hl-improvement-line);
+}
+.grove-note-overlap-tab.is-discussion:hover,
+.grove-note-overlap-tab.is-discussion.is-active {
+  background: var(--grove-badge-discussion-bg);
+  color: var(--grove-badge-discussion-ink);
+  border-color: var(--grove-hl-discussion-line);
+}
+.grove-note-overlap-tab.is-bookmark:hover,
+.grove-note-overlap-tab.is-bookmark.is-active {
+  background: var(--grove-badge-bookmark-bg);
+  color: var(--grove-badge-bookmark-ink);
+  border-color: var(--grove-hl-bookmark-line);
+}
+
 .grove-note-overlap-tab.is-active {
-  background: var(--grove-accent-btn);
-  color: var(--grove-accent-btn-ink);
-  border-color: var(--grove-accent-btn);
+  box-shadow: 0 0 0 1px currentColor;
+  font-weight: 600;
+}
+
+.grove-note-overlap-tab.is-yellow.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-yellow-line);
+}
+.grove-note-overlap-tab.is-green.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-green-line);
+}
+.grove-note-overlap-tab.is-blue.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-blue-line);
+}
+.grove-note-overlap-tab.is-purple.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-purple-line);
+}
+.grove-note-overlap-tab.is-note.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-note-line);
+}
+.grove-note-overlap-tab.is-question.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-question-line);
+}
+.grove-note-overlap-tab.is-correction.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-correction-line);
+}
+.grove-note-overlap-tab.is-improvement.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-improvement-line);
+}
+.grove-note-overlap-tab.is-discussion.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-discussion-line);
+}
+.grove-note-overlap-tab.is-bookmark.is-active {
+  box-shadow: 0 0 0 1px var(--grove-hl-bookmark-line);
 }
 
 .grove-note-pop-quote {
   margin: 0 0 8px;
   padding: 6px 10px;
-  border-left: 3px solid var(--grove-accent);
+  border-left: 3px solid var(--grove-border);
+  border-radius: 0 var(--grove-radius-sm) var(--grove-radius-sm) 0;
   background: var(--grove-side);
   color: var(--grove-text);
   font-size: 13px;
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.grove-note-pop-quote.is-yellow {
+  border-left-color: var(--grove-hl-yellow-line);
+}
+.grove-note-pop-quote.is-green {
+  border-left-color: var(--grove-hl-green-line);
+}
+.grove-note-pop-quote.is-blue {
+  border-left-color: var(--grove-hl-blue-line);
+}
+.grove-note-pop-quote.is-purple {
+  border-left-color: var(--grove-hl-purple-line);
+}
+.grove-note-pop-quote.is-note {
+  border-left-color: var(--grove-hl-note-line);
+}
+.grove-note-pop-quote.is-question {
+  border-left-color: var(--grove-hl-question-line);
+}
+.grove-note-pop-quote.is-correction {
+  border-left-color: var(--grove-hl-correction-line);
+}
+.grove-note-pop-quote.is-improvement {
+  border-left-color: var(--grove-hl-improvement-line);
+}
+.grove-note-pop-quote.is-discussion {
+  border-left-color: var(--grove-hl-discussion-line);
+}
+.grove-note-pop-quote.is-bookmark {
+  border-left-color: var(--grove-hl-bookmark-line);
 }
 
 .grove-note-pop-body {
@@ -479,7 +801,7 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   margin-top: 8px;
 }
 
-/* Badges (high contrast in both light & dark themes). */
+/* Badges (high contrast semantic tints in both light & dark themes). */
 .grove-note-badges {
   display: flex;
   flex-wrap: wrap;
@@ -490,7 +812,7 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
 .grove-note-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--grove-surface);
@@ -519,6 +841,36 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   color: var(--grove-badge-purple-ink);
   border-color: transparent;
 }
+.grove-note-badge.is-note {
+  background: var(--grove-badge-note-bg);
+  color: var(--grove-badge-note-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-question {
+  background: var(--grove-badge-question-bg);
+  color: var(--grove-badge-question-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-correction {
+  background: var(--grove-badge-correction-bg);
+  color: var(--grove-badge-correction-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-improvement {
+  background: var(--grove-badge-improvement-bg);
+  color: var(--grove-badge-improvement-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-discussion {
+  background: var(--grove-badge-discussion-bg);
+  color: var(--grove-badge-discussion-ink);
+  border-color: transparent;
+}
+.grove-note-badge.is-bookmark {
+  background: var(--grove-badge-bookmark-bg);
+  color: var(--grove-badge-bookmark-ink);
+  border-color: transparent;
+}
 .grove-note-badge.is-protected {
   background: var(--grove-protected-bg);
   color: var(--grove-protected-ink);
@@ -538,6 +890,56 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   background: var(--grove-badge-blue-bg);
   color: var(--grove-badge-blue-ink);
   border-color: transparent;
+}
+
+/* Color-matched highlight picker chips inside the note editor. */
+.grove-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1.5px solid var(--grove-border);
+  border-radius: 999px;
+  background: var(--grove-side);
+  color: var(--grove-text);
+  font: 500 12px/1 var(--grove-font-sans);
+  cursor: pointer;
+}
+
+.grove-color-chip:hover {
+  background: var(--grove-surface);
+}
+
+.grove-color-chip.is-none.is-active {
+  background: var(--grove-surface);
+  color: var(--grove-title);
+  border-color: var(--grove-title);
+  font-weight: 600;
+}
+.grove-color-chip.is-yellow.is-active {
+  background: var(--grove-badge-yellow-bg);
+  color: var(--grove-badge-yellow-ink);
+  border-color: var(--grove-hl-yellow-line);
+  font-weight: 600;
+}
+.grove-color-chip.is-green.is-active {
+  background: var(--grove-badge-green-bg);
+  color: var(--grove-badge-green-ink);
+  border-color: var(--grove-hl-green-line);
+  font-weight: 600;
+}
+.grove-color-chip.is-blue.is-active {
+  background: var(--grove-badge-blue-bg);
+  color: var(--grove-badge-blue-ink);
+  border-color: var(--grove-hl-blue-line);
+  font-weight: 600;
+}
+.grove-color-chip.is-purple.is-active {
+  background: var(--grove-badge-purple-bg);
+  color: var(--grove-badge-purple-ink);
+  border-color: var(--grove-hl-purple-line);
+  font-weight: 600;
 }
 
 /* Shared note editor & reattach modal overlays (fixed, visualViewport-aware). */
@@ -601,6 +1003,14 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   padding: 8px 10px;
 }
 
+.grove-filter-input,
+.grove-filter-select {
+  height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
 .grove-editor-textarea {
   min-height: 112px;
   resize: vertical;
@@ -611,6 +1021,10 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   font-size: 12px;
   line-height: 1.4;
   color: var(--grove-muted);
+}
+
+.grove-editor-target {
+  margin-bottom: 10px;
 }
 
 .grove-editor-protection {
@@ -697,13 +1111,18 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 280px;
+  max-height: min(320px, 48dvh);
   overflow-y: auto;
-  margin: 10px 0 12px;
+  margin: 10px 0 4px;
+  padding-top: 2px;
+  padding-bottom: 12px;
 }
 
 .grove-reattach-option {
   width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   text-align: left;
   padding: 8px 10px;
   border: 1px solid var(--grove-border);
@@ -719,6 +1138,21 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   background: var(--grove-tint);
 }
 
+.grove-reattach-kind {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--grove-surface);
+  border: 1px solid var(--grove-border);
+  color: var(--grove-muted);
+  font: 600 11px/1.4 var(--grove-font-sans);
+}
+
+.grove-reattach-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Five Notes workspace views (/notes/, /notes/highlights/, etc.). */
 .grove-notes-page {
   max-width: 920px;
@@ -729,31 +1163,37 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
 .grove-notes-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 14px 0;
-  padding-bottom: 10px;
+  gap: 4px;
+  margin: 14px 0 16px;
+  padding-bottom: 0;
   border-bottom: 1px solid var(--grove-border);
 }
 
 .grove-notes-tab {
-  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   padding: 0 12px;
-  border: 1px solid var(--grove-border);
-  border-radius: 999px;
-  background: var(--grove-side);
-  color: var(--grove-text);
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--grove-radius-sm) var(--grove-radius-sm) 0 0;
+  background: transparent;
+  color: var(--grove-muted);
   text-decoration: none;
-  font: 500 13px/32px var(--grove-font-sans);
+  font: 500 13px/1 var(--grove-font-sans);
 }
 
 .grove-notes-tab:hover {
-  border-color: var(--grove-accent);
+  color: var(--grove-title);
+  background: var(--grove-side);
 }
 
 .grove-notes-tab.is-active {
-  background: var(--grove-accent-btn);
-  color: var(--grove-accent-btn-ink);
-  border-color: var(--grove-accent-btn);
+  background: transparent;
+  color: var(--grove-accent-text);
+  border-bottom-color: var(--grove-accent);
+  font-weight: 600;
 }
 
 .grove-notes-filters {
@@ -762,6 +1202,16 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   align-items: flex-end;
   gap: 10px;
   margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-side);
+}
+
+#grove-notes-clear-filters {
+  height: 36px;
+  min-height: 36px;
+  align-self: flex-end;
 }
 
 .grove-filter-field {
@@ -838,6 +1288,31 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
   border-top: 1px solid var(--grove-border);
 }
 
+.grove-protection-btn {
+  gap: 5px;
+  background: transparent;
+  color: var(--grove-muted);
+  border-color: var(--grove-border);
+}
+
+.grove-protection-btn:hover {
+  background: var(--grove-surface);
+  color: var(--grove-title);
+  border-color: var(--grove-muted);
+}
+
+.grove-protection-btn.is-protected {
+  background: var(--grove-warn-bg);
+  color: var(--grove-warn-text);
+  border-color: var(--grove-warn-border);
+}
+
+.grove-protection-btn.is-protected:hover {
+  background: var(--grove-warn-bg);
+  color: var(--grove-warn-text);
+  border-color: var(--grove-warn-border);
+}
+
 .grove-notes-pager {
   display: flex;
   justify-content: center;
@@ -852,7 +1327,7 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
 .grove-personal-toast {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  bottom: calc(16px + var(--grove-vv-bottom, 0px));
   z-index: 75;
   max-width: min(380px, calc(100vw - 32px));
   padding: 10px 14px;
@@ -896,9 +1371,11 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
 @media (max-width: 760px) {
   .grove-note-pin {
     left: 0;
-    top: -12px;
-    width: 22px;
-    height: 22px;
+    top: -18px;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    line-height: 16px;
   }
 
   .grove-personal-modal-backdrop {
@@ -918,16 +1395,23 @@ html[data-theme="dark"] #grove-article-body mark.grove-hl-pattern-multi {
 
   .grove-sel-btn,
   .grove-note-overlap-tab,
+  .grove-color-chip,
   .grove-notes-tab,
   .grove-primary-btn,
   .grove-editor-select,
   .grove-filter-input,
-  .grove-filter-select {
+  .grove-filter-select,
+  #grove-notes-clear-filters {
     min-height: 44px;
+    height: auto;
   }
 
-  .grove-notes-tab {
-    line-height: 42px;
+  .grove-sel-swatch,
+  .grove-note-overlap-tab.is-swatch {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .grove-filter-field {

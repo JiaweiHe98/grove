@@ -153,12 +153,112 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+const CLOSE_ICON_SVG =
+  '<svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const SHIELD_ICON_SVG =
+  '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/></svg>';
+const HIGHLIGHT_ICON_SVG =
+  '<svg class="grove-icon grove-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 9 19H5v-4L15.5 4.5zM4 21h16"/></svg>';
+
+const SCOPE_LABELS: Readonly<Record<string, string>> = {
+  article: "Article",
+  section: "Section",
+  selection: "Selection",
+  block: "Block",
+};
+
+const BLOCK_KIND_LABELS: Readonly<Record<string, string>> = {
+  heading: "Heading",
+  paragraph: "Paragraph",
+  code: "Code",
+  "table-cell": "Table",
+  caption: "Caption",
+  disclosure: "Details",
+  footnote: "Footnote",
+  "display-math": "Formula",
+  figure: "Figure",
+  "mermaid-diagram": "Diagram",
+};
+
+function toneForNoteRecord(note: {
+  readonly category: NoteCategory;
+  readonly highlightColor?: HighlightColor | undefined;
+}): string {
+  if (note.highlightColor) {
+    return note.highlightColor.toLowerCase();
+  }
+  switch (note.category) {
+    case "Personal Note":
+      return "note";
+    case "Question":
+      return "question";
+    case "Correction":
+      return "correction";
+    case "Improvement":
+      return "improvement";
+    case "Discussion":
+      return "discussion";
+    case "Bookmark":
+      return "bookmark";
+  }
+}
+
 function makeBadge(text: string, variant?: string): HTMLSpanElement {
   return el(
     "span",
     variant ? `grove-note-badge ${variant}` : "grove-note-badge",
     text,
   );
+}
+
+function makePrimaryNoteBadge(note: {
+  readonly category: NoteCategory;
+  readonly highlightColor?: HighlightColor | undefined;
+}): HTMLSpanElement {
+  if (note.highlightColor) {
+    const c = note.highlightColor.toLowerCase();
+    const badge = el("span", `grove-note-badge is-${c}`);
+    const dot = el("span", `grove-color-dot is-${c}`);
+    dot.setAttribute("aria-hidden", "true");
+    badge.append(
+      dot,
+      document.createTextNode(`${note.highlightColor} Highlight`),
+    );
+    return badge;
+  }
+  return makeBadge(note.category, `is-${toneForNoteRecord(note)}`);
+}
+
+function makeCloseIconBtn(
+  ariaLabel: string,
+  onClick: () => void,
+): HTMLButtonElement {
+  const btn = el("button", "grove-icon-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-label", ariaLabel);
+  btn.title = ariaLabel;
+  btn.innerHTML = CLOSE_ICON_SVG;
+  btn.addEventListener("click", onClick);
+  return btn;
+}
+
+function resolveArticleDisplayTitle(
+  articleId: string,
+  catalogs?: ReturnType<typeof readCatalogs>,
+): string {
+  const liveArticle = document.querySelector<HTMLElement>(
+    "article.grove-article",
+  );
+  if (liveArticle?.getAttribute("data-article-id") === articleId) {
+    const title = liveArticle.getAttribute("data-article-title")?.trim();
+    if (title) return title;
+  }
+  const cats = catalogs ?? readCatalogs();
+  const active = cats.activeById.get(articleId);
+  if (active?.title) return active.title;
+  const retired = cats.retiredById.get(articleId);
+  if (retired?.formerUrl) return `${retired.formerUrl} (Retired)`;
+  return articleId;
 }
 
 export interface PersonalUiController {
@@ -315,34 +415,36 @@ export function createPersonalUi(
     );
     tb.setAttribute("aria-label", "Selection annotation tools");
 
-    const hlBtn = el("button", "grove-sel-btn", "Highlight");
+    const hlBtn = el("button", "grove-sel-btn");
     hlBtn.type = "button";
     hlBtn.id = "grove-sel-highlight-btn";
-    hlBtn.prepend(el("span", "grove-color-dot is-yellow"));
+    hlBtn.innerHTML = HIGHLIGHT_ICON_SVG;
+    hlBtn.appendChild(document.createTextNode("Highlight"));
+    hlBtn.title = "Highlight (Yellow)";
 
-    const palToggle = el("button", "grove-sel-btn", "Color ▾");
-    palToggle.type = "button";
-    palToggle.id = "grove-sel-palette-toggle";
-    palToggle.setAttribute("aria-expanded", "false");
-    palToggle.setAttribute("aria-controls", "grove-sel-palette");
-
-    const palette = el("div", "grove-sel-palette");
-    palette.id = "grove-sel-palette";
-    palette.hidden = true;
+    const swatches = el("div", "grove-sel-swatches");
+    swatches.setAttribute("role", "group");
+    swatches.setAttribute("aria-label", "Highlight color");
     for (const color of HIGHLIGHT_COLORS) {
-      const cBtn = el("button", "grove-sel-btn", color);
-      cBtn.type = "button";
-      cBtn.setAttribute("data-grove-hl-color", color);
-      cBtn.prepend(el("span", `grove-color-dot is-${color.toLowerCase()}`));
-      cBtn.addEventListener("click", (ev) => {
+      const c = color.toLowerCase();
+      const sBtn = el("button", `grove-sel-swatch is-${c}`);
+      sBtn.type = "button";
+      sBtn.setAttribute("data-grove-hl-color", color);
+      sBtn.setAttribute("aria-label", `Highlight ${color}`);
+      sBtn.title = `Highlight ${color}`;
+      const dot = el("span", `grove-color-dot is-${c}`);
+      dot.setAttribute("aria-hidden", "true");
+      sBtn.appendChild(dot);
+      sBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        palette.hidden = true;
-        palToggle.setAttribute("aria-expanded", "false");
         void createQuickHighlight(color);
       });
-      palette.appendChild(cBtn);
+      swatches.appendChild(sBtn);
     }
+
+    const divider = el("span", "grove-sel-divider");
+    divider.setAttribute("aria-hidden", "true");
 
     const addNoteBtn = el("button", "grove-sel-btn", "Add note");
     addNoteBtn.type = "button";
@@ -356,20 +458,6 @@ export function createPersonalUi(
       ev.preventDefault();
       ev.stopPropagation();
       void createQuickHighlight("Yellow");
-    });
-    palToggle.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const opening = palette.hidden;
-      palette.hidden = !opening;
-      palToggle.setAttribute("aria-expanded", opening ? "true" : "false");
-      if (opening) {
-        const rect = tb!.getBoundingClientRect();
-        palette.classList.toggle(
-          "is-above",
-          rect.bottom + 180 > window.innerHeight,
-        );
-      }
     });
     addNoteBtn.addEventListener("click", (ev) => {
       ev.preventDefault();
@@ -402,13 +490,14 @@ export function createPersonalUi(
       hideSelectionToolbar();
     });
 
-    tb.append(hlBtn, palToggle, addNoteBtn, quoteBtn, palette);
+    tb.append(hlBtn, swatches, divider, addNoteBtn, quoteBtn);
     return tb;
   };
 
   const getPopover = (): HTMLElement => {
     const p = ensureEl("grove-note-popover", "grove-note-popover", "dialog");
     p.setAttribute("aria-label", "Annotation details");
+    p.tabIndex = -1;
     return p;
   };
 
@@ -519,11 +608,6 @@ export function createPersonalUi(
     const tb = document.getElementById("grove-selection-toolbar");
     if (tb) {
       tb.hidden = true;
-      const pal = document.getElementById("grove-sel-palette");
-      if (pal) pal.hidden = true;
-      document
-        .getElementById("grove-sel-palette-toggle")
-        ?.setAttribute("aria-expanded", "false");
     }
     currentSelectionAnchor = null;
     currentSelectionArticleId = null;
@@ -727,7 +811,7 @@ export function createPersonalUi(
       pop.style.removeProperty("left");
       pop.style.removeProperty("top");
     }
-    pop.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    pop.focus({ preventScroll: true });
   };
 
   const renderPopoverContents = (): void => {
@@ -743,62 +827,90 @@ export function createPersonalUi(
     const selected =
       resolvedList.find((r) => r.note.noteId === activePopoverSelectedId) ??
       resolvedList[0]!;
+    const activeIndex = resolvedList.findIndex(
+      (r) => r.note.noteId === selected.note.noteId,
+    );
     activePopoverSelectedId = selected.note.noteId;
 
     const head = el("div", "grove-note-pop-head");
     const badges = el("div", "grove-note-badges");
-    badges.appendChild(makeBadge(selected.note.category));
-    if (selected.note.highlightColor) {
-      badges.appendChild(
-        makeBadge(
-          selected.note.highlightColor,
-          `is-${selected.note.highlightColor.toLowerCase()}`,
-        ),
-      );
-    }
+    badges.appendChild(makePrimaryNoteBadge(selected.note));
     if (selected.note.agentKeepOut) {
       badges.appendChild(makeBadge("Agent Keep Out", "is-protected"));
     }
-    const closeBtn = el("button", "grove-icon-btn", "×");
-    closeBtn.type = "button";
-    closeBtn.setAttribute("aria-label", "Close note details");
-    closeBtn.addEventListener("click", () => hidePopover(true));
+    const closeBtn = makeCloseIconBtn("Close note details", () =>
+      hidePopover(true),
+    );
     head.append(badges, closeBtn);
     pop.appendChild(head);
 
     if (resolvedList.length > 1) {
+      const overlapBar = el("div", "grove-note-overlap-bar");
       const tabs = el("div", "grove-note-overlap-tabs");
       tabs.setAttribute("role", "tablist");
-      tabs.setAttribute("aria-label", "Overlapping notes");
-      for (const item of resolvedList) {
-        const tabLabel = item.note.highlightColor
-          ? `${item.note.highlightColor} Highlight`
-          : item.note.category;
-        const tab = el(
-          "button",
-          `grove-note-overlap-tab${item.note.noteId === selected.note.noteId ? " is-active" : ""}`,
-          tabLabel,
-        );
+      tabs.setAttribute("aria-label", "Overlapping annotations");
+      resolvedList.forEach((item, idx) => {
+        const isActive = item.note.noteId === selected.note.noteId;
+        const tone = toneForNoteRecord(item.note);
+        let tab: HTMLButtonElement;
+        if (item.note.highlightColor) {
+          tab = el(
+            "button",
+            `grove-note-overlap-tab is-swatch is-${tone}${isActive ? " is-active" : ""}`,
+          );
+          const dot = el("span", `grove-color-dot is-${tone}`);
+          dot.setAttribute("aria-hidden", "true");
+          tab.appendChild(dot);
+          const desc = `${item.note.highlightColor} highlight`;
+          tab.setAttribute(
+            "aria-label",
+            `${desc} (${String(idx + 1)} of ${String(resolvedList.length)})`,
+          );
+          tab.title = desc;
+        } else {
+          tab = el(
+            "button",
+            `grove-note-overlap-tab is-tone-chip is-${tone}${isActive ? " is-active" : ""}`,
+          );
+          const dot = el("span", `grove-tone-dot is-${tone}`);
+          dot.setAttribute("aria-hidden", "true");
+          tab.append(dot, document.createTextNode(item.note.category));
+          tab.setAttribute(
+            "aria-label",
+            `${item.note.category} (${String(idx + 1)} of ${String(resolvedList.length)})`,
+          );
+          tab.title = item.note.category;
+        }
         tab.type = "button";
         tab.setAttribute("role", "tab");
-        tab.setAttribute(
-          "aria-selected",
-          item.note.noteId === selected.note.noteId ? "true" : "false",
-        );
-        tab.addEventListener("click", () => {
-          activePopoverSelectedId = item.note.noteId;
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+        tab.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const nextId = item.note.noteId;
+          activePopoverSelectedId = nextId;
           renderPopoverContents();
+          const activeBtn = pop.querySelector<HTMLElement>(
+            '.grove-note-overlap-tab[aria-selected="true"]',
+          );
+          activeBtn?.focus({ preventScroll: true });
         });
         tabs.appendChild(tab);
-      }
-      pop.appendChild(tabs);
+      });
+      const counter = el(
+        "span",
+        "grove-note-overlap-count",
+        `${String(activeIndex + 1)} / ${String(resolvedList.length)}`,
+      );
+      counter.setAttribute("aria-live", "polite");
+      overlapBar.append(tabs, counter);
+      pop.appendChild(overlapBar);
     }
 
     if (selected.note.anchor.selectedText) {
       pop.appendChild(
         el(
           "blockquote",
-          "grove-note-pop-quote",
+          `grove-note-pop-quote is-${toneForNoteRecord(selected.note)}`,
           selected.note.anchor.selectedText,
         ),
       );
@@ -1030,15 +1142,12 @@ export function createPersonalUi(
     const panel = el("div", "grove-personal-modal");
     const head = el("div", "grove-modal-header");
     const titleText = session.existingNote
-      ? `Edit note (rev ${String(session.existingNote.revision)})`
+      ? "Edit note"
       : session.parentNoteId
         ? "New follow-up note"
         : "Add note";
     head.appendChild(el("h2", "grove-modal-title", titleText));
-    const closeBtn = el("button", "grove-icon-btn", "×");
-    closeBtn.type = "button";
-    closeBtn.setAttribute("aria-label", "Cancel and keep draft");
-    closeBtn.addEventListener("click", () =>
+    const closeBtn = makeCloseIconBtn("Cancel and keep draft", () =>
       closeEditor({ keepDraft: true, restoreFocus: true }),
     );
     head.appendChild(closeBtn);
@@ -1047,13 +1156,20 @@ export function createPersonalUi(
     panel.appendChild(
       el(
         "p",
-        "grove-editor-hint",
-        `Target: ${session.anchor.scope} · ${session.articleId}`,
+        "grove-editor-hint grove-editor-target",
+        `${SCOPE_LABELS[session.anchor.scope] ?? session.anchor.scope} · ${resolveArticleDisplayTitle(session.articleId)}`,
       ),
     );
     if (session.anchor.selectedText) {
       panel.appendChild(
-        el("blockquote", "grove-note-pop-quote", session.anchor.selectedText),
+        el(
+          "blockquote",
+          `grove-note-pop-quote is-${toneForNoteRecord({
+            category: session.category,
+            highlightColor: session.highlightColor,
+          })}`,
+          session.anchor.selectedText,
+        ),
       );
     }
 
@@ -1093,16 +1209,20 @@ export function createPersonalUi(
       color: HighlightColor | undefined,
       label: string,
     ): HTMLButtonElement => {
+      const key = color ? color.toLowerCase() : "none";
+      const isActive = session.highlightColor === color;
       const b = el(
         "button",
-        `grove-note-overlap-tab${session.highlightColor === color ? " is-active" : ""}`,
-        label,
+        `grove-color-chip is-${key}${isActive ? " is-active" : ""}`,
       );
       b.type = "button";
-      b.setAttribute(
-        "aria-pressed",
-        session.highlightColor === color ? "true" : "false",
-      );
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+      if (color) {
+        const dot = el("span", `grove-color-dot is-${key}`);
+        dot.setAttribute("aria-hidden", "true");
+        b.appendChild(dot);
+      }
+      b.appendChild(document.createTextNode(label));
       b.addEventListener("click", () => {
         session.highlightColor = color;
         renderEditor();
@@ -1493,10 +1613,9 @@ export function createPersonalUi(
     const panel = el("div", "grove-personal-modal");
     const head = el("div", "grove-modal-header");
     head.appendChild(el("h2", "grove-modal-title", "Reattach note"));
-    const closeBtn = el("button", "grove-icon-btn", "×");
-    closeBtn.type = "button";
-    closeBtn.setAttribute("aria-label", "Close reattach dialog");
-    closeBtn.addEventListener("click", () => closeReattachModal());
+    const closeBtn = makeCloseIconBtn("Close reattach dialog", () =>
+      closeReattachModal(),
+    );
     head.appendChild(closeBtn);
     panel.appendChild(head);
 
@@ -1506,8 +1625,10 @@ export function createPersonalUi(
     panel.appendChild(
       el(
         "blockquote",
-        "grove-note-pop-quote",
-        note.initialAnchor.selectedText ?? note.initialAnchor.scope,
+        `grove-note-pop-quote is-${toneForNoteRecord(note)}`,
+        note.initialAnchor.selectedText ??
+          SCOPE_LABELS[note.initialAnchor.scope] ??
+          note.initialAnchor.scope,
       ),
     );
 
@@ -1541,14 +1662,32 @@ export function createPersonalUi(
     );
     const list = el("div", "grove-reattach-list");
     for (const blk of collected.blocks) {
-      const opt = el(
-        "button",
-        "grove-reattach-option",
-        isIndivisibleBlock(blk.kind)
-          ? `[${blk.kind}] ${blk.blockId}`
-          : blk.text.slice(0, 140) || blk.blockId,
-      );
+      const kindLabel = BLOCK_KIND_LABELS[blk.kind] ?? blk.kind;
+      const blockEl = collected.blockElements.get(blk.blockId);
+      let summary = blk.text.slice(0, 140) || kindLabel;
+      if (blk.kind === "display-math") {
+        summary =
+          blockEl
+            ?.querySelector("[data-grove-copy-source]")
+            ?.getAttribute("data-grove-copy-source")
+            ?.trim()
+            .slice(0, 120) ||
+          blk.headingPath?.at(-1) ||
+          "Display formula";
+      } else if (blk.kind === "figure") {
+        summary =
+          blockEl?.querySelector("figcaption")?.textContent?.trim() ||
+          blockEl?.querySelector("img")?.getAttribute("alt")?.trim() ||
+          "Figure";
+      } else if (blk.kind === "mermaid-diagram") {
+        summary = blk.headingPath?.at(-1) || "Mermaid diagram";
+      }
+      const opt = el("button", "grove-reattach-option");
       opt.type = "button";
+      opt.append(
+        el("span", "grove-reattach-kind", kindLabel),
+        el("span", "grove-reattach-text", summary),
+      );
       opt.addEventListener("click", () => {
         void (async () => {
           let nextAnchor: Anchor;
@@ -1857,21 +1996,10 @@ export function createPersonalUi(
 
     const head = el("div", "grove-note-card-head");
     const badges = el("div", "grove-note-badges");
-    badges.appendChild(makeBadge(note.category));
-    if (note.highlightColor) {
-      badges.appendChild(
-        makeBadge(
-          note.highlightColor,
-          `is-${note.highlightColor.toLowerCase()}`,
-        ),
-      );
+    badges.appendChild(makePrimaryNoteBadge(note));
+    if (note.attachmentState === "Detached") {
+      badges.appendChild(makeBadge("Detached", "is-detached"));
     }
-    badges.appendChild(
-      makeBadge(
-        note.attachmentState,
-        note.attachmentState === "Detached" ? "is-detached" : undefined,
-      ),
-    );
     if (note.agentKeepOut) {
       badges.appendChild(makeBadge("Agent Keep Out", "is-protected"));
     }
@@ -1894,7 +2022,11 @@ export function createPersonalUi(
 
     if (note.anchor.selectedText) {
       card.appendChild(
-        el("blockquote", "grove-note-pop-quote", note.anchor.selectedText),
+        el(
+          "blockquote",
+          `grove-note-pop-quote is-${toneForNoteRecord(note)}`,
+          note.anchor.selectedText,
+        ),
       );
     }
     if (note.body) {
@@ -2054,10 +2186,15 @@ export function createPersonalUi(
 
       const protBtn = el(
         "button",
-        "grove-copy-btn",
-        note.agentKeepOut ? "Remove Agent Keep Out" : "Enable Agent Keep Out",
+        `grove-copy-btn grove-protection-btn${note.agentKeepOut ? " is-protected" : ""}`,
       );
       protBtn.type = "button";
+      protBtn.innerHTML = SHIELD_ICON_SVG;
+      protBtn.appendChild(
+        document.createTextNode(
+          note.agentKeepOut ? "Remove Agent Keep Out" : "Enable Agent Keep Out",
+        ),
+      );
       protBtn.addEventListener("click", () => {
         void (async () => {
           if (
@@ -2311,8 +2448,17 @@ export function createPersonalUi(
       const last = rects[rects.length - 1]!;
       const placeAbove = first.top > (tb.offsetHeight || 38) + 70;
       const targetRect = placeAbove ? first : last;
+      const sidebar = document.getElementById("grove-sidebar");
+      const sidebarRect =
+        sidebar && getComputedStyle(sidebar).display !== "none"
+          ? sidebar.getBoundingClientRect()
+          : null;
+      const minLeft =
+        sidebarRect && sidebarRect.width > 0
+          ? Math.round(sidebarRect.right) + 8
+          : 8;
       const left = Math.max(
-        8,
+        minLeft,
         Math.min(
           (targetRect.left + targetRect.right - (tb.offsetWidth || 260)) / 2,
           window.innerWidth - (tb.offsetWidth || 260) - 16,

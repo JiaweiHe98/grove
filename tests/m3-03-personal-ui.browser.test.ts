@@ -38,13 +38,13 @@ const PERS_BETA = resolve("tests/fixtures/personal/lib-beta-personal");
 
 const EVIDENCE_DIR =
   process.env["GROVE_M3_03_EVIDENCE_DIR"] ??
-  join(tmpdir(), "grove-m3-03-20261229-v1");
+  join(tmpdir(), "grove-m3-03-20261230-v2");
 mkdirSync(EVIDENCE_DIR, { recursive: true });
 
 const tempRoots: string[] = [];
 
 interface CaptureRecord {
-  readonly candidateId: "m3-03-20261229-v1";
+  readonly candidateId: "m3-03-20261230-v2";
   readonly browser: "chromium" | "webkit";
   readonly state: string;
   readonly viewport: string;
@@ -355,6 +355,12 @@ const DEFAULT_CONTRAST_SELECTORS = [
   ".grove-note-badge",
   ".grove-notes-tab",
   ".grove-note-pop-body",
+  ".grove-note-overlap-count",
+  ".grove-color-chip",
+  ".grove-reattach-kind",
+  ".grove-block-note-btn",
+  ".grove-note-pin",
+  ".grove-notes-filters button",
   "#grove-note-editor-modal label",
   "#grove-note-editor-modal h2",
   "#grove-selection-toolbar button",
@@ -462,7 +468,7 @@ async function captureAndAudit(
   const metrics = await auditMetrics(page, extraSelectors);
   await page.screenshot({ path: fullPath });
   captures.push({
-    candidateId: "m3-03-20261229-v1",
+    candidateId: "m3-03-20261230-v2",
     browser: browserName,
     state,
     viewport,
@@ -930,9 +936,15 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           "甲😀乙 calibration",
         );
         await pwExpect(page.locator("#grove-selection-toolbar")).toBeVisible();
-        await page.click("#grove-sel-palette-toggle");
+        await captureAndAudit(
+          page,
+          browserName,
+          "selection-toolbar",
+          "1440x900",
+          "light",
+        );
         await page.click(
-          '#grove-sel-palette button[data-grove-hl-color="Green"]',
+          '#grove-selection-toolbar button[data-grove-hl-color="Green"]',
         );
         await pwExpect
           .poll(() =>
@@ -943,9 +955,8 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
         // Third overlapping highlight (Blue) -> crosshatch.
         await selectSubstringInBlock(page, ANCHOR_LAB_MARKER, "乙 calibration");
         await pwExpect(page.locator("#grove-selection-toolbar")).toBeVisible();
-        await page.click("#grove-sel-palette-toggle");
         await page.click(
-          '#grove-sel-palette button[data-grove-hl-color="Blue"]',
+          '#grove-selection-toolbar button[data-grove-hl-color="Blue"]',
         );
         await pwExpect
           .poll(() =>
@@ -955,10 +966,29 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           )
           .toBeGreaterThan(0);
 
-        // Whole-block indivisible anchor via figure "+ Note" button (zero offsets).
-        await page.click(
+        // Display-math "+ Note" must sit side-by-side beside "Copy" without overlap.
+        const mathCopyBtn = page.locator(
+          '#grove-article-body [data-block-kind="display-math"] .grove-copy-btn',
+        );
+        const mathNoteBtn = page.locator(
           '#grove-article-body [data-block-kind="display-math"] .grove-block-note-btn',
         );
+        await pwExpect(mathCopyBtn).toBeVisible();
+        await pwExpect(mathNoteBtn).toBeVisible();
+        const copyBox = await mathCopyBtn.boundingBox();
+        const noteBox = await mathNoteBtn.boundingBox();
+        expect(copyBox).not.toBeNull();
+        expect(noteBox).not.toBeNull();
+        const rectsOverlap = !(
+          copyBox!.x + copyBox!.width <= noteBox!.x + 1 ||
+          noteBox!.x + noteBox!.width <= copyBox!.x + 1 ||
+          copyBox!.y + copyBox!.height <= noteBox!.y + 1 ||
+          noteBox!.y + noteBox!.height <= copyBox!.y + 1
+        );
+        expect(rectsOverlap).toBe(false);
+
+        // Whole-block indivisible anchor via display-math "+ Note" button (zero offsets).
+        await mathNoteBtn.click();
         await pwExpect(page.locator("#grove-note-editor-modal")).toBeVisible();
         await page.fill("#grove-editor-body", "Check diffraction angle sign.");
         await page.click("#grove-editor-save");
@@ -1005,6 +1035,43 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           () => overlapMark.click(),
         );
         await pwExpect(page.locator("#grove-note-popover")).toBeVisible();
+        await pwExpect(
+          page.locator("#grove-note-popover .grove-note-overlap-count"),
+        ).toHaveText("1 / 3");
+        // Explicitly select the Blue swatch (independent of generated noteId sort order)
+        // so the assertion and capture verify Blue active state is truly blue, never green.
+        const blueTab = page.locator(
+          "#grove-note-popover button.grove-note-overlap-tab.is-blue",
+        );
+        await blueTab.click();
+        const blueActiveCheck = await page.evaluate(() => {
+          const parse = (s: string) => {
+            const m = /rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(s);
+            return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+          };
+          const tab = document.querySelector(
+            "#grove-note-popover button.grove-note-overlap-tab.is-blue.is-active",
+          );
+          const quote = document.querySelector(
+            "#grove-note-popover .grove-note-pop-quote.is-blue",
+          );
+          return {
+            hasTab: Boolean(tab),
+            hasQuote: Boolean(quote),
+            tabBorder: tab ? parse(getComputedStyle(tab).borderTopColor) : null,
+            quoteBorder: quote
+              ? parse(getComputedStyle(quote).borderLeftColor)
+              : null,
+          };
+        });
+        expect(blueActiveCheck.hasTab).toBe(true);
+        expect(blueActiveCheck.hasQuote).toBe(true);
+        expect(blueActiveCheck.tabBorder![2]!).toBeGreaterThan(
+          blueActiveCheck.tabBorder![1]!,
+        );
+        expect(blueActiveCheck.quoteBorder![2]!).toBeGreaterThan(
+          blueActiveCheck.quoteBorder![1]!,
+        );
         await captureAndAudit(
           page,
           browserName,
@@ -1013,15 +1080,30 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           "light",
         );
 
-        // Overlap tab switch motion trace.
-        const secondTab = page
-          .locator("#grove-note-popover .grove-note-overlap-tab")
-          .nth(1);
+        // Overlap tab switch motion trace + color-matched Green quote update.
+        const greenTab = page.locator(
+          "#grove-note-popover button.grove-note-overlap-tab.is-green",
+        );
         await sampleStationaryAction(
           page,
           `${browserName}-personal-overlap-switch`,
-          () => secondTab.click(),
+          () => greenTab.click(),
         );
+        const greenQuoteBorder = await page.evaluate(() => {
+          const q = document.querySelector(
+            "#grove-note-popover .grove-note-pop-quote.is-green",
+          );
+          if (!q) return null;
+          const m = /rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(
+            getComputedStyle(q).borderLeftColor,
+          );
+          return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+        });
+        expect(greenQuoteBorder).not.toBeNull();
+        expect(greenQuoteBorder![1]!).toBeGreaterThan(greenQuoteBorder![2]!);
+        await pwExpect(
+          page.locator("#grove-note-popover .grove-note-overlap-count"),
+        ).toHaveText(/^[1-3] \/ 3$/);
 
         // Popover must NOT push a browser history entry.
         const histLenBefore = await page.evaluate(() => window.history.length);
@@ -1035,6 +1117,9 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
         await setTheme(page, "dark");
         await overlapMark.click();
         await pwExpect(page.locator("#grove-note-popover")).toBeVisible();
+        await page
+          .locator("#grove-note-popover button.grove-note-overlap-tab.is-blue")
+          .click();
         await captureAndAudit(
           page,
           browserName,
@@ -1153,6 +1238,15 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           "1440x900",
           "light",
         );
+        await setTheme(page, "dark");
+        await captureAndAudit(
+          page,
+          browserName,
+          "notes-updates",
+          "1440x900",
+          "dark",
+        );
+        await setTheme(page, "light");
 
         // Deep-link #note-note-a-005 -> Archive view.
         await page.click('#note-note-a-005 a:has-text("View record")');
@@ -1182,6 +1276,19 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
         );
         await page.click("#grove-editor-cancel");
         await pwExpect(page.locator("#grove-note-editor-modal")).toBeHidden();
+        await setTheme(page, "dark");
+        await page.click('#note-note-a-009 button:has-text("Follow up")');
+        await pwExpect(page.locator("#grove-note-editor-modal")).toBeVisible();
+        await captureAndAudit(
+          page,
+          browserName,
+          "editor-protected-followup",
+          "1440x900",
+          "dark",
+        );
+        await page.click("#grove-editor-cancel");
+        await pwExpect(page.locator("#grove-note-editor-modal")).toBeHidden();
+        await setTheme(page, "light");
 
         // Pagination "Load more" + HTTP 500 Retry state on /notes/.
         await page.route("**/api/libraries/lib-alpha/notes*", async (route) => {
@@ -1621,7 +1728,7 @@ afterAll(() => {
     join(EVIDENCE_DIR, "summary.json"),
     JSON.stringify(
       {
-        candidateId: "m3-03-20261229-v1",
+        candidateId: "m3-03-20261230-v2",
         captures,
         motionResults,
         v03RealMobileKeyboard:
