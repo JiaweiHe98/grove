@@ -10,7 +10,7 @@ The twelve [reader checks](../docs/13-acceptance-criteria.md#required-first-rele
 |---|---|---|---|---|
 | V01 | M1-02, M1-04 | M3-03 | M5-02 | Compare approved static shell with personal Notes routes. Tree location, collapse and selection |
 | V02 | M2-04 | M3-03 | M5-02 | Mid-article static and personal favorites, theme, search, image, previews and copy feedback without displacement |
-| V03 | none | M3-03 | M5-02 | Overlaps, real mobile keyboard, drafts and dismissal. Overlapping colored excerpts |
+| V03 | M3-03 | M5-02 | M5-02 | Overlaps, drafts, dismissal, visualViewport wiring and overlapping colored excerpts verified in M3-03; real mobile device or iOS/Android simulator software-keyboard verification deferred to M5-02 (Blocked in headless desktop Playwright) |
 | V04 | M1-03, M1-04, M2-03 | M3-03 | M5-02 | Add real search to ordinary and explicit navigation, then personal history and focus. Citation destinations and local find restoration |
 | V05 | M2-04 | M3-03 | M5-02 | Reflow, stable reading point and remaining estimate in both modes including active highlights |
 | V06 | M1-03, M1-04, M2-04, M3-03 | M4-02 | M5-02 | Combine delayed assets, formulas, notes and live preview failure |
