@@ -4,15 +4,15 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 ## Current context
 
-**Active tasks** — none.
+**Active tasks** — M5-02, M5-03, M5-04.
 
-**Next task** — M5-01.
+**Next task** — M5-02.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01..M3-04, and M4-01..M4-04 DONE (Phase M4 Complete; `pnpm peers check` clean, `pnpm verify` 33/33 files / 213/213 tests, full `pnpm test:browser` 12/12 suites / 40/40 tests across Chromium & WebKit with 0 failures and 0 unexpected skips; zero UI/CSS changes). M5-01 is READY awaiting explicit user authorization.
+**Last verified state** — M0–M4 Complete and `M5-01` DONE (`pnpm peers check` clean, `pnpm verify` 33/33 files / 213/213 tests after fixing `tests/m3-04-notes-workflow.test.ts` default 5s timeout, full `pnpm test:browser` 12/12 suites / 40/40 tests across Chromium 161.0.8219.4 & WebKit 27.2 with 0 failures and 0 unexpected skips); `M5-02` visual/motion/baseline audit (`4/4` baselines `178/178` SHA-256 intact, `196` RC captures, `132/132` motion traces `0 CSS px`, contrast `>=6.12:1`), `M5-03` 1k/10k cold/warm scale trials (`F12`/`D39`, warm search p95 `44.2 ms` / `121.1 ms <= 300 ms`, single-save p95 `61.4 ms` / `64.0 ms <= 500 ms`), and `M5-04` 59-case audit (`58/59` Pass, `1/59` Blocked) & rollback rehearsal (`3/3` suites, `8/8` tests) are technically complete and held at `BLOCKED` pending `BUG-001` (`V03`) disposition and explicit user release sign-off.
 
-**Blockers and decisions** — M3 Personal Mode visual baseline updated and confirmed (`m3-personal-baseline-20261230-v2`); V03 real mobile software-keyboard verification remains Blocked (`BUG-001` in `plans/issues.md`; desktop Playwright emulation does not substitute) and is deferred to M5-02 by user decision. Deferred maintainability items (`DEBT-001` browser `waitForTimeout` cleanup, `DEBT-002` monolithic file split plan) are registered in `plans/technical-debt.md`. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`.
+**Blockers and decisions** — `BUG-001` (`V03` real mobile device or iOS/Android simulator software-keyboard verification) remains `Blocked` in headless Linux (`plans/issues.md`), blocking `M5-02` closure and downstream `M5-03`/`M5-04` release acceptance until real-device evidence is captured or explicitly waived by the user. Environment caveat: VM runs Node `v22.23.5` (CI exercises `.node-version` `26.13.1` and `24.24.0`). Non-blocking maintainability debt (`DEBT-001` browser `waitForTimeout` cleanup, `DEBT-002` monolithic file split plan) remains tracked in `plans/technical-debt.md`. All four visual baselines (`m1-baseline-20261229-v1`, `m2-search-baseline-20261229-v1`, `m2-static-tools-baseline-20261229-v1`, `m3-personal-baseline-20261230-v2`) and `M4-01` export approval (`m4-01-approval-20261231-v1`) are reconciled. Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`.
 
-**Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Compare the next task with actual evidence and check any open records before changing files.
+**Resume** — Follow [handoff](../skills/development/handoff/SKILL.md). Await user decision on `BUG-001` (`V03` real mobile software-keyboard verification vs waiver) and explicit release sign-off before closing `M5-02`–`M5-04`. No automatic tagging, pushing, or release actions.
 
 | Phase | Goal | Status |
 |---|---|---|
@@ -21,7 +21,7 @@ The contributor toolchain and documentation are available. Setup grants no produ
 | [M2](M2-content.md) | Complete content and search | Complete |
 | [M3](M3-personal.md) | Add the personal service and notes | Complete |
 | [M4](M4-export.md) | Exercise exports and operating workflows | Complete |
-| [M5](M5-release.md) | Audit release evidence | Not started |
+| [M5](M5-release.md) | Audit release evidence | In progress |
 
 ## How to resume
 

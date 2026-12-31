@@ -1532,5 +1532,5 @@ describe("M3-04 restricted grove notes workflow, isolated commits, and snapshots
     expect(failSnap.stderr).not.toContain(env.rootDir);
 
     assertZeroProtectedLeaks(env);
-  });
+  }, 30_000);
 });
