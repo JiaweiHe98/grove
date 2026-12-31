@@ -1,5 +1,6 @@
 export {
   BUILD_MARKER_FILE,
+  atomicSwapDirectory,
   buildStaticSite,
   verifyStaticOutputHygiene,
   type BuildStaticSiteOptions,

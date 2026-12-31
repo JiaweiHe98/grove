@@ -363,7 +363,17 @@ function writeDiscoveryAssets(
   }
 }
 
-export function atomicSwapDirectory(stagingDir: string, outDir: string): void {
+export function atomicSwapDirectory(
+  stagingDir: string,
+  outDir: string,
+  options?: {
+    readonly onBeforeSwap?: (ctx: {
+      readonly stagingDir: string;
+      readonly outDir: string;
+      readonly backupDir: string | null;
+    }) => void;
+  },
+): void {
   const absOut = resolve(outDir);
   const parent = dirname(absOut);
   const hadExisting = existsSync(absOut);
@@ -375,6 +385,11 @@ export function atomicSwapDirectory(stagingDir: string, outDir: string): void {
     if (hadExisting) {
       renameSync(absOut, backupDir);
     }
+    options?.onBeforeSwap?.({
+      stagingDir,
+      outDir: absOut,
+      backupDir: hadExisting ? backupDir : null,
+    });
     renameSync(stagingDir, absOut);
     if (hadExisting) {
       rmSync(backupDir, { recursive: true, force: true });

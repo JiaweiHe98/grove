@@ -30,6 +30,7 @@ export interface StartedGroveService {
   readonly host: "127.0.0.1";
   readonly port: number;
   readonly server: PersonalServer;
+  triggerRebuild(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -315,6 +316,7 @@ export async function startGroveService(flags: {
     host: listened.host,
     port: listened.port,
     server,
+    triggerRebuild: runRebuild,
     close,
   };
 }

@@ -12,6 +12,7 @@ import {
   GroveError,
   assertEntityId,
   computeScopeId,
+  formatCategoryLabel,
   sha256Prefixed,
   type PublicationScopeMode,
 } from "../core/index.js";
@@ -764,6 +765,9 @@ export function buildOutOfScopeCatalog(
 ): OutOfScopeCatalog {
   const inScopeIds = new Set(inScopeArticles.map((a) => a.frontmatter.id));
   const inScopeAllowedStrings = new Set<string>();
+  inScopeAllowedStrings.add(
+    library.config.name.trim().normalize("NFC").toLowerCase(),
+  );
   for (const art of inScopeArticles) {
     inScopeAllowedStrings.add(
       art.frontmatter.id.normalize("NFC").toLowerCase(),
@@ -771,6 +775,11 @@ export function buildOutOfScopeCatalog(
     inScopeAllowedStrings.add(
       art.frontmatter.title.trim().normalize("NFC").toLowerCase(),
     );
+    for (const prefix of directoryPrefixesOf(art.categoryPath)) {
+      inScopeAllowedStrings.add(
+        formatCategoryLabel(prefix).trim().normalize("NFC").toLowerCase(),
+      );
+    }
     for (const alias of art.frontmatter.aliases) {
       inScopeAllowedStrings.add(alias.trim().normalize("NFC").toLowerCase());
     }
