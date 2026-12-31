@@ -1,6 +1,7 @@
 import { isGroveError, type PublicationScopeMode } from "../core/index.js";
 import { buildStaticSite } from "../build/index.js";
 import { runCheckCommand } from "./check.js";
+import { runExportCommand } from "./export-commands.js";
 
 export interface CliResult {
   readonly exitCode: number;
@@ -23,6 +24,7 @@ function readFlagValue(
 /**
  * Grove CLI entry point supporting:
  * - `build`: static site build
+ * - `export`: full, category, or selected static package export with approval checks
  * - `check`: offline validation (`--scope published|proposed|draft`)
  * - `bind`: validate library/personal roots and write device bindings
  * - `start`: fixed-port loopback reading and personal service with SSE
@@ -37,6 +39,7 @@ export async function runGroveCli(argv: readonly string[]): Promise<CliResult> {
         [
           "Usage:",
           "  grove build --library <dir> --out <dir> [--base <path>] [--scope full|category|selected] [--root <categoryPath>]... [--id <articleId>]... [--json]",
+          "  grove export --library <dir> --out <dir> --scope full|category|selected [--root <categoryPath>]... [--id <articleId>]... [--base <path>] [--grove-home <dir>] [--variant <articleId>=<revision>]... [--approve-candidate <sha256:...>] [--json]",
           "  grove check --library <dir> [--scope published|proposed|draft] [--json]",
           "  grove bind --library <dir> [--personal <dir>] [--port <port>] [--grove-home <dir>] [--json]",
           "  grove start --library <dir> [--personal <dir>] [--port <port>] [--grove-home <dir>] [--no-watch] [--json]",
@@ -44,6 +47,9 @@ export async function runGroveCli(argv: readonly string[]): Promise<CliResult> {
         ].join("\n") + "\n",
       stderr: "",
     };
+  }
+  if (cmd === "export") {
+    return runExportCommand(argv.slice(1));
   }
   if (cmd === "check") {
     return runCheckCommand(argv.slice(1));
@@ -64,7 +70,7 @@ export async function runGroveCli(argv: readonly string[]): Promise<CliResult> {
     return {
       exitCode: 2,
       stdout: "",
-      stderr: `Unsupported command '${cmd}'. Supported commands: build, check, bind, start, notes.\n`,
+      stderr: `Unsupported command '${cmd}'. Supported commands: build, export, check, bind, start, notes.\n`,
     };
   }
 

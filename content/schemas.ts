@@ -260,6 +260,99 @@ export type TranslationsRecord = z.infer<typeof TranslationsRecordSchema>;
 export type ChangeBatchRecord = z.infer<typeof ChangeBatchRecordSchema>;
 export type ExceptionRecord = z.infer<typeof ExceptionRecordSchema>;
 
+const RELATIVE_POSIX_PATH_SCHEMA = z
+  .string()
+  .min(1)
+  .refine(
+    (val) =>
+      !val.startsWith("/") &&
+      !val.endsWith("/") &&
+      !val.includes("\\") &&
+      !val.includes("\0") &&
+      val.normalize("NFC") === val &&
+      val
+        .split("/")
+        .every((seg) => seg.length > 0 && seg !== "." && seg !== ".."),
+    { message: "Must be a canonical NFC relative POSIX path" },
+  );
+
+export const ApprovalVariantBindingSchema = z.strictObject({
+  articleId: ENTITY_ID_SCHEMA,
+  sourceKind: z.enum(["published", "variant"]),
+  variantRevision: z.string().min(1).optional(),
+  contentDigest: SHA256_SCHEMA,
+});
+
+export const ApprovalDeliveredFileSchema = z.strictObject({
+  relativePath: RELATIVE_POSIX_PATH_SCHEMA,
+  byteCount: z.number().int().min(0),
+  digest: SHA256_SCHEMA,
+});
+
+export const ApprovalRecordSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  libraryId: ENTITY_ID_SCHEMA,
+  scopeId: ENTITY_ID_SCHEMA,
+  selectionMode: z.enum(["category", "selected"]),
+  roots: z.array(z.string().min(1)),
+  memberArticleIds: z.array(ENTITY_ID_SCHEMA).min(1),
+  sourceChangeSequence: z.number().int().min(0),
+  imageChangeSequence: z.number().int().min(0),
+  variantBindings: z.array(ApprovalVariantBindingSchema),
+  deliveredFiles: z.array(ApprovalDeliveredFileSchema).min(1),
+  reviewerConfirmed: z.boolean(),
+  reviewedAt: ISO_TS_SCHEMA,
+});
+
+export const ChangeSequencesRecordSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  libraryId: ENTITY_ID_SCHEMA,
+  sourceChangeSequence: z.number().int().min(0),
+  imageChangeSequence: z.number().int().min(0),
+  updatedAt: ISO_TS_SCHEMA,
+});
+
+export type ApprovalVariantBinding = z.infer<
+  typeof ApprovalVariantBindingSchema
+>;
+export type ApprovalDeliveredFile = z.infer<typeof ApprovalDeliveredFileSchema>;
+export type ApprovalRecord = z.infer<typeof ApprovalRecordSchema>;
+export type ChangeSequencesRecord = z.infer<typeof ChangeSequencesRecordSchema>;
+
+export function parseApprovalRecord(
+  raw: unknown,
+  sourcePath: string,
+): ApprovalRecord {
+  const parsed = ApprovalRecordSchema.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    const path = first?.path.join(".") || sourcePath;
+    throw new GroveError(
+      GROVE_ERROR_CODES.APPROVAL_INVALID,
+      `Invalid approval record ${sourcePath} at '${path}': ${first?.message ?? "schema violation"}`,
+      { field: path },
+    );
+  }
+  return parsed.data;
+}
+
+export function parseChangeSequencesRecord(
+  raw: unknown,
+  sourcePath: string,
+): ChangeSequencesRecord {
+  const parsed = ChangeSequencesRecordSchema.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    const path = first?.path.join(".") || sourcePath;
+    throw new GroveError(
+      GROVE_ERROR_CODES.INVALID_CONFIG,
+      `Invalid change-sequences record ${sourcePath} at '${path}': ${first?.message ?? "schema violation"}`,
+      { field: path },
+    );
+  }
+  return parsed.data;
+}
+
 export function parseExceptionRecord(
   raw: unknown,
   sourcePath: string,

@@ -99,7 +99,10 @@ function resolveRealOrParent(targetPath: string): string {
   return join(resolveRealOrParent(parent), leaf);
 }
 
-function assertSafeTargetDir(libraryRealDir: string, outDir: string): string {
+export function assertSafeTargetDir(
+  libraryRealDir: string,
+  outDir: string,
+): string {
   const absOut = resolve(outDir);
   const realOut = resolveRealOrParent(absOut);
   if (
@@ -360,7 +363,7 @@ function writeDiscoveryAssets(
   }
 }
 
-function atomicSwapDirectory(stagingDir: string, outDir: string): void {
+export function atomicSwapDirectory(stagingDir: string, outDir: string): void {
   const absOut = resolve(outDir);
   const parent = dirname(absOut);
   const hadExisting = existsSync(absOut);
@@ -482,6 +485,112 @@ async function withAstroBuildLock<T>(
   }
 }
 
+export interface StagedSiteRenderResult {
+  readonly searchIndexedCount: number;
+  readonly searchIndexBytes: number;
+  readonly hygiene: OutputHygieneReport;
+}
+
+/**
+ * Renders a pre-built `SiteModel` into `stagingDir` via Astro 7 + Pagefind,
+ * emits `_grove/` shards and sanitized assets, writes the ownership marker,
+ * and runs `verifyStaticOutputHygiene`.
+ */
+export async function renderSiteModelToStaging(input: {
+  readonly siteModel: SiteModel;
+  readonly libraryRootDir: string;
+  readonly libraryRealRootDir: string;
+  readonly normalizedBase: string;
+  readonly stagingDir: string;
+  readonly cacheDir: string;
+}): Promise<StagedSiteRenderResult> {
+  process.env["ASTRO_TELEMETRY_DISABLED"] = "1";
+  const astroRoot = resolve(dirname(fileURLToPath(import.meta.url)), "astro");
+
+  await withAstroBuildLock(astroRoot, () =>
+    astroBuild({
+      configFile: false,
+      root: astroRoot,
+      outDir: input.stagingDir,
+      cacheDir: input.cacheDir,
+      base: input.normalizedBase || "/",
+      trailingSlash: "always",
+      output: "static",
+      build: { format: "directory" },
+      devToolbar: { enabled: false },
+      logLevel: "silent",
+      vite: {
+        plugins: [siteModelVirtualPlugin(input.siteModel)],
+        logLevel: "silent",
+      },
+    }),
+  );
+
+  writeDiscoveryAssets(
+    input.siteModel,
+    input.libraryRealRootDir,
+    input.stagingDir,
+  );
+
+  const searchIndex = await buildPagefindIndex({
+    stagingDir: input.stagingDir,
+    basePath: input.normalizedBase,
+    articles: input.siteModel.articles.map((a) => ({
+      articleId: a.articleId,
+      route: a.route,
+    })),
+  });
+
+  const assetPrefix = `${input.normalizedBase}/_grove`;
+  const manifestWithSearch = {
+    ...input.siteModel.manifest,
+    assets: {
+      ...input.siteModel.manifest.assets,
+      pagefindPrefix: `${assetPrefix}/pagefind/`,
+    },
+  };
+  writeFileSync(
+    join(input.stagingDir, "_grove", "manifest.json"),
+    canonicalJson(manifestWithSearch) + "\n",
+  );
+
+  writeFileSync(
+    join(input.stagingDir, BUILD_MARKER_FILE),
+    JSON.stringify(
+      {
+        owner: "grove-engine",
+        schemaVersion: 1,
+        libraryId: input.siteModel.config.libraryId,
+        scopeId: input.siteModel.scope.scopeId,
+        buildId: input.siteModel.buildId,
+        mode: "static",
+        basePath: input.normalizedBase,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+
+  const hygiene = verifyStaticOutputHygiene(input.stagingDir, {
+    forbiddenPaths: [input.libraryRootDir, input.libraryRealRootDir],
+    basePath: input.normalizedBase,
+  });
+  if (!hygiene.ok) {
+    const first = hygiene.violations[0]!;
+    throw new GroveError(
+      GROVE_ERROR_CODES.UNSAFE_CONTENT,
+      `Static output hygiene check failed at ${first.file}: ${first.reason}`,
+      { field: first.file },
+    );
+  }
+
+  return {
+    searchIndexedCount: searchIndex.indexedArticleCount,
+    searchIndexBytes: searchIndex.totalBytes,
+    hygiene,
+  };
+}
+
 /**
  * Generates a complete, backend-free static Grove site in an isolated staging
  * directory, verifies zero personal/path leakage, and atomically swaps it into
@@ -518,7 +627,6 @@ export async function buildStaticSite(
     basePath: normalizedBase,
   });
 
-  const astroRoot = resolve(dirname(fileURLToPath(import.meta.url)), "astro");
   const stagingDir = join(
     parentDir,
     `.grove-build-stage-${randomBytes(6).toString("hex")}`,
@@ -529,78 +637,14 @@ export async function buildStaticSite(
   );
 
   try {
-    await withAstroBuildLock(astroRoot, () =>
-      astroBuild({
-        configFile: false,
-        root: astroRoot,
-        outDir: stagingDir,
-        cacheDir,
-        base: normalizedBase || "/",
-        trailingSlash: "always",
-        output: "static",
-        build: { format: "directory" },
-        devToolbar: { enabled: false },
-        logLevel: "silent",
-        vite: {
-          plugins: [siteModelVirtualPlugin(siteModel)],
-          logLevel: "silent",
-        },
-      }),
-    );
-
-    writeDiscoveryAssets(siteModel, library.realRootDir, stagingDir);
-
-    const searchIndex = await buildPagefindIndex({
+    const rendered = await renderSiteModelToStaging({
+      siteModel,
+      libraryRootDir: library.rootDir,
+      libraryRealRootDir: library.realRootDir,
+      normalizedBase,
       stagingDir,
-      basePath: normalizedBase,
-      articles: siteModel.articles.map((a) => ({
-        articleId: a.articleId,
-        route: a.route,
-      })),
+      cacheDir,
     });
-
-    const assetPrefix = `${normalizedBase}/_grove`;
-    const manifestWithSearch = {
-      ...siteModel.manifest,
-      assets: {
-        ...siteModel.manifest.assets,
-        pagefindPrefix: `${assetPrefix}/pagefind/`,
-      },
-    };
-    writeFileSync(
-      join(stagingDir, "_grove", "manifest.json"),
-      canonicalJson(manifestWithSearch) + "\n",
-    );
-
-    writeFileSync(
-      join(stagingDir, BUILD_MARKER_FILE),
-      JSON.stringify(
-        {
-          owner: "grove-engine",
-          schemaVersion: 1,
-          libraryId: siteModel.config.libraryId,
-          scopeId: siteModel.scope.scopeId,
-          buildId: siteModel.buildId,
-          mode: "static",
-          basePath: normalizedBase,
-        },
-        null,
-        2,
-      ) + "\n",
-    );
-
-    const hygiene = verifyStaticOutputHygiene(stagingDir, {
-      forbiddenPaths: [library.rootDir, library.realRootDir],
-      basePath: normalizedBase,
-    });
-    if (!hygiene.ok) {
-      const first = hygiene.violations[0]!;
-      throw new GroveError(
-        GROVE_ERROR_CODES.UNSAFE_CONTENT,
-        `Static output hygiene check failed at ${first.file}: ${first.reason}`,
-        { field: first.file },
-      );
-    }
 
     atomicSwapDirectory(stagingDir, targetOut);
 
@@ -617,8 +661,8 @@ export async function buildStaticSite(
       previewBucketCount: siteModel.manifest.assets.previewBuckets.length,
       blockMapBucketCount: siteModel.manifest.assets.blockMapBuckets.length,
       copiedAssetCount: siteModel.assetsToCopy.length,
-      searchIndexedCount: searchIndex.indexedArticleCount,
-      searchIndexBytes: searchIndex.totalBytes,
+      searchIndexedCount: rendered.searchIndexedCount,
+      searchIndexBytes: rendered.searchIndexBytes,
     };
   } finally {
     if (existsSync(stagingDir)) {

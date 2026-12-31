@@ -58,6 +58,20 @@ export interface BuildScopedSiteOptions {
   readonly roots?: readonly string[];
   readonly memberArticleIds?: readonly string[];
   readonly basePath?: string;
+  /**
+   * Optional per-article sharing variants used strictly during partial exports
+   * (`mode !== "full"`). Ignored in `full` mode per D26.
+   */
+  readonly articleOverrides?: ReadonlyMap<string, RawArticleSource>;
+  /**
+   * Optional predicate to omit unsafe single-article public change events in
+   * partial exports (e.g. summaries mentioning out-of-scope articles per D27).
+   */
+  readonly omitPartialEvent?: (event: {
+    readonly eventId: string;
+    readonly summary: string;
+    readonly subjectId: string;
+  }) => boolean;
 }
 
 function compareLex(a: string, b: string): number {
@@ -307,12 +321,23 @@ export function buildScopedSiteModel(
   const normalizedBase = normalizeBasePath(options.basePath);
   const homeRoute = `${normalizedBase}/`;
 
-  const { members, normalizedRoots } = selectScopeMembers(
+  const { members: selectedMembers, normalizedRoots } = selectScopeMembers(
     library,
     mode,
     options.roots ?? [],
     options.memberArticleIds ?? [],
   );
+
+  // Partial exports may substitute reviewed sharing variants for this run only (D02, D26).
+  // Full builds always use published content.
+  const members =
+    mode !== "full" &&
+    options.articleOverrides &&
+    options.articleOverrides.size > 0
+      ? selectedMembers.map(
+          (m) => options.articleOverrides!.get(m.frontmatter.id) ?? m,
+        )
+      : selectedMembers;
 
   const memberIds = members.map((m) => m.frontmatter.id).sort(compareLex);
   const memberIdSet = new Set(memberIds);
@@ -540,12 +565,20 @@ export function buildScopedSiteModel(
     for (const ev of batch.events) {
       if (ev.visibility !== "public") continue;
       if (isPartial) {
-        // In partial exports only retain events touching exclusively in-scope objects.
+        // In partial exports only retain events touching exclusively in-scope objects
+        // and free of out-of-scope mentions (D27).
         const allInScope =
           memberIdSet.has(ev.subjectId) &&
           ev.affectedArticleIds.length > 0 &&
           ev.affectedArticleIds.every((id) => memberIdSet.has(id));
-        if (!allInScope) {
+        if (
+          !allInScope ||
+          options.omitPartialEvent?.({
+            eventId: ev.eventId,
+            summary: ev.summary,
+            subjectId: ev.subjectId,
+          }) === true
+        ) {
           omittedPartialEvents = true;
           continue;
         }

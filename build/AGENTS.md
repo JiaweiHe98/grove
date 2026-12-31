@@ -11,7 +11,10 @@ Follow the [root guide](../AGENTS.md), [module boundaries](../docs/development/a
 
 ## Modules
 
-- `astro-build.ts`: `buildStaticSite` orchestrating library load, scoped `SiteModel`, programmatic Astro 7 static build via `virtual:grove-site-model`, 256-bucket `_grove/` shard emission, asset copying, hygiene check, and atomic directory swap with rollback.
+- `astro-build.ts`: `buildStaticSite` and `renderSiteModelToStaging` orchestrating library load, scoped `SiteModel`, programmatic Astro 7 static build via `virtual:grove-site-model`, 256-bucket `_grove/` shard emission, asset copying, hygiene check, and atomic directory swap with rollback.
+- `change-sequences.ts`: Device-local monotonic `change-sequences.json` tracker under `$GROVE_HOME/libraries/{libraryId}/` (never rewinding on restored bytes).
+- `export-approval.ts`: External `records/approvals/{scopeId}.json` verification and binding against exact scope, sequences, variant bindings, and delivered file digests.
+- `export-package.ts`: `exportStaticPackage` orchestrating `full`, `category`, and `selected` standalone exports with dependency reporting, leak blocking, candidate staging, and approval gating.
 - `astro/`: Static Astro 7 templates (`Shell.astro`, `TreeNodes.astro`, and routes `/`, `/a/{articleId}/`, `/c/{articleId}/`, `/favorites/`, `/recent/`, `/read-later/`, `/changelog/`, `/overview/`, `/404.html`).
 
 ## Verification

@@ -11,10 +11,11 @@ Follow the [root guide](../AGENTS.md), [module boundaries](../docs/development/a
 
 ## Modules
 
-- `schemas.ts`: Zod v4 schemas strictly matching frozen M0-02 contracts (`knowledge.config.json`, frontmatter, `identities.json`, `translations.json`, `records/changes/*.json`).
+- `schemas.ts`: Zod v4 schemas strictly matching frozen M0-02 contracts (`knowledge.config.json`, frontmatter, `identities.json`, `translations.json`, `records/changes/*.json`, `records/approvals/{scopeId}.json`, `change-sequences.json`).
 - `markdown.ts`: Single shared `unified`/`remark`/`rehype`/`rehype-sanitize` AST pipeline emitting sanitized HTML, heading anchors, footnotes, callouts, disclosures, reading budgets, and shared `data-grove-ignore` Unicode code-point canonical blocks.
 - `loader.ts`: Safe library loader enforcing `realpathSync` containment and intrinsic SVG/PNG dimension extraction for zero-shift image reservation.
 - `site-builder.ts`: `buildScopedSiteModel` producing full/category/selected `SiteModel`, member-only categories without out-of-scope IDs, D18/D20/D21/D22 rules, and 256-bucket SHA-256 discovery shards (`tree`, `aliases`, `previews`, `block-map`, `manifest.json`).
+- `export-scope.ts`: Scoped export dependency enumeration (without auto-expansion), partial-only `sharing/{sourceId}/{scopeId}/{revision}/` variant loader, and authored + rendered/SVG/raster-metadata out-of-scope leak scanner.
 
 ## Verification
 

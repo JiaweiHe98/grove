@@ -12,7 +12,7 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint core content search reader personal build/index.ts build/astro-build.ts cli tooling eslint.config.js tests",
+    "lint": "eslint core content search reader personal build/index.ts build/astro-build.ts build/change-sequences.ts build/export-approval.ts build/export-package.ts cli tooling eslint.config.js tests",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.browser.json --noEmit",
     "test": "vitest run --exclude '**/*.browser.test.ts' core content search reader personal build cli tooling tests",
     "test:browser": "vitest run --no-file-parallelism .browser.test.ts",

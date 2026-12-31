@@ -6,9 +6,9 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M4-01.
+**Next task** — M4-02.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01..M3-04 DONE, plus Pre-M4 Hardening pass complete (`pnpm peers check` clean, `pnpm verify` 29/29 files / 199/199 tests, full `pnpm test:browser` 11/11 suites / 38/38 tests across Chromium & WebKit with 0 failures and 0 skips; approved baseline `m3-personal-baseline-20261230-v2` unchanged with 54 synthetic PNGs in `visual-baselines/m3-personal/`). M4-01 is READY awaiting explicit user authorization.
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01..M3-04, and M4-01 DONE (`m4-01-approval-20261231-v1`; `pnpm peers check` clean, `pnpm verify` 30/30 files / 205/205 tests including `tests/m4-01-export.test.ts` 6/6, full `pnpm test:browser` 11/11 suites / 38/38 tests across Chromium & WebKit with 0 failures and 0 skips). M4-02 is READY under Phase M4 authorization.
 
 **Blockers and decisions** — M3 Personal Mode visual baseline updated and confirmed (`m3-personal-baseline-20261230-v2`); V03 real mobile software-keyboard verification remains Blocked (`BUG-001` in `plans/issues.md`; desktop Playwright emulation does not substitute) and is deferred to M5-02 by user decision. Deferred maintainability items (`DEBT-001` browser `waitForTimeout` cleanup, `DEBT-002` monolithic file split plan) are registered in `plans/technical-debt.md`. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`.
 
@@ -20,7 +20,7 @@ The contributor toolchain and documentation are available. Setup grants no produ
 | [M1](M1-reader.md) | Deliver the first static reading flow | Complete |
 | [M2](M2-content.md) | Complete content and search | Complete |
 | [M3](M3-personal.md) | Add the personal service and notes | Complete |
-| [M4](M4-export.md) | Exercise exports and operating workflows | Not started |
+| [M4](M4-export.md) | Exercise exports and operating workflows | In progress |
 | [M5](M5-release.md) | Audit release evidence | Not started |
 
 ## How to resume
