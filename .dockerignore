@@ -1,0 +1,55 @@
+# Version control and CI metadata
+.git/
+.gitignore
+.github/
+
+# Local notes, environment files, and OS metadata
+.local/
+Grove-*.md
+.env
+.env.*
+.DS_Store
+
+# Private library and personal data boundaries (never enter Docker build context)
+grove-library/
+grove-personal/
+knowledge.config.json
+drop-off/
+drafts/
+archive/
+records/
+sharing/
+active/
+withdrawn/
+favorites/
+note-drafts/
+isolated/
+operations/
+
+# Dependencies, build outputs, caches, and visual artifacts
+node_modules/
+dist/
+out/
+.astro/
+build/astro/.astro/
+test-results/
+playwright-report/
+coverage/
+.pnpm-store/
+.pnpm-debug.log
+*.tsbuildinfo
+visual-runs/
+visual-baselines/
+.grove-build-*
+
+# Documentation, plans, prototypes, skills, and synthetic test suites (not needed at runtime)
+docs/
+plans/
+prototypes/
+skills/
+.agents/
+tests/
+tooling/
+AGENTS.md
+CHANGELOG.md
+README.md

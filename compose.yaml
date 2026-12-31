@@ -1,0 +1,50 @@
+# Grove Static Mode Docker Compose example
+#
+# 1. Build a static site using the `cli` profile (mounts library read-only and
+#    writes atomically to ${GROVE_OUTPUT_PARENT_DIR:-./dist}/site):
+#      GROVE_LIBRARY_DIR=/path/to/library docker compose --profile cli run --rm cli
+#
+# 2. Serve the built (or human-approved exported) static directory read-only:
+#      docker compose up -d static
+#    If you built directly into ./dist on the host, override GROVE_SITE_DIR:
+#      GROVE_SITE_DIR=./dist docker compose up -d static
+#
+# Note: Mount the *parent* output directory at /output for `cli` so Grove can
+# atomically stage and swap /output/site on the same filesystem.
+# Personal Mode (`grove start`) is loopback-only (127.0.0.1) and is not served here.
+
+services:
+  static:
+    build:
+      context: .
+      target: static-runtime
+    ports:
+      - "${GROVE_BIND_HOST:-127.0.0.1}:${GROVE_PORT:-8080}:8080"
+    volumes:
+      - "${GROVE_SITE_DIR:-./dist/site}:/usr/share/nginx/html:ro"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  cli:
+    profiles:
+      - cli
+    build:
+      context: .
+      target: cli
+    user: "${GROVE_UID:-1000}:${GROVE_GID:-1000}"
+    volumes:
+      - "${GROVE_LIBRARY_DIR:?Set GROVE_LIBRARY_DIR to a knowledge library directory}:/library:ro"
+      - "${GROVE_OUTPUT_PARENT_DIR:-./dist}:/output"
+    command:
+      - build
+      - --library
+      - /library
+      - --out
+      - /output/site
+      - --base
+      - "${GROVE_BASE_PATH:-/}"

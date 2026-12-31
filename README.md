@@ -96,6 +96,65 @@ pnpm probe:scale
 
 Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, or `pnpm test` individually to diagnose failures. GitHub Actions ([.github/workflows/verify.yml](.github/workflows/verify.yml)) runs `pnpm peers check` and `pnpm verify` on Node.js 24.24.0 and 26.13.1 and executes the Playwright Chromium and WebKit `browser` E2E job on pushes and pull requests.
 
+## Docker deployment
+
+Docker support targets **Static Mode** (zero backend, zero private data) and controlled containerized execution of the Grove CLI (`grove check`, `grove build`, `grove export`). The multi-stage `Dockerfile` defines two targets—`cli` (Node.js + locked `pnpm@11.25.0` production dependencies) and `static-runtime` (default target, rootless `nginxinc/nginx-unprivileged:alpine` with `docker/nginx.conf`). The `.dockerignore` file mirrors `.gitignore` to keep `.git`, `node_modules`, `visual-baselines`, local artifacts, and any private library or personal directories out of the build context.
+
+### 1. Serve a pre-built or approved static package (recommended)
+
+Build a complete site with `grove build` or produce a human-reviewed partial package with `grove export`, then mount only the generated static directory read-only into the `static-runtime` container (which contains no Node.js runtime, source Markdown, or personal data):
+
+```sh
+# With Docker Compose (defaults to 127.0.0.1:8080 -> container port 8080)
+GROVE_SITE_DIR=./dist docker compose up -d static
+
+# Or directly with docker build / docker run
+docker build --target static-runtime -t grove-static .
+docker run --rm -d --name grove-static \
+  --read-only --tmpfs /tmp --tmpfs /var/cache/nginx \
+  --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 \
+  -v "$(pwd)/dist:/usr/share/nginx/html:ro" \
+  grove-static
+```
+
+Set `GROVE_BIND_HOST` and `GROVE_PORT` (for example, behind a TLS-terminating reverse proxy) to adjust the published host interface and port. `docker/nginx.conf` serves directory-index routes and `/404.html`, declares Pagefind binary/WASM MIME types (`.wasm`, `.pf_meta`, `.pf_index`, `.pf_fragment`, `.pf_filter`, `.pagefind`), hides dotfiles such as `.grove-build-marker.json`, sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `X-Frame-Options: DENY`, and pairs `Cache-Control: no-cache` on HTML and `/_grove/manifest.json` with long-lived caching on content-hashed `/_astro/` assets.
+
+### 2. Run Grove CLI inside Docker (no host Node.js required)
+
+Use the `cli` target to validate or build a library mounted read-only without baking library contents into any image. Mount the **parent** output directory at `/output` and pass `--out /output/site` so Grove's atomic staging and directory swap stays on the same filesystem:
+
+```sh
+# Build via Docker Compose `cli` profile into ./dist/site, then serve it
+mkdir -p ./dist
+GROVE_LIBRARY_DIR=/path/to/library docker compose --profile cli run --rm cli
+docker compose up -d static
+
+# Or run `grove check` / `grove build` directly with docker run
+docker build --target cli -t grove-cli .
+docker run --rm \
+  -v "/path/to/library:/library:ro" \
+  grove-cli check --library /library --scope published
+
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "/path/to/library:/library:ro" \
+  -v "$(pwd)/dist:/output" \
+  grove-cli build --library /library --out /output/site
+```
+
+On Linux hosts whose user UID/GID differs from `1000:1000`, pass `GROVE_UID="$(id -u)" GROVE_GID="$(id -g)"` to `docker compose --profile cli run` (or `--user "$(id -u):$(id -g)"` to `docker run`) so generated files match host ownership.
+
+### Sub-path (`--base`) and reverse proxy notes
+
+- Pass `--base /kb` (or set `GROVE_BASE_PATH=/kb` with `compose.yaml`) when hosting under a URL prefix; Grove emits all HTML routes, `/_astro/` bundles, `/_grove/` discovery shards, and Pagefind paths under that prefix.
+- When serving a `--base /kb` output directly from `static-runtime`, mount the built directory at `/usr/share/nginx/html/kb:ro` (or configure your upstream reverse proxy to strip the `/kb` prefix before forwarding to the container). Keep custom error pages aligned with `<basePath>/404.html` and preserve `Cache-Control` and `Content-Type` headers in any upstream proxy.
+- Static Mode is completely offline-capable (bundled KaTeX, Shiki, Mermaid, and Pagefind); avoid injecting restrictive proxy CSP rules that block local WASM execution or inline styles required by rendered math and diagrams.
+
+### Personal Mode security boundary
+
+- **Personal Mode (`grove start`) is loopback-only (`127.0.0.1`)** and enforces Host, Origin, `Sec-Fetch-Site`, `HttpOnly; SameSite=Strict` cookie, CSRF, and binding checks. Never modify it to bind `0.0.0.0` or expose it on a LAN or public network.
+- Run Personal Mode **directly on the host with Node.js** (`grove bind` and `grove start`) rather than behind Docker port forwarding. On Linux hosts where running the `cli` image locally is strictly required, `--network=host` is the only way to keep `127.0.0.1` loopback semantics intact without weakening `personal/server.ts`, and it is not supported on macOS/Windows Docker Desktop VMs; native host Node.js remains the recommended setup.
+
 ## Agent entry points
 
 Start with [AGENTS.md](AGENTS.md), the [context index](docs/agent/README.md), and the [skill registry](skills/README.md). Engine CLI commands and development workflows are available in this repository; knowledge maintenance stays in the separate library repository.
