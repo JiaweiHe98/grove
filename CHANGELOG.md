@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Update root `README.md` to reflect completed Grove Engine v1.0.0 (M0–M5) delivery status, Static and Personal reading modes, all seven CLI command families, repository module structure, and verification/CI commands.
+
 ## 1.0.0 — 2026-12-31
 
 ### Release notes, limitations, migration, and rollback
