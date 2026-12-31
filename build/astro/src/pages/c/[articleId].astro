@@ -37,21 +37,27 @@ const { category } = Astro.props;
     </span>
   </h1>
 
-  <p style="color: var(--grove-muted); max-width: 68ch; margin: 0 0 20px;">
-    {category.summary}
-  </p>
+  {category.summary && (
+    <p class="grove-category-summary">{category.summary}</p>
+  )}
 
-  <div class="grove-article-body" set:html={category.html} />
+  {category.html.trim().length > 0 && (
+    <div class="grove-article-body grove-category-guide" set:html={category.html} />
+  )}
 
   {category.childTopics.length > 0 && (
-    <section aria-label="Topics in this category" style="margin-top: 28px;">
-      <h2 class="grove-section-heading">Topics in this category</h2>
+    <section
+      class="grove-category-topics"
+      aria-label="Topics in this category"
+    >
+      <h2 class="grove-category-topics-heading">Topics in this category</h2>
       <div class="grove-list-rows">
         {category.childTopics.map((topic) => (
           <a
             href={topic.defaultRoute}
             class="grove-list-row"
             data-grove-intent="ordinary"
+            data-grove-preview-target={topic.defaultArticleId}
           >
             <span class="grove-list-row-title">{topic.defaultTitle}</span>
             <span class="grove-list-row-meta">

@@ -156,31 +156,49 @@ export function bindPreviewUi(options: PreviewUiOptions): PreviewUiController {
     openArticleId = articleId;
     explicitTriggerOpened = focusClose;
 
+    const isNarrow = window.matchMedia(NARROW_MEDIA).matches;
+    const showCloseButton = focusClose || isNarrow;
+    pointerInsidePopover = popover.matches(":hover");
+
     popover.innerHTML = "";
     const loadingHeader = document.createElement("div");
     loadingHeader.className = "grove-popover-header";
     const loadingTitle = document.createElement("span");
     loadingTitle.className = "grove-page-preview-kicker";
     loadingTitle.textContent = "Loading preview…";
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "grove-icon-btn grove-page-preview-close";
-    closeBtn.setAttribute("aria-label", "Close page preview");
-    closeBtn.textContent = "×";
-    closeBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      dismiss(true);
-    });
-    loadingHeader.append(loadingTitle, closeBtn);
+    loadingHeader.appendChild(loadingTitle);
+    let loadingCloseBtn: HTMLButtonElement | null = null;
+    if (showCloseButton) {
+      loadingCloseBtn = document.createElement("button");
+      loadingCloseBtn.type = "button";
+      loadingCloseBtn.className = "grove-icon-btn grove-page-preview-close";
+      loadingCloseBtn.setAttribute("aria-label", "Close page preview");
+      loadingCloseBtn.textContent = "×";
+      loadingCloseBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        dismiss(true);
+      });
+      loadingHeader.appendChild(loadingCloseBtn);
+    }
     popover.appendChild(loadingHeader);
     popover.hidden = false;
     positionPreviewPopover(popover, trigger);
-    if (focusClose) {
-      closeBtn.focus({ preventScroll: true });
+    if (focusClose && loadingCloseBtn) {
+      loadingCloseBtn.focus({ preventScroll: true });
     }
 
     const result = await options.loadPreview(articleId, fragment);
     if (myGen !== openGen || result.stale) {
+      return;
+    }
+    if (
+      !explicitTriggerOpened &&
+      !isNarrow &&
+      !pointerInsidePopover &&
+      !popover.matches(":hover") &&
+      !trigger.matches(":hover")
+    ) {
+      dismiss(false);
       return;
     }
 
@@ -194,16 +212,20 @@ export function bindPreviewUi(options: PreviewUiOptions): PreviewUiController {
         ? formatReadMinutes(result.record.readSeconds) ||
           result.record.language.toUpperCase()
         : "Preview unavailable";
-    const finalClose = document.createElement("button");
-    finalClose.type = "button";
-    finalClose.className = "grove-icon-btn grove-page-preview-close";
-    finalClose.setAttribute("aria-label", "Close page preview");
-    finalClose.textContent = "×";
-    finalClose.addEventListener("click", (e) => {
-      e.preventDefault();
-      dismiss(true);
-    });
-    header.append(kicker, finalClose);
+    header.appendChild(kicker);
+    let finalClose: HTMLButtonElement | null = null;
+    if (showCloseButton) {
+      finalClose = document.createElement("button");
+      finalClose.type = "button";
+      finalClose.className = "grove-icon-btn grove-page-preview-close";
+      finalClose.setAttribute("aria-label", "Close page preview");
+      finalClose.textContent = "×";
+      finalClose.addEventListener("click", (e) => {
+        e.preventDefault();
+        dismiss(true);
+      });
+      header.appendChild(finalClose);
+    }
 
     const body = document.createElement("div");
     body.className = "grove-page-preview-body";
@@ -291,7 +313,7 @@ export function bindPreviewUi(options: PreviewUiOptions): PreviewUiController {
       popover.appendChild(footer);
     }
     positionPreviewPopover(popover, trigger);
-    if (focusClose) {
+    if (focusClose && finalClose) {
       finalClose.focus({ preventScroll: true });
     }
   };
@@ -300,7 +322,17 @@ export function bindPreviewUi(options: PreviewUiOptions): PreviewUiController {
     if (explicitTriggerOpened || pointerInsidePopover) return;
     if (hideTimer !== null) window.clearTimeout(hideTimer);
     hideTimer = window.setTimeout(() => {
-      if (!pointerInsidePopover && !explicitTriggerOpened) {
+      const popover = getPopover();
+      const hoveringPop = Boolean(popover && popover.matches(":hover"));
+      const hoveringTrigger = Boolean(
+        openTrigger && openTrigger.matches(":hover"),
+      );
+      if (
+        !pointerInsidePopover &&
+        !hoveringPop &&
+        !hoveringTrigger &&
+        !explicitTriggerOpened
+      ) {
         dismiss(false);
       }
     }, HIDE_DELAY_MS);
@@ -353,6 +385,36 @@ export function bindPreviewUi(options: PreviewUiOptions): PreviewUiController {
     }, HOVER_DELAY_MS);
   });
 
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || explicitTriggerOpened) return;
+    const popover = getPopover();
+    if (!popover || popover.hidden || !openTrigger) return;
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+    if (popover.contains(target)) {
+      pointerInsidePopover = true;
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      return;
+    }
+    pointerInsidePopover = false;
+    if (openTrigger.contains(target)) {
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      return;
+    }
+    if (target.closest("a[data-grove-preview-target]")) {
+      return;
+    }
+    if (hideTimer === null) {
+      scheduleHide();
+    }
+  });
+
   document.addEventListener("pointerout", (event) => {
     if (event.pointerType === "touch") return;
     const target = event.target as HTMLElement | null;
@@ -367,9 +429,36 @@ export function bindPreviewUi(options: PreviewUiOptions): PreviewUiController {
       hoverTimer = null;
     }
     if (openTrigger === anchor) {
+      pointerInsidePopover = false;
       scheduleHide();
     }
   });
+
+  document.addEventListener("mouseleave", () => {
+    if (!explicitTriggerOpened && openTrigger && !getPopover()?.hidden) {
+      pointerInsidePopover = false;
+      scheduleHide();
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    if (!explicitTriggerOpened && openTrigger && !getPopover()?.hidden) {
+      dismiss(false);
+    }
+  });
+
+  document.addEventListener(
+    "scroll",
+    (event) => {
+      if (explicitTriggerOpened || !openTrigger) return;
+      const popover = getPopover();
+      if (!popover || popover.hidden) return;
+      const target = event.target as Node | null;
+      if (target && popover.contains(target)) return;
+      dismiss(false);
+    },
+    true,
+  );
 
   document.addEventListener("click", (event) => {
     const target = event.target as HTMLElement | null;

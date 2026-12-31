@@ -1069,20 +1069,60 @@ function locateCurrentInTree(): void {
   }
 }
 
-function collapseAllBranches(): void {
+const COLLAPSE_ALL_PATH = "M6 3l6 6 6-6M6 21l6-6 6 6";
+const EXPAND_ALL_PATH = "M6 9l6-6 6 6M6 15l6 6 6-6";
+
+function syncTreeCollapseToggle(): void {
+  const sidebar = document.getElementById("grove-sidebar");
+  const toggleBtn = document.getElementById("grove-tree-collapse-all");
+  if (!sidebar || !toggleBtn) return;
+  const branches = sidebar.querySelectorAll<HTMLElement>(".grove-tree-branch");
+  if (branches.length === 0) return;
+  let anyExpanded = false;
+  branches.forEach((branch) => {
+    if (branch.getAttribute("data-expanded") === "true") {
+      anyExpanded = true;
+    }
+  });
+  const nextLabel = anyExpanded
+    ? "Collapse all categories"
+    : "Expand all categories";
+  const nextTitle = anyExpanded ? "Collapse all" : "Expand all";
+  toggleBtn.setAttribute("aria-label", nextLabel);
+  toggleBtn.setAttribute("title", nextTitle);
+  toggleBtn.setAttribute(
+    "data-tree-all-state",
+    anyExpanded ? "expanded" : "collapsed",
+  );
+  const pathEl = toggleBtn.querySelector("svg path");
+  if (pathEl) {
+    pathEl.setAttribute("d", anyExpanded ? COLLAPSE_ALL_PATH : EXPAND_ALL_PATH);
+  }
+}
+
+function toggleAllBranches(): void {
   const sidebar = document.getElementById("grove-sidebar");
   if (!sidebar) return;
+  const branches = sidebar.querySelectorAll<HTMLElement>(".grove-tree-branch");
+  if (branches.length === 0) return;
+  let anyExpanded = false;
+  branches.forEach((branch) => {
+    if (branch.getAttribute("data-expanded") === "true") {
+      anyExpanded = true;
+    }
+  });
+  const targetExpanded = anyExpanded ? "false" : "true";
   const activeEl = document.activeElement;
-  sidebar
-    .querySelectorAll<HTMLElement>(".grove-tree-branch")
-    .forEach((branch) => {
-      branch.setAttribute("data-expanded", "false");
-      const btn = branch.querySelector<HTMLButtonElement>(
-        ":scope > .grove-tree-branch-row .grove-tree-chevron",
-      );
-      if (btn) btn.setAttribute("aria-expanded", "false");
-    });
+  branches.forEach((branch) => {
+    branch.setAttribute("data-expanded", targetExpanded);
+    const btn = branch.querySelector<HTMLButtonElement>(
+      ":scope > .grove-tree-branch-row .grove-tree-chevron",
+    );
+    if (btn) btn.setAttribute("aria-expanded", targetExpanded);
+  });
+  syncTreeCollapseToggle();
   if (
+    targetExpanded === "false" &&
     activeEl instanceof HTMLElement &&
     sidebar.contains(activeEl) &&
     activeEl.offsetParent === null
@@ -2387,11 +2427,12 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
 
     if (btn.id === "grove-tree-locate") {
       locateCurrentInTree();
+      syncTreeCollapseToggle();
       return;
     }
 
     if (btn.id === "grove-tree-collapse-all") {
-      collapseAllBranches();
+      toggleAllBranches();
       return;
     }
 
@@ -2401,6 +2442,7 @@ export function bootStaticReader(hooks?: StaticReaderHooks): void {
         const expanded = branch.getAttribute("data-expanded") === "true";
         branch.setAttribute("data-expanded", expanded ? "false" : "true");
         btn.setAttribute("aria-expanded", expanded ? "false" : "true");
+        syncTreeCollapseToggle();
       }
       return;
     }

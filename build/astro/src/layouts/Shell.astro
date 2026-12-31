@@ -183,10 +183,12 @@ const randomGroupsJson = safeJsonForHtmlScript(randomGroups);
             id="grove-tree-locate"
             class="grove-icon-btn"
             aria-label="Locate current page in tree"
-            title="Locate in tree"
+            title="Locate current page in tree"
           >
             <svg class="grove-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 8v8m-4-4h8" />
+              <circle cx="12" cy="12" r="5" />
+              <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+              <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
             </svg>
           </button>
           <button

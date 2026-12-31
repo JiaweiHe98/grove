@@ -712,6 +712,108 @@ a.grove-list-row:hover {
   font-size: 13px;
   color: var(--grove-muted);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Category page: harmonize authored index guide with auto-generated Topics list. */
+.grove-category-summary {
+  color: var(--grove-muted);
+  max-width: 68ch;
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.grove-category-guide {
+  font-family: var(--grove-font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.grove-article-body.grove-category-guide h2,
+.grove-article-body.grove-category-guide h3 {
+  font: 600 12px / 1.3 var(--grove-font-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--grove-muted);
+  margin: 22px 0 10px;
+}
+
+.grove-article-body.grove-category-guide h2:first-child,
+.grove-article-body.grove-category-guide h3:first-child {
+  margin-top: 0;
+}
+
+.grove-article-body.grove-category-guide .grove-heading-actions {
+  display: none;
+}
+
+.grove-article-body.grove-category-guide ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-bg);
+  overflow: hidden;
+}
+
+.grove-category-guide ul li {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--grove-border);
+}
+
+.grove-category-guide ul li:last-child {
+  border-bottom: none;
+}
+
+.grove-category-guide ul li > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  color: var(--grove-text);
+  text-decoration: none;
+  font-size: 15px;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.grove-category-guide ul li > a:hover {
+  background: var(--grove-callout-bg);
+  color: var(--grove-accent-text);
+}
+
+.grove-category-topics {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--grove-border);
+}
+
+.grove-category-topics-heading {
+  font: 600 12px / 1.3 var(--grove-font-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--grove-muted);
+  margin: 0 0 10px;
+}
+
+.grove-category-topics .grove-list-rows {
+  border: 1px solid var(--grove-border);
+  border-radius: var(--grove-radius-md);
+  background: var(--grove-bg);
+  overflow: hidden;
+}
+
+.grove-category-topics .grove-list-row {
+  min-height: 44px;
+  padding: 10px 14px;
+}
+
+.grove-category-topics .grove-list-row:last-child {
+  border-bottom: none;
 }
 
 .grove-empty-state {

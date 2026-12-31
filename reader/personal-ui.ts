@@ -1244,22 +1244,74 @@ export function createPersonalUi(
       );
     }
 
-    // Category picker
+    // Category picker (custom Grove-styled accessible dropdown)
     const catRow = el("div", "grove-editor-row");
     const catLabel = el("label", "grove-editor-label", "Category");
+    catLabel.id = "grove-editor-category-label";
     catLabel.setAttribute("for", "grove-editor-category");
-    const catSelect = document.createElement("select");
-    catSelect.id = "grove-editor-category";
-    catSelect.className = "grove-editor-select";
+    const catPicker = el("div", "grove-custom-select");
+    const catTrigger = document.createElement("button");
+    catTrigger.type = "button";
+    catTrigger.id = "grove-editor-category";
+    catTrigger.className = "grove-custom-select-trigger";
+    catTrigger.setAttribute("role", "combobox");
+    catTrigger.setAttribute("aria-labelledby", "grove-editor-category-label");
+    catTrigger.setAttribute("aria-haspopup", "listbox");
+    catTrigger.setAttribute("aria-expanded", "false");
+    catTrigger.setAttribute("aria-controls", "grove-editor-category-list");
+    catTrigger.setAttribute("data-value", session.category);
+    catTrigger.value = session.category;
+
+    const catValueWrap = el("span", "grove-custom-select-value");
+    const catValueDot = el(
+      "span",
+      `grove-tone-dot is-${session.category.toLowerCase()}`,
+    );
+    catValueDot.setAttribute("aria-hidden", "true");
+    const catValueText = el("span", undefined, session.category);
+    catValueWrap.append(catValueDot, catValueText);
+
+    const catChevron = el("span", "grove-custom-select-chevron");
+    catChevron.setAttribute("aria-hidden", "true");
+    catChevron.innerHTML =
+      '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+    catTrigger.append(catValueWrap, catChevron);
+
+    const catMenu = el("div", "grove-custom-select-menu");
+    catMenu.id = "grove-editor-category-list";
+    catMenu.setAttribute("role", "listbox");
+    catMenu.setAttribute("aria-labelledby", "grove-editor-category-label");
+    catMenu.hidden = true;
+
+    const catOptionButtons: HTMLButtonElement[] = [];
     for (const c of NOTE_CATEGORIES) {
-      const opt = document.createElement("option");
-      opt.value = c;
-      opt.textContent = c;
-      opt.selected = c === session.category;
-      catSelect.appendChild(opt);
+      const optBtn = el(
+        "button",
+        `grove-custom-select-option${c === session.category ? " is-selected" : ""}`,
+      );
+      optBtn.type = "button";
+      optBtn.setAttribute("role", "option");
+      optBtn.setAttribute(
+        "aria-selected",
+        c === session.category ? "true" : "false",
+      );
+      optBtn.setAttribute("data-value", c);
+      const optMain = el("span", "grove-custom-select-option-main");
+      const optDot = el("span", `grove-tone-dot is-${c.toLowerCase()}`);
+      optDot.setAttribute("aria-hidden", "true");
+      const optText = el("span", "grove-custom-select-option-label", c);
+      optMain.append(optDot, optText);
+      const optCheck = el("span", "grove-custom-select-check");
+      optCheck.setAttribute("aria-hidden", "true");
+      optCheck.innerHTML = CHECK_ICON_SVG;
+      optBtn.append(optMain, optCheck);
+      catOptionButtons.push(optBtn);
+      catMenu.appendChild(optBtn);
     }
+
+    catPicker.append(catTrigger, catMenu);
     const hintEl = el("p", "grove-editor-hint", NOTE_HINTS[session.category]);
-    catRow.append(catLabel, catSelect, hintEl);
+    catRow.append(catLabel, catPicker, hintEl);
     panel.appendChild(catRow);
 
     // Optional Highlight color selector for selection Bookmarks.
@@ -1459,8 +1511,27 @@ export function createPersonalUi(
     };
     syncSaveDisabled();
 
-    catSelect.addEventListener("change", () => {
-      session.category = catSelect.value as NoteCategory;
+    const closeCatMenu = (restoreFocus = false): void => {
+      if (catMenu.hidden) return;
+      catMenu.hidden = true;
+      catTrigger.setAttribute("aria-expanded", "false");
+      catPicker.classList.remove("is-open");
+      if (restoreFocus) {
+        catTrigger.focus({ preventScroll: true });
+      }
+    };
+
+    const applyCategorySelection = (nextCat: NoteCategory): void => {
+      session.category = nextCat;
+      catTrigger.setAttribute("data-value", nextCat);
+      catTrigger.value = nextCat;
+      catValueDot.className = `grove-tone-dot is-${nextCat.toLowerCase()}`;
+      catValueText.textContent = nextCat;
+      for (const btn of catOptionButtons) {
+        const selected = btn.getAttribute("data-value") === nextCat;
+        btn.classList.toggle("is-selected", selected);
+        btn.setAttribute("aria-selected", selected ? "true" : "false");
+      }
       if (session.category !== "Bookmark") {
         session.highlightColor = undefined;
       }
@@ -1474,6 +1545,85 @@ export function createPersonalUi(
       updateColorRow();
       syncSaveDisabled();
       scheduleDraftAutosave(session, statusEl);
+    };
+
+    const openCatMenu = (): void => {
+      catMenu.hidden = false;
+      catTrigger.setAttribute("aria-expanded", "true");
+      catPicker.classList.add("is-open");
+      const activeOpt =
+        catOptionButtons.find(
+          (b) => b.getAttribute("data-value") === session.category,
+        ) ?? catOptionButtons[0];
+      activeOpt?.focus({ preventScroll: true });
+    };
+
+    catTrigger.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (catMenu.hidden) {
+        openCatMenu();
+      } else {
+        closeCatMenu(true);
+      }
+    });
+
+    catTrigger.addEventListener("keydown", (ev) => {
+      if (
+        ev.key === "ArrowDown" ||
+        ev.key === "ArrowUp" ||
+        ev.key === "Enter" ||
+        ev.key === " "
+      ) {
+        ev.preventDefault();
+        openCatMenu();
+      } else if (ev.key === "Escape" && !catMenu.hidden) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeCatMenu(true);
+      }
+    });
+
+    for (let idx = 0; idx < catOptionButtons.length; idx++) {
+      const optBtn = catOptionButtons[idx]!;
+      optBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const val = optBtn.getAttribute("data-value") as NoteCategory | null;
+        if (val) applyCategorySelection(val);
+        closeCatMenu(true);
+      });
+      optBtn.addEventListener("keydown", (ev) => {
+        if (ev.key === "ArrowDown") {
+          ev.preventDefault();
+          catOptionButtons[(idx + 1) % catOptionButtons.length]?.focus({
+            preventScroll: true,
+          });
+        } else if (ev.key === "ArrowUp") {
+          ev.preventDefault();
+          catOptionButtons[
+            (idx - 1 + catOptionButtons.length) % catOptionButtons.length
+          ]?.focus({ preventScroll: true });
+        } else if (ev.key === "Home") {
+          ev.preventDefault();
+          catOptionButtons[0]?.focus({ preventScroll: true });
+        } else if (ev.key === "End") {
+          ev.preventDefault();
+          catOptionButtons[catOptionButtons.length - 1]?.focus({
+            preventScroll: true,
+          });
+        } else if (ev.key === "Escape") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeCatMenu(true);
+        } else if (ev.key === "Tab") {
+          closeCatMenu(false);
+        }
+      });
+    }
+
+    panel.addEventListener("click", (ev) => {
+      if (!catMenu.hidden && !catPicker.contains(ev.target as Node | null)) {
+        closeCatMenu(false);
+      }
     });
 
     textarea.addEventListener("input", () => {
