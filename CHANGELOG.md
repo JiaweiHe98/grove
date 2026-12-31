@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.0.0 — 2026-12-31
+
+### Release notes, limitations, migration, and rollback
+
+- **Release scope & sign-off**: All phases M0–M5 complete (`m5-release-signoff-20261231-v1`); 58/59 acceptance cases verified `Pass` and 1/59 (`V03` real mobile device / iOS·Android simulator software-keyboard verification) explicitly waived for v1 (`m5-v03-waiver-20261231-v1`, tracked post-v1 in `plans/issues.md` as `BUG-001`).
+- **Known limitations**: (1) `BUG-001` (`V03` real mobile software-keyboard verification) was not executed on a physical mobile device or native iOS/Android simulator in headless Linux and remains tracked post-v1; (2) local VM verification ran on Node `v22.23.5` while CI verifies `.node-version` `26.13.1` and secondary `24.24.0`; (3) non-blocking maintainability debt (`DEBT-001`, `DEBT-002`) is tracked in `plans/technical-debt.md`.
+- **Migration**: Knowledge (`schemaVersion: 1`) and Personal (`schemaVersion: 1`) stores are versioned independently of the engine. Run `grove migrate` on isolated copies before upgrading future schema versions; unknown schema versions remain strictly read-only.
+- **Rollback**: Revert or check out a prior engine revision to roll back engine code. Engine rollback cannot restore knowledge or personal data; recover static and personal repositories independently from their Git histories and backups per `docs/03-repository-structure.md` (rehearsed in `m5-04-20261231-v1`).
+
 ### Reader design
 
 - Specify ten static-compatible reading tools and two private note views for the first release. Extend existing acceptance cases and phase evidence, and schedule two later batches without starting implementation.
