@@ -8,6 +8,9 @@
 
 ### Development
 
+- Close Phase M5 Release Review (`M5-02`, `M5-03`, and `M5-04` `DONE`; Phase M5 `Complete`, `Active tasks` / `Next task` `none`, sign-off `m5-release-signoff-20261231-v1`, no release tag created yet):
+  - **Explicit v1 User Waiver on `BUG-001` (`V03`, `m5-v03-waiver-20261231-v1`)**: user approved waiving real mobile device / iOS/Android simulator software-keyboard verification for v1 release scope based on M3-03/M5-02 `visualViewport` adaptation, `390x844` responsive layouts, and desktop Playwright evidence (`m3-personal-baseline-20261230-v2`, `m5-02-20261231-v1`); real-device/simulator verification remains explicitly tracked post-v1 in `plans/issues.md` (`BUG-001`) and is not claimed as a real-device Pass.
+  - **Formal M5 closure (`M5-02`, `M5-03`, `M5-04` `DONE`)**: reconciled all 59 acceptance cases (`58/59` Pass, `1/59` `V03` explicit v1 User Waiver, `0` Fail) across `plans/records/M5-02.md`–`M5-04.md`, `plans/M5-release.md`, and `plans/README.md`; verified `pnpm peers check && pnpm verify` clean and pushed closure commit to `origin/main` per explicit user authorization.
 - Polish Reader & Personal Mode UX from local user testing (awaiting visual baseline confirmation before refreshing `visual-baselines/`):
   - **Hover preview auto-hide & clean header** (`reader/preview-ui.ts`): omit the `×` close button on desktop pointer-hover previews (retained for explicit keyboard/button triggers and narrow mobile sheets), and add `pointermove`, `mouseleave`, `blur`, `scroll`, and post-async-load `:hover` guards so hover previews never stick open after moving the cursor away.
   - **Custom Grove Category dropdown** (`reader/personal-ui.ts`, `reader/styles/personal.css`): replace the native OS `<select>` in Note Editor with a keyboard-accessible custom combobox/listbox (`role="combobox"` / `role="listbox"`, category tone dots, rotating chevron, active checkmark, light/dark shadows, `Arrow`/`Home`/`End`/`Esc` navigation).

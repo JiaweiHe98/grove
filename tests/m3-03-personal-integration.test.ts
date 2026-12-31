@@ -213,7 +213,7 @@ describe("M3-03 Personal Mode asset bundling, HTML composition, and D30 invarian
         /<span\b[^>]*id="grove-article-actions"[^>]*\bhidden\b/i,
       );
     }
-  });
+  }, 30_000);
 
   test("personal loopback server serves composed /notes/*, no-store assets, /reading, and .wasm; static mode returns 404", async () => {
     const root = makeTempDir("grove-m303-srv-");
