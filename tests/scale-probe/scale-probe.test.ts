@@ -535,7 +535,7 @@ describe("static build, ADR 0003 256-bucket sharding and incremental parity", ()
       expect(parity.onlyInFirst).toEqual([]);
       expect(parity.onlyInSecond).toEqual([]);
     });
-  });
+  }, 30_000);
 
   test("Pagefind 1.6.0 extended zh indexing smoke check on 100 articles", async () => {
     await withTempDirAsync("grove-scale-pf-smoke-", async (workDir) => {

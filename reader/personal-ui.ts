@@ -2371,7 +2371,7 @@ export function createPersonalUi(
     if (activeEntry) {
       const link = el(
         "a",
-        "grove-inline-link",
+        "grove-note-target-link",
         `${activeEntry.title}${activeEntry.categoryLabel ? ` · ${activeEntry.categoryLabel}` : ""}`,
       );
       const frag =
@@ -2383,13 +2383,12 @@ export function createPersonalUi(
       targetWrap.appendChild(link);
     } else if (retiredEntry) {
       // Never redirect to a replacement automatically (RT-12, D31).
-      const link = el(
-        "a",
-        "grove-inline-link",
-        `${retiredEntry.formerUrl} (Retired)`,
-      );
+      const link = el("a", "grove-note-target-link is-retired");
       link.href = retiredEntry.route;
       link.setAttribute("data-grove-intent", "ordinary");
+      const badge = el("span", "grove-retired-badge", "Retired");
+      const pathSpan = el("span", undefined, retiredEntry.formerUrl);
+      link.append(badge, pathSpan);
       targetWrap.appendChild(link);
     } else {
       targetWrap.appendChild(

@@ -154,29 +154,35 @@ const catalogJson = safeJsonForHtmlScript(
         <section aria-label="Categories">
           <h2 class="grove-section-heading">Categories</h2>
           <div class="grove-list-rows">
-            {home.categoryGuide.map((cat) => (
-              <div class="grove-list-row">
-                <span class="grove-list-row-title">
-                  {cat.categoryRoute ? (
-                    <a
-                      href={cat.categoryRoute}
-                      data-grove-intent="ordinary"
-                      style="color: var(--grove-accent-text);"
-                    >
-                      {cat.label}
-                    </a>
-                  ) : (
-                    <span>{cat.label}</span>
-                  )}
-                </span>
-                <span class="grove-list-row-meta">
-                  {cat.topics.length} {cat.topics.length === 1 ? "topic" : "topics"}
-                  {cat.topics[0]?.versions[0]?.readSeconds
-                    ? ` · ${formatReadMinutes(cat.topics[0].versions[0].readSeconds)}`
-                    : ""}
-                </span>
-              </div>
-            ))}
+            {home.categoryGuide.map((cat) =>
+              cat.categoryRoute ? (
+                <a
+                  href={cat.categoryRoute}
+                  class="grove-list-row"
+                  data-grove-intent="ordinary"
+                >
+                  <span class="grove-list-row-title">{cat.label}</span>
+                  <span class="grove-list-row-meta">
+                    {cat.topics.length}{" "}
+                    {cat.topics.length === 1 ? "topic" : "topics"}
+                    {cat.topics[0]?.versions[0]?.readSeconds
+                      ? ` · ${formatReadMinutes(cat.topics[0].versions[0].readSeconds)}`
+                      : ""}
+                  </span>
+                </a>
+              ) : (
+                <div class="grove-list-row">
+                  <span class="grove-list-row-title">{cat.label}</span>
+                  <span class="grove-list-row-meta">
+                    {cat.topics.length}{" "}
+                    {cat.topics.length === 1 ? "topic" : "topics"}
+                    {cat.topics[0]?.versions[0]?.readSeconds
+                      ? ` · ${formatReadMinutes(cat.topics[0].versions[0].readSeconds)}`
+                      : ""}
+                  </span>
+                </div>
+              ),
+            )}
           </div>
         </section>
       )}

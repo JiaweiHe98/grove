@@ -259,6 +259,9 @@ function syncFavoriteButton(
   btn.innerHTML = saved ? STAR_FILLED_ICON : STAR_EMPTY_ICON;
 }
 
+const FOCUS_ENTER_PATH = "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6";
+const FOCUS_EXIT_PATH = "M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6";
+
 function syncFocusButton(): void {
   const btn = document.getElementById("grove-focus-toggle");
   if (!btn) return;
@@ -270,6 +273,10 @@ function syncFocusButton(): void {
     "aria-label",
     isFocus ? "Exit focus mode" : "Enter focus mode",
   );
+  const pathEl = btn.querySelector("svg path");
+  if (pathEl) {
+    pathEl.setAttribute("d", isFocus ? FOCUS_EXIT_PATH : FOCUS_ENTER_PATH);
+  }
 }
 
 function syncTreeGroupVersions(
@@ -610,11 +617,11 @@ function renderListHydration(
         badge.className = "grove-retired-badge";
         badge.textContent = "Retired · Inactive";
         const noticeLink = document.createElement("a");
-        noticeLink.className = "grove-inline-link";
+        noticeLink.className = "grove-retired-link";
         noticeLink.href = item.notice.route;
         noticeLink.setAttribute("data-grove-intent", "ordinary");
         noticeLink.textContent = item.notice.formerUrl;
-        titleWrap.append(badge, document.createTextNode(" "), noticeLink);
+        titleWrap.append(badge, noticeLink);
         const removeBtn = document.createElement("button");
         removeBtn.type = "button";
         removeBtn.className = "grove-copy-btn";

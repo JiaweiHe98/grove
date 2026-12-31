@@ -35,27 +35,29 @@ const catalogJson = safeJsonForHtmlScript(listModel.catalogEntries);
     <section aria-label="Category distribution">
       <h2 class="grove-section-heading">Categories</h2>
       <div class="grove-list-rows">
-        {listModel.categoryStats.map((stat) => (
-          <div class="grove-list-row">
-            <span class="grove-list-row-title">
-              {stat.categoryRoute ? (
-                <a
-                  href={stat.categoryRoute}
-                  data-grove-intent="ordinary"
-                  style="color: var(--grove-accent-text);"
-                >
-                  {stat.label}
-                </a>
-              ) : (
-                <span>{stat.label}</span>
-              )}
-            </span>
-            <span class="grove-list-row-meta">
-              {stat.topicCount} {stat.topicCount === 1 ? "topic" : "topics"} ({stat.versionCount}{" "}
-              {stat.versionCount === 1 ? "version" : "versions"})
-            </span>
-          </div>
-        ))}
+        {listModel.categoryStats.map((stat) =>
+          stat.categoryRoute ? (
+            <a
+              href={stat.categoryRoute}
+              class="grove-list-row"
+              data-grove-intent="ordinary"
+            >
+              <span class="grove-list-row-title">{stat.label}</span>
+              <span class="grove-list-row-meta">
+                {stat.topicCount} {stat.topicCount === 1 ? "topic" : "topics"} ({stat.versionCount}{" "}
+                {stat.versionCount === 1 ? "version" : "versions"})
+              </span>
+            </a>
+          ) : (
+            <div class="grove-list-row">
+              <span class="grove-list-row-title">{stat.label}</span>
+              <span class="grove-list-row-meta">
+                {stat.topicCount} {stat.topicCount === 1 ? "topic" : "topics"} ({stat.versionCount}{" "}
+                {stat.versionCount === 1 ? "version" : "versions"})
+              </span>
+            </div>
+          ),
+        )}
       </div>
     </section>
   ) : (
