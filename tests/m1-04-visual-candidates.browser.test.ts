@@ -934,13 +934,13 @@ for (const spec of [
         }
       }
 
-      // 5. Long-title 320x640 Focus Mode + 200% zoom (720x450 @ DPR 2)
+      // 5. Long-title 320x640 narrow screen (Focus toggle hidden) + 200% zoom (720x450 @ DPR 2)
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`${longServer.baseUrl}a/kb-long-title/`, {
         waitUntil: "networkidle",
       });
       await applyTheme(page, "light");
-      await page.locator("#grove-focus-toggle").click();
+      expect(await page.locator("#grove-focus-toggle").isVisible()).toBe(false);
       await page.waitForTimeout(30);
       const relBox320 = await page
         .locator("#grove-inline-related")
@@ -950,14 +950,13 @@ for (const spec of [
       await captureShot(page, {
         browser: spec.name,
         file: `${spec.name}_long_title_320x640_focus_light.png`,
-        scenario: "Long title 320x640 Focus Mode",
+        scenario: "Long title 320x640 narrow view",
         route: "/a/kb-long-title/",
         viewport: "320x640",
         theme: "light",
-        notes: "Inline Related Topics stays reachable above the fold",
+        notes:
+          "Focus toggle hidden at <=760px; Inline Related Topics stays reachable above the fold",
       });
-      // Exit Focus Mode before zoom test
-      await page.locator("#grove-focus-toggle").click();
 
       const zoomCtx = await browser.newContext({
         viewport: { width: 720, height: 450 },

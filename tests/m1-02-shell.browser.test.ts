@@ -372,12 +372,12 @@ for (const spec of [
         "grove-sidebar-toggle",
       );
 
-      // Long title + 320px + Focus Mode keeps Related Topics visible on first screen.
+      // Long title at 320px hides redundant Focus toggle and keeps Related Topics visible on first screen.
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`${longServer.baseUrl}a/kb-long-title/`, {
         waitUntil: "networkidle",
       });
-      await page.locator("#grove-focus-toggle").click();
+      expect(await page.locator("#grove-focus-toggle").isVisible()).toBe(false);
       const relatedRect = await page
         .locator("#grove-inline-related")
         .boundingBox();

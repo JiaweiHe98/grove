@@ -1559,9 +1559,12 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
         await page.keyboard.press("Escape");
         await setTheme(page, "light");
 
-        // 320x640 header (8 icon buttons) + Focus Mode keeping Related Topics above fold.
+        // 320x640 header (7 icon buttons; Focus toggle hidden at <=760px) keeping Related Topics above fold.
         await page.setViewportSize({ width: 320, height: 640 });
         await page.waitForTimeout(100);
+        expect(await page.locator("#grove-focus-toggle").isVisible()).toBe(
+          false,
+        );
         await captureAndAudit(
           page,
           browserName,
@@ -1569,8 +1572,6 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           "320x640",
           "light",
         );
-        await page.click("#grove-focus-toggle");
-        await page.waitForTimeout(120);
         await pwExpect(page.locator("#grove-inline-related")).toBeVisible();
         const relBox = await page
           .locator("#grove-inline-related")
@@ -1586,7 +1587,6 @@ function runSuiteForBrowser(browserName: "chromium" | "webkit"): void {
           "dark",
         );
         await setTheme(page, "light");
-        await page.click("#grove-focus-toggle");
 
         // Breakpoint edges overflow check.
         for (const [w, h] of [

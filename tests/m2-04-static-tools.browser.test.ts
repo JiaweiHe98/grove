@@ -1651,11 +1651,11 @@ for (const spec of [
       ).not.toBe("body");
       await page.keyboard.press("Escape");
 
-      // 320x640 Focus Mode long title: Related Topics above fold, 7 header buttons fit >=44px.
+      // 320x640 long title: Focus toggle hidden at <=760px, Related Topics above fold, 6 header buttons fit >=44px.
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`${fullServer.baseUrl}a/kb-long-title/`);
       await page.waitForSelector("article.grove-article");
-      await page.locator("#grove-focus-toggle").click();
+      expect(await page.locator("#grove-focus-toggle").isVisible()).toBe(false);
       await page.waitForTimeout(40);
       const focusMetrics = await page.evaluate(() => {
         const rel = document
@@ -1682,7 +1682,7 @@ for (const spec of [
         };
       });
       expect(focusMetrics.relTop).toBeLessThan(640);
-      expect(focusMetrics.btnCount).toBe(7);
+      expect(focusMetrics.btnCount).toBe(6);
       expect(focusMetrics.minW).toBeGreaterThanOrEqual(44);
       expect(focusMetrics.minH).toBeGreaterThanOrEqual(44);
       expect(focusMetrics.maxRight).toBeLessThanOrEqual(320);

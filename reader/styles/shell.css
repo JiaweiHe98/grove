@@ -1799,7 +1799,8 @@ html.grove-focus-mode #grove-right-rail {
   }
 
   .grove-breadcrumb-link,
-  .grove-breadcrumb-sep {
+  .grove-breadcrumb-sep,
+  #grove-focus-toggle {
     display: none;
   }
 
