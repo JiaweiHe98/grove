@@ -35,3 +35,12 @@ export {
   type ExportStaticPackageResult,
   type PriorTargetState,
 } from "./export-package.js";
+
+export {
+  CURRENT_ARTICLE_FORMAT_VERSION,
+  CURRENT_KNOWLEDGE_SCHEMA_VERSION,
+  migrateKnowledgeLibrary,
+  type MigrateKnowledgeOptions,
+  type MigrateKnowledgeResult,
+  type MigrateKnowledgeVerification,
+} from "./migrate.js";

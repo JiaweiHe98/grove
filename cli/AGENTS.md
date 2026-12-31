@@ -6,7 +6,7 @@ Follow the [root guide](../AGENTS.md), [module boundaries](../docs/development/a
 
 - Export the programmatic CLI runner through [cli/index.ts](index.ts) and execute directly via `cli/bin.ts` on Node 24/26.
 - Allowed internal imports: `core/index.ts`, `content/index.ts`, `build/index.ts`, `personal/index.ts` (M3), and `reader/personal.ts` (M3).
-- Static `build`, `export`, and `check` paths (`cli/export-commands.ts`, `cli/check.ts`) must never import `personal/` modules or read personal repositories. Restricted `notes` subcommands (`queue`, `read`, `begin`, `commit`, `archive`, `resume`, `snapshot`) live in `notes-commands.ts` and are dynamically imported.
+- Static `build`, `export`, and `check` paths (`cli/export-commands.ts`, `cli/check.ts`) must never import `personal/` modules or read personal repositories. `migrate` (`cli/migrate-commands.ts`), `bind`/`start` (`cli/personal-commands.ts`), and restricted `notes` subcommands (`queue`, `read`, `begin`, `commit`, `archive`, `resume`, `snapshot` in `cli/notes-commands.ts`) are dynamically imported.
 - Emit safe error codes and actionable messages without raw bodies, private notes, or unintended path leakage.
 
 ## Verification

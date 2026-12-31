@@ -15,6 +15,7 @@ Follow the [root guide](../AGENTS.md), [module boundaries](../docs/development/a
 - `change-sequences.ts`: Device-local monotonic `change-sequences.json` tracker under `$GROVE_HOME/libraries/{libraryId}/` (never rewinding on restored bytes).
 - `export-approval.ts`: External `records/approvals/{scopeId}.json` verification and binding against exact scope, sequences, variant bindings, and delivered file digests.
 - `export-package.ts`: `exportStaticPackage` orchestrating `full`, `category`, and `selected` standalone exports with dependency reporting, leak blocking, candidate staging, and approval gating.
+- `migrate.ts`: `migrateKnowledgeLibrary` executing isolated-copy format verification, original `archive/sources/` byte-digest checks, and rollback-safe switching.
 - `astro/`: Static Astro 7 templates (`Shell.astro`, `TreeNodes.astro`, and routes `/`, `/a/{articleId}/`, `/c/{articleId}/`, `/favorites/`, `/recent/`, `/read-later/`, `/changelog/`, `/overview/`, `/404.html`).
 
 ## Verification

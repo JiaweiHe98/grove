@@ -6,9 +6,9 @@ The contributor toolchain and documentation are available. Setup grants no produ
 
 **Active tasks** — none.
 
-**Next task** — M4-03.
+**Next task** — M4-04.
 
-**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01..M3-04, M4-01, and M4-02 DONE (`tests/m4-02-atomic-and-parity.test.ts` 3/3, `tests/m4-02-delivery-switch.browser.test.ts` 2/2 across Chromium & WebKit, zero UI/CSS changes). M4-03 is READY under Phase M4 authorization.
+**Last verified state** — M0-01..M0-10, M1-01..M1-04, M2-01..M2-04, M3-01..M3-04, and M4-01..M4-03 DONE (`tests/m4-03-migrate-and-cli.test.ts` 3/3, `grove migrate` + all 7 CLI command families + `A -> B -> A` rebinding + independent restores, zero UI/CSS changes). M4-04 is READY under Phase M4 authorization.
 
 **Blockers and decisions** — M3 Personal Mode visual baseline updated and confirmed (`m3-personal-baseline-20261230-v2`); V03 real mobile software-keyboard verification remains Blocked (`BUG-001` in `plans/issues.md`; desktop Playwright emulation does not substitute) and is deferred to M5-02 by user decision. Deferred maintainability items (`DEBT-001` browser `waitForTimeout` cleanup, `DEBT-002` monolithic file split plan) are registered in `plans/technical-debt.md`. M2-04 visual baseline confirmed (`m2-static-tools-baseline-20261229-v1`). M2-03 visual baseline confirmed (`m2-search-baseline-20261229-v1`). M1 visual baseline confirmed (`m1-baseline-20261229-v1`). Selected mature `shiki@4.8.2` to respect pnpm `minimumReleaseAge`.
 

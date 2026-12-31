@@ -42,6 +42,7 @@ export async function runGroveCli(argv: readonly string[]): Promise<CliResult> {
           "  grove export --library <dir> --out <dir> --scope full|category|selected [--root <categoryPath>]... [--id <articleId>]... [--base <path>] [--grove-home <dir>] [--variant <articleId>=<revision>]... [--approve-candidate <sha256:...>] [--json]",
           "  grove check --library <dir> [--scope published|proposed|draft] [--json]",
           "  grove bind --library <dir> [--personal <dir>] [--port <port>] [--grove-home <dir>] [--json]",
+          "  grove migrate --library <dir> [--personal <dir>] [--target-version <int>] [--dry-run] [--json]",
           "  grove start --library <dir> [--personal <dir>] [--port <port>] [--grove-home <dir>] [--no-watch] [--json]",
           "  grove notes <queue|read|begin|commit|archive|resume|snapshot> [options]",
         ].join("\n") + "\n",
@@ -53,6 +54,10 @@ export async function runGroveCli(argv: readonly string[]): Promise<CliResult> {
   }
   if (cmd === "check") {
     return runCheckCommand(argv.slice(1));
+  }
+  if (cmd === "migrate") {
+    const { runMigrateCommand } = await import("./migrate-commands.js");
+    return runMigrateCommand(argv.slice(1));
   }
   if (cmd === "bind") {
     const { runBindCommand } = await import("./personal-commands.js");
@@ -70,7 +75,7 @@ export async function runGroveCli(argv: readonly string[]): Promise<CliResult> {
     return {
       exitCode: 2,
       stdout: "",
-      stderr: `Unsupported command '${cmd}'. Supported commands: build, export, check, bind, start, notes.\n`,
+      stderr: `Unsupported command '${cmd}'. Supported commands: build, export, check, bind, migrate, start, notes.\n`,
     };
   }
 
