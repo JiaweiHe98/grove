@@ -9,9 +9,15 @@
 #    If you built directly into ./dist on the host, override GROVE_SITE_DIR:
 #      GROVE_SITE_DIR=./dist docker compose up -d static
 #
+# 3. Optional Personal Mode over loopback, LAN, or Tailscale/VPN (`personal` profile):
+#      GROVE_LIBRARY_DIR=/path/to/library GROVE_PERSONAL_DIR=/path/to/personal \
+#        docker compose --profile personal up -d personal
+#    Default GROVE_PERSONAL_BIND_HOST is 127.0.0.1; set it to a LAN/Tailscale IP
+#    (never public 0.0.0.0 without an authenticating proxy) and tighten
+#    GROVE_ALLOWED_CIDRS (e.g. 100.64.0.0/10 for Tailscale-only access).
+#
 # Note: Mount the *parent* output directory at /output for `cli` so Grove can
 # atomically stage and swap /output/site on the same filesystem.
-# Personal Mode (`grove start`) is loopback-only (127.0.0.1) and is not served here.
 
 services:
   static:
@@ -48,3 +54,36 @@ services:
       - /output/site
       - --base
       - "${GROVE_BASE_PATH:-/}"
+
+  personal:
+    profiles:
+      - personal
+    build:
+      context: .
+      target: cli
+    user: "${GROVE_UID:-1000}:${GROVE_GID:-1000}"
+    working_dir: /grove-home
+    ports:
+      - "${GROVE_PERSONAL_BIND_HOST:-127.0.0.1}:${GROVE_PERSONAL_PORT:-4321}:4321"
+    volumes:
+      - "${GROVE_LIBRARY_DIR:?Set GROVE_LIBRARY_DIR to a knowledge library directory}:/library:ro"
+      - "${GROVE_PERSONAL_DIR:?Set GROVE_PERSONAL_DIR to a personal annotations directory}:/personal"
+      - "${GROVE_HOME_DIR:-./.grove-home}:/grove-home"
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - start
+      - --library
+      - /library
+      - --personal
+      - /personal
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "4321"
+      - --grove-home
+      - /grove-home
+      - --allowed-cidr
+      - "${GROVE_ALLOWED_CIDRS:-100.64.0.0/10,172.16.0.0/12,192.168.0.0/16,10.0.0.0/8}"
+      - --allowed-origin
+      - "${GROVE_ALLOWED_ORIGINS:-}"

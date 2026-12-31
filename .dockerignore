@@ -41,6 +41,7 @@ coverage/
 visual-runs/
 visual-baselines/
 .grove-build-*
+.grove-home/
 
 # Documentation, plans, prototypes, skills, and synthetic test suites (not needed at runtime)
 docs/

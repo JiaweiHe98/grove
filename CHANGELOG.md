@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add configurable Personal Mode network controls (`personal/network-policy.ts`, `personal/server.ts`, `cli/personal-commands.ts`): keep `127.0.0.1` as the default listen host while supporting opt-in `--host`, `--allowed-cidr` (TCP peer IP allowlist via `node:net` `BlockList`, defaulting to private LAN/Tailscale/VPN ranges when non-loopback and blocking public internet IPs), and `--allowed-origin` for LAN, Tailscale/VPN, and Docker `personal` profile deployments without weakening Host/Origin/`Sec-Fetch-Site`/Cookie/CSRF/Binding checks.
 - Add Static Mode Docker deployment support (`.dockerignore`, multi-stage `Dockerfile` with `cli` and rootless `static-runtime` targets, `docker/nginx.conf` with Pagefind MIME types and security/caching headers, and `compose.yaml`) and document static hosting, containerized CLI builds, `--base` sub-path proxying, and the Personal Mode `127.0.0.1` loopback security boundary in `README.md`.
 - Update root `README.md` to reflect completed Grove Engine v1.0.0 (M0–M5) delivery status, Static and Personal reading modes, all seven CLI command families, repository module structure, and verification/CI commands.
 

@@ -7,8 +7,8 @@ Follow the [root guide](../AGENTS.md), [module boundaries](../docs/development/a
 - Export the local personal service, binding validation, lock manager, and domain services through [personal/index.ts](index.ts).
 - Allowed imports: `../core/index.js`, Node built-ins, `fastify`, and `zod`.
 - Forbidden imports: `content/`, `build/`, `search/`, `reader/`, and `cli/`.
-- Listen strictly on loopback `127.0.0.1` at a fixed configurable port (`1024..65535`). Fail with `PORT_IN_USE` on conflict rather than drifting ports.
-- Enforce Host, Origin, `Sec-Fetch-Site`, `HttpOnly; SameSite=Strict` session cookie, `X-Grove-CSRF`, `X-Grove-Binding`, and `:libraryId` checks on every protected request. Revoke prior session credentials on every rebind, including A-to-B-to-A switches.
+- Default to loopback `127.0.0.1` at a fixed configurable port (`1024..65535`). Fail with `PORT_IN_USE` on conflict rather than drifting ports. Non-loopback bindings (`--host`) are explicit opt-in for LAN, Tailscale/VPN, or local Docker use and enforce TCP peer CIDR allowlists (`--allowed-cidr`, defaulting to loopback + private/VPN ranges without allowing public internet peers) plus allowed origins (`--allowed-origin`).
+- Enforce TCP peer CIDR, Host, Origin, `Sec-Fetch-Site`, `HttpOnly; SameSite=Strict` session cookie, `X-Grove-CSRF`, `X-Grove-Binding`, and `:libraryId` checks on every protected request. Revoke prior session credentials on every rebind, including A-to-B-to-A switches.
 - Keep all writes durable via same-directory temporary file, `fsync`, atomic rename, and cross-process lockfiles under `$GROVE_HOME/locks/`.
 
 ## Failure modes and privacy

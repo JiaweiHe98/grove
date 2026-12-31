@@ -183,6 +183,22 @@ export {
 } from "./schemas.js";
 
 export {
+  DEFAULT_LISTEN_HOST,
+  DEFAULT_PRIVATE_AND_VPN_CIDRS,
+  LOOPBACK_CIDRS,
+  createPersonalNetworkPolicy,
+  isLoopbackHost,
+  normalizeListenHost,
+  normalizePeerIp,
+  parseAllowedOrigin,
+  parseCidr,
+  type ParsedCidr,
+  type ParsedOrigin,
+  type PersonalNetworkPolicy,
+  type PersonalNetworkPolicyOptions,
+} from "./network-policy.js";
+
+export {
   createPersonalServer,
   sanitizePublicMessage,
   type PersonalServer,

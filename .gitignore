@@ -40,4 +40,5 @@
 /visual-runs/
 /build/astro/.astro/
 .grove-build-*
+/.grove-home/
 

@@ -43,7 +43,7 @@ export async function runGroveCli(argv: readonly string[]): Promise<CliResult> {
           "  grove check --library <dir> [--scope published|proposed|draft] [--json]",
           "  grove bind --library <dir> [--personal <dir>] [--port <port>] [--grove-home <dir>] [--json]",
           "  grove migrate --library <dir> [--personal <dir>] [--target-version <int>] [--dry-run] [--json]",
-          "  grove start --library <dir> [--personal <dir>] [--port <port>] [--grove-home <dir>] [--no-watch] [--json]",
+          "  grove start --library <dir> [--personal <dir>] [--host <ip>] [--port <port>] [--allowed-cidr <cidr>]... [--allowed-origin <origin>]... [--grove-home <dir>] [--no-watch] [--json]",
           "  grove notes <queue|read|begin|commit|archive|resume|snapshot> [options]",
         ].join("\n") + "\n",
       stderr: "",

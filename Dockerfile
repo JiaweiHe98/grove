@@ -3,20 +3,18 @@
 # Grove Engine Docker image (multi-stage)
 #
 # Targets:
-# - cli:            Runs `grove check`, `grove build`, and `grove export` against
-#                   read-only mounted libraries without baking library data into the image.
+# - cli:            Runs `grove check`, `grove build`, `grove export`, and
+#                   optional CIDR-restricted `grove start` (Personal Mode)
+#                   against mounted libraries without baking data into the image.
 # - static-runtime: Minimal, rootless nginx server for static Grove builds and
 #                   human-approved exports (zero backend, zero Node.js, zero private data).
-#
-# Personal Mode (`grove start`) is intentionally NOT exposed by this image.
-# It binds strictly to 127.0.0.1 loopback and should run locally via Node.js.
 
 ARG NODE_IMAGE=node:24-slim
 ARG PNPM_VERSION=11.25.0
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:alpine
 
 # ---------------------------------------------------------------------------
-# Stage 1: Controlled Grove CLI runner (`grove check`, `grove build`, `grove export`)
+# Stage 1: Controlled Grove CLI runner (`check`, `build`, `export`, `start`)
 # ---------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS cli
 
@@ -45,12 +43,12 @@ COPY personal/ ./personal/
 COPY cli/ ./cli/
 
 # Ensure Astro/Rolldown scratch directories, default GROVE_HOME, and default
-# /output working directory are writable for non-root and custom `--user` runs.
+# /output & /grove-home directories are writable for non-root and `--user` runs.
 # Using WORKDIR /output keeps Astro's `.astro/.prerender` directory on the same
 # mounted filesystem as `--out /output/site`, avoiding cross-device EXDEV errors.
-RUN mkdir -p /app/.astro /app/build/astro/.astro /tmp/grove-home /output \
-    && chown -R node:node /app/.astro /app/build/astro/.astro /tmp/grove-home /output \
-    && chmod 1777 /app/.astro /app/build/astro/.astro /tmp/grove-home /output
+RUN mkdir -p /app/.astro /app/build/astro/.astro /tmp/grove-home /output /grove-home \
+    && chown -R node:node /app/.astro /app/build/astro/.astro /tmp/grove-home /output /grove-home \
+    && chmod 1777 /app/.astro /app/build/astro/.astro /tmp/grove-home /output /grove-home
 
 WORKDIR /output
 USER node

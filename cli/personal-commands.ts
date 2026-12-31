@@ -27,8 +27,10 @@ export interface StartedGroveService {
   readonly binding: DeviceBindingRecord;
   readonly buildResult: BuildStaticSiteResult;
   readonly url: string;
-  readonly host: "127.0.0.1";
+  readonly host: string;
   readonly port: number;
+  readonly allowedCidrs: readonly string[];
+  readonly allowedOrigins: readonly string[];
   readonly server: PersonalServer;
   triggerRebuild(): Promise<void>;
   close(): Promise<void>;
@@ -43,6 +45,9 @@ interface ParsedPersonalFlags {
   libraryDir: string;
   personalDir: string | undefined;
   port: number | undefined;
+  host: string | undefined;
+  allowedCidrs: string[];
+  allowedOrigins: string[];
   groveHome: string | undefined;
   json: boolean;
   noWatch: boolean;
@@ -64,13 +69,23 @@ function readFlagValue(
   return next;
 }
 
+function splitCommaList(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+}
+
 function parsePersonalFlags(
   argv: readonly string[],
-  allowNoWatch: boolean,
+  allowStartNetworkFlags: boolean,
 ): ParsedPersonalFlags {
   let libraryDir = "";
   let personalDir: string | undefined;
   let port: number | undefined;
+  let host: string | undefined;
+  const allowedCidrs: string[] = [];
+  const allowedOrigins: string[] = [];
   let groveHome: string | undefined;
   let json = false;
   let noWatch = false;
@@ -95,12 +110,21 @@ function parsePersonalFlags(
       }
       port = parsed;
       i++;
+    } else if (allowStartNetworkFlags && arg === "--host") {
+      host = readFlagValue(argv, i, arg);
+      i++;
+    } else if (allowStartNetworkFlags && arg === "--allowed-cidr") {
+      allowedCidrs.push(...splitCommaList(readFlagValue(argv, i, arg)));
+      i++;
+    } else if (allowStartNetworkFlags && arg === "--allowed-origin") {
+      allowedOrigins.push(...splitCommaList(readFlagValue(argv, i, arg)));
+      i++;
     } else if (arg === "--grove-home") {
       groveHome = readFlagValue(argv, i, arg);
       i++;
     } else if (arg === "--json") {
       json = true;
-    } else if (allowNoWatch && arg === "--no-watch") {
+    } else if (allowStartNetworkFlags && arg === "--no-watch") {
       noWatch = true;
     } else {
       throw new GroveError(
@@ -118,7 +142,17 @@ function parsePersonalFlags(
     );
   }
 
-  return { libraryDir, personalDir, port, groveHome, json, noWatch };
+  return {
+    libraryDir,
+    personalDir,
+    port,
+    host,
+    allowedCidrs,
+    allowedOrigins,
+    groveHome,
+    json,
+    noWatch,
+  };
 }
 
 function formatCliError(err: unknown, json: boolean): CliResult {
@@ -199,6 +233,9 @@ export async function startGroveService(flags: {
   readonly libraryDir: string;
   readonly personalDir?: string;
   readonly port?: number;
+  readonly host?: string;
+  readonly allowedCidrs?: readonly string[];
+  readonly allowedOrigins?: readonly string[];
   readonly groveHome?: string;
   readonly noWatch?: boolean;
 }): Promise<StartedGroveService> {
@@ -228,6 +265,13 @@ export async function startGroveService(flags: {
     scopeId: buildResult.scopeId,
     groveHome,
     staticDir: previewDir,
+    ...(flags.host !== undefined ? { host: flags.host } : {}),
+    ...(flags.allowedCidrs !== undefined && flags.allowedCidrs.length > 0
+      ? { allowedCidrs: flags.allowedCidrs }
+      : {}),
+    ...(flags.allowedOrigins !== undefined && flags.allowedOrigins.length > 0
+      ? { allowedOrigins: flags.allowedOrigins }
+      : {}),
     ...(personalAssets !== undefined ? { personalAssets } : {}),
   });
 
@@ -315,6 +359,8 @@ export async function startGroveService(flags: {
     url: listened.url,
     host: listened.host,
     port: listened.port,
+    allowedCidrs: server.networkPolicy.allowedCidrs,
+    allowedOrigins: server.networkPolicy.allowedOrigins,
     server,
     triggerRebuild: runRebuild,
     close,
@@ -342,6 +388,13 @@ export async function runStartCommand(
         ? { personalDir: flags.personalDir }
         : {}),
       port: flags.port ?? DEFAULT_PORT,
+      ...(flags.host !== undefined ? { host: flags.host } : {}),
+      ...(flags.allowedCidrs.length > 0
+        ? { allowedCidrs: flags.allowedCidrs }
+        : {}),
+      ...(flags.allowedOrigins.length > 0
+        ? { allowedOrigins: flags.allowedOrigins }
+        : {}),
       ...(flags.groveHome !== undefined ? { groveHome: flags.groveHome } : {}),
       noWatch: flags.noWatch,
     });
@@ -377,7 +430,10 @@ export async function runStartCommand(
       libraryId: handle.binding.libraryId,
       mode: handle.binding.mode,
       url: handle.url,
+      host: handle.host,
       port: handle.port,
+      allowedCidrs: handle.allowedCidrs,
+      allowedOrigins: handle.allowedOrigins,
       buildId: handle.buildResult.buildId,
       scopeId: handle.buildResult.scopeId,
       watching: !flags.noWatch,

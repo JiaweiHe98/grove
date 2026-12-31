@@ -22,6 +22,10 @@ import {
   type PersonalReaderAssets,
 } from "./html-compose.js";
 import { isSubPathOrSame, resolveGroveHome } from "./home.js";
+import {
+  createPersonalNetworkPolicy,
+  type PersonalNetworkPolicy,
+} from "./network-policy.js";
 import { NotesService } from "./notes-service.js";
 import { ReadingService } from "./reading-service.js";
 import {
@@ -38,7 +42,6 @@ import {
 import { SseHub } from "./sse.js";
 
 const SESSION_COOKIE_NAME = "grove_session";
-const LOOPBACK_HOST = "127.0.0.1";
 
 const MIME_TYPES: Readonly<Record<string, string>> = {
   ".html": "text/html; charset=utf-8",
@@ -72,6 +75,9 @@ export interface PersonalServerOptions {
   readonly groveHome?: string;
   readonly staticDir?: string;
   readonly personalAssets?: PersonalReaderAssets;
+  readonly host?: string;
+  readonly allowedCidrs?: readonly string[];
+  readonly allowedOrigins?: readonly string[];
   readonly hooks?: AtomicWriteHooks;
   readonly now?: () => number;
   readonly generateId?: () => string;
@@ -95,9 +101,10 @@ export interface RebindMeta {
 export interface PersonalServer {
   readonly app: FastifyInstance;
   readonly sseHub: SseHub;
+  readonly networkPolicy: PersonalNetworkPolicy;
   listen(): Promise<{
     readonly url: string;
-    readonly host: "127.0.0.1";
+    readonly host: string;
     readonly port: number;
   }>;
   close(): Promise<void>;
@@ -402,10 +409,32 @@ export function createPersonalServer(
     generateId: options.generateId,
   });
 
+  const networkPolicy = createPersonalNetworkPolicy({
+    ...(options.host !== undefined ? { host: options.host } : {}),
+    ...(options.allowedCidrs !== undefined
+      ? { allowedCidrs: options.allowedCidrs }
+      : {}),
+    ...(options.allowedOrigins !== undefined
+      ? { allowedOrigins: options.allowedOrigins }
+      : {}),
+  });
+
   const sseHub = new SseHub();
   const app = Fastify({
     logger: false,
     bodyLimit: 1024 * 1024,
+  });
+
+  app.addHook("onRequest", async (req, reply) => {
+    if (!networkPolicy.isPeerAllowed(req.socket.remoteAddress)) {
+      reply.header("Cache-Control", "no-store");
+      return reply.code(403).send({
+        error: {
+          code: GROVE_ERROR_CODES.UNAUTHORIZED_ORIGIN,
+          message: "Client IP address is outside the allowed CIDR ranges",
+        },
+      });
+    }
   });
 
   app.addHook("onSend", async (_req, reply, payload) => {
@@ -438,25 +467,15 @@ export function createPersonalServer(
     );
   }
 
-  function expectedHosts(): ReadonlySet<string> {
-    const port = activeBinding.port;
-    return new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
-  }
-
-  function expectedOrigins(): ReadonlySet<string> {
-    const port = activeBinding.port;
-    return new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
-  }
-
   function assertHostAndOrigin(
     req: FastifyRequest,
     requireOrigin: boolean,
   ): void {
     const host = readSingleHeader(req.headers, "host");
-    if (!host || !expectedHosts().has(host.toLowerCase())) {
+    if (!networkPolicy.isHostAllowed(host, activeBinding.port)) {
       throw new GroveError(
         GROVE_ERROR_CODES.UNAUTHORIZED_ORIGIN,
-        "Request Host header does not match bound loopback host and port",
+        "Request Host header does not match allowed host and port",
         { field: "host" },
       );
     }
@@ -475,16 +494,16 @@ export function createPersonalServer(
 
     const origin = readSingleHeader(req.headers, "origin");
     if (requireOrigin) {
-      if (!origin || !expectedOrigins().has(origin.toLowerCase())) {
+      if (!networkPolicy.isOriginAllowed(origin, activeBinding.port)) {
         throw new GroveError(
           GROVE_ERROR_CODES.UNAUTHORIZED_ORIGIN,
-          "Matching loopback Origin header is required for write requests",
+          "Matching allowed Origin header is required for write requests",
           { field: "origin" },
         );
       }
     } else if (
       origin !== undefined &&
-      !expectedOrigins().has(origin.toLowerCase())
+      !networkPolicy.isOriginAllowed(origin, activeBinding.port)
     ) {
       throw new GroveError(
         GROVE_ERROR_CODES.UNAUTHORIZED_ORIGIN,
@@ -1176,9 +1195,13 @@ export function createPersonalServer(
   return {
     app,
     sseHub,
+    networkPolicy,
     async listen() {
       try {
-        await app.listen({ host: LOOPBACK_HOST, port: activeBinding.port });
+        await app.listen({
+          host: networkPolicy.listenHost,
+          port: activeBinding.port,
+        });
       } catch (err) {
         if (
           err &&
@@ -1188,18 +1211,18 @@ export function createPersonalServer(
         ) {
           throw new GroveError(
             GROVE_ERROR_CODES.PORT_IN_USE,
-            `Loopback port ${activeBinding.port} is already in use`,
+            `Port ${activeBinding.port} on ${networkPolicy.listenHost} is already in use`,
             { field: "port" },
           );
         }
         throw new GroveError(
           GROVE_ERROR_CODES.PERSISTENCE_ERROR,
-          "Failed to start loopback personal service",
+          "Failed to start personal service",
         );
       }
       return {
-        url: `http://${LOOPBACK_HOST}:${activeBinding.port}`,
-        host: LOOPBACK_HOST,
+        url: networkPolicy.formatListenUrl(activeBinding.port),
+        host: networkPolicy.listenHost,
         port: activeBinding.port,
       };
     },

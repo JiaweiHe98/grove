@@ -9,7 +9,7 @@ For an interactive style reference, open [prototypes/index.html](prototypes/inde
 ## Reading modes
 
 - **Static mode** produces a zero-backend, self-contained reading site with unified multilingual Pagefind search, offline KaTeX math, Shiki code highlighting, Mermaid diagrams, browser-local reading progress and preferences, and partial export approval (`full`, `category`, `selected`) guarded by output hygiene checks that block private-data leaks.
-- **Personal mode** runs a fixed-port `127.0.0.1` loopback service enforcing Host, Origin, `Sec-Fetch-Site`, HttpOnly Cookie, CSRF, and binding checks. It persists private annotations, highlights, favorites, and reading state, pushes SSE lifecycle notifications, and enforces the `Agent Keep Out` isolation boundary. Annotation processing starts in the IDE at the user's request.
+- **Personal mode** runs a fixed-port reading and annotation service (defaulting to `127.0.0.1` loopback, with explicit `--host`, `--allowed-cidr`, and `--allowed-origin` opt-in for Docker, LAN, and Tailscale/VPN) enforcing TCP peer CIDR, Host, Origin, `Sec-Fetch-Site`, HttpOnly Cookie, CSRF, and binding checks. It persists private annotations, highlights, favorites, and reading state, pushes SSE lifecycle notifications, and enforces the `Agent Keep Out` isolation boundary. Annotation processing starts in the IDE at the user's request.
 
 ## CLI overview
 
@@ -21,7 +21,7 @@ The `grove` CLI is exposed via `"bin": { "grove": "./cli/bin.ts" }` in [package.
 | `grove build` | Build a self-contained static reading site (`--scope full\|category\|selected`) |
 | `grove export` | Build and approve standalone `full`, `category`, or `selected` exports with dependency enumeration, sharing variants, and leak checks |
 | `grove bind` | Validate library and optional personal roots and write fixed-port device bindings under `$GROVE_HOME` |
-| `grove start` | Start the fixed-port `127.0.0.1` loopback reading and Personal Mode service with SSE notifications |
+| `grove start` | Start the fixed-port reading and Personal Mode service (default `127.0.0.1`, optional `--host`, `--allowed-cidr`, `--allowed-origin`) with SSE notifications |
 | `grove migrate` | Validate and apply schema migrations on isolated copies with rollback protection (`--dry-run`, `--target-version`) |
 | `grove notes <subcommand>` | Run restricted program-only annotation workflows (`queue`, `read`, `begin`, `commit`, `archive`, `resume`, `snapshot`) respecting `Agent Keep Out` |
 
@@ -98,7 +98,7 @@ Run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, or `pnpm test` individua
 
 ## Docker deployment
 
-Docker support targets **Static Mode** (zero backend, zero private data) and controlled containerized execution of the Grove CLI (`grove check`, `grove build`, `grove export`). The multi-stage `Dockerfile` defines two targets—`cli` (Node.js + locked `pnpm@11.25.0` production dependencies) and `static-runtime` (default target, rootless `nginxinc/nginx-unprivileged:alpine` with `docker/nginx.conf`). The `.dockerignore` file mirrors `.gitignore` to keep `.git`, `node_modules`, `visual-baselines`, local artifacts, and any private library or personal directories out of the build context.
+Docker support covers **Static Mode** (zero backend, zero private data), controlled CLI runs (`grove check`, `grove build`, `grove export`), and optional CIDR-restricted **Personal Mode** (`grove start`) for local Docker, LAN, or Tailscale/VPN deployments. The multi-stage `Dockerfile` defines two targets—`cli` (Node.js + locked `pnpm@11.25.0` production dependencies) and `static-runtime` (default target, rootless `nginxinc/nginx-unprivileged:alpine` with `docker/nginx.conf`). The `.dockerignore` file mirrors `.gitignore` to keep `.git`, `node_modules`, `visual-baselines`, local artifacts, and any private library or personal directories out of the build context.
 
 ### 1. Serve a pre-built or approved static package (recommended)
 
@@ -150,10 +150,36 @@ On Linux hosts whose user UID/GID differs from `1000:1000`, pass `GROVE_UID="$(i
 - When serving a `--base /kb` output directly from `static-runtime`, mount the built directory at `/usr/share/nginx/html/kb:ro` (or configure your upstream reverse proxy to strip the `/kb` prefix before forwarding to the container). Keep custom error pages aligned with `<basePath>/404.html` and preserve `Cache-Control` and `Content-Type` headers in any upstream proxy.
 - Static Mode is completely offline-capable (bundled KaTeX, Shiki, Mermaid, and Pagefind); avoid injecting restrictive proxy CSP rules that block local WASM execution or inline styles required by rendered math and diagrams.
 
-### Personal Mode security boundary
+### 3. Personal Mode in Docker, LAN, or Tailscale / VPN
 
-- **Personal Mode (`grove start`) is loopback-only (`127.0.0.1`)** and enforces Host, Origin, `Sec-Fetch-Site`, `HttpOnly; SameSite=Strict` cookie, CSRF, and binding checks. Never modify it to bind `0.0.0.0` or expose it on a LAN or public network.
-- Run Personal Mode **directly on the host with Node.js** (`grove bind` and `grove start`) rather than behind Docker port forwarding. On Linux hosts where running the `cli` image locally is strictly required, `--network=host` is the only way to keep `127.0.0.1` loopback semantics intact without weakening `personal/server.ts`, and it is not supported on macOS/Windows Docker Desktop VMs; native host Node.js remains the recommended setup.
+`grove start` defaults to `127.0.0.1` loopback. For local Docker, private LAN, or Tailscale/VPN access, pass `--host`, repeatable (or comma-separated) `--allowed-cidr`, and optional `--allowed-origin`:
+
+- **CIDR allowlist (`--allowed-cidr`)**: Enforced on the direct TCP socket peer IP (ignoring spoofable `X-Forwarded-For` headers). Loopback (`127.0.0.0/8`, `::1/128`) is always permitted. When `--host` is non-loopback and `--allowed-cidr` is omitted, Grove defaults to private/VPN ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10`, `fc00::/7`, `fe80::/10`) and blocks public internet peers. Passing `--allowed-cidr 100.64.0.0/10` restricts access strictly to Tailscale + loopback.
+- **Host & Origin checks (`--allowed-origin`)**: DNS-rebinding, `Sec-Fetch-Site`, `HttpOnly; SameSite=Strict` cookie, CSRF, and binding checks remain active. Numeric IP literals inside the allowed CIDRs work at the bound port; custom hostnames (such as Tailscale MagicDNS `https://grove.tailnet.ts.net`) must be listed via `--allowed-origin`.
+- **No built-in login**: Personal Mode has no user login screen; never expose it to the public internet without an authenticating reverse proxy.
+
+```sh
+# Local Docker (binds host 127.0.0.1:4321 by default)
+GROVE_LIBRARY_DIR=/path/to/library \
+GROVE_PERSONAL_DIR=/path/to/personal \
+GROVE_UID="$(id -u)" GROVE_GID="$(id -g)" \
+docker compose --profile personal up -d personal
+
+# Tailscale-only Personal Mode in Docker (bind host Tailscale IP + restrict CIDR)
+GROVE_LIBRARY_DIR=/path/to/library \
+GROVE_PERSONAL_DIR=/path/to/personal \
+GROVE_PERSONAL_BIND_HOST=100.64.0.12 \
+GROVE_ALLOWED_CIDRS=100.64.0.0/10 \
+GROVE_ALLOWED_ORIGINS=https://grove.tailnet.ts.net \
+GROVE_UID="$(id -u)" GROVE_GID="$(id -g)" \
+docker compose --profile personal up -d personal
+
+# Or natively via Node.js on a Tailscale/LAN host
+grove start --library ./library --personal ./personal \
+  --host 0.0.0.0 --port 4321 \
+  --allowed-cidr 100.64.0.0/10 \
+  --allowed-origin https://grove.tailnet.ts.net
+```
 
 ## Agent entry points
 
