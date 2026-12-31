@@ -171,6 +171,98 @@ export function parseImageDimensions(
     if (width > 0 && height > 0) return { width, height };
   }
 
+  // GIF87a / GIF89a logical screen descriptor at offsets 6..10.
+  if (
+    lower.endsWith(".gif") &&
+    bytes.length >= 10 &&
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38 &&
+    (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+    bytes[5] === 0x61
+  ) {
+    const width = bytes.readUInt16LE(6);
+    const height = bytes.readUInt16LE(8);
+    if (width > 0 && height > 0) return { width, height };
+  }
+
+  // JPEG SOF0/SOF1/SOF2/... markers.
+  if (
+    (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) &&
+    bytes.length >= 4 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8
+  ) {
+    let offset = 2;
+    while (offset + 1 < bytes.length) {
+      while (offset < bytes.length && bytes[offset] !== 0xff) offset++;
+      while (offset < bytes.length && bytes[offset] === 0xff) offset++;
+      if (offset >= bytes.length) break;
+      const marker = bytes[offset]!;
+      offset++;
+      // EOI or SOS: stop scanning.
+      if (marker === 0xd9 || marker === 0xda) break;
+      // Standalone markers with no length payload.
+      if (
+        marker === 0x00 ||
+        marker === 0x01 ||
+        (marker >= 0xd0 && marker <= 0xd8)
+      ) {
+        continue;
+      }
+      if (offset + 2 > bytes.length) break;
+      const segLen = bytes.readUInt16BE(offset);
+      if (segLen < 2 || offset + segLen > bytes.length) break;
+      const isSof =
+        (marker >= 0xc0 && marker <= 0xc3) ||
+        (marker >= 0xc5 && marker <= 0xc7) ||
+        (marker >= 0xc9 && marker <= 0xcb) ||
+        (marker >= 0xcd && marker <= 0xcf);
+      if (isSof && segLen >= 7 && offset + 7 <= bytes.length) {
+        const height = bytes.readUInt16BE(offset + 3);
+        const width = bytes.readUInt16BE(offset + 5);
+        if (width > 0 && height > 0) return { width, height };
+        break;
+      }
+      offset += segLen;
+    }
+  }
+
+  // WebP RIFF container (VP8 lossy, VP8L lossless, VP8X extended).
+  if (
+    lower.endsWith(".webp") &&
+    bytes.length >= 16 &&
+    bytes.toString("ascii", 0, 4) === "RIFF" &&
+    bytes.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    const chunkType = bytes.toString("ascii", 12, 16);
+    if (
+      chunkType === "VP8 " &&
+      bytes.length >= 30 &&
+      bytes[23] === 0x9d &&
+      bytes[24] === 0x01 &&
+      bytes[25] === 0x2a
+    ) {
+      const width = bytes.readUInt16LE(26) & 0x3fff;
+      const height = bytes.readUInt16LE(28) & 0x3fff;
+      if (width > 0 && height > 0) return { width, height };
+    } else if (
+      chunkType === "VP8L" &&
+      bytes.length >= 25 &&
+      bytes[20] === 0x2f
+    ) {
+      const bits = bytes.readUInt32LE(21);
+      const width = (bits & 0x3fff) + 1;
+      const height = ((bits >> 14) & 0x3fff) + 1;
+      if (width > 0 && height > 0) return { width, height };
+    } else if (chunkType === "VP8X" && bytes.length >= 30) {
+      const width = 1 + (bytes[24]! | (bytes[25]! << 8) | (bytes[26]! << 16));
+      const height = 1 + (bytes[27]! | (bytes[28]! << 8) | (bytes[29]! << 16));
+      if (width > 0 && height > 0) return { width, height };
+    }
+  }
+
   return {};
 }
 
@@ -186,7 +278,12 @@ export function splitFrontmatter(
       { field: "frontmatter" },
     );
   }
-  const endIdx = normalized.indexOf("\n---\n", 4);
+  let endIdx = normalized.indexOf("\n---\n", 4);
+  let bodyStart = endIdx + 5;
+  if (endIdx === -1 && normalized.endsWith("\n---")) {
+    endIdx = normalized.length - 4;
+    bodyStart = normalized.length;
+  }
   if (endIdx === -1) {
     throw new GroveError(
       GROVE_ERROR_CODES.INVALID_FRONTMATTER,
@@ -195,7 +292,7 @@ export function splitFrontmatter(
     );
   }
   const yamlText = normalized.slice(4, endIdx);
-  const body = normalized.slice(endIdx + 5);
+  const body = normalized.slice(bodyStart);
   let data: unknown;
   try {
     data = parseYaml(yamlText);
@@ -213,24 +310,46 @@ function collectFilesRecursive(
   realRoot: string,
   dirPath: string,
   results: string[],
+  visitedRealDirs: Set<string> = new Set(),
 ): void {
   if (!existsSync(dirPath)) return;
-  const entries = readdirSync(dirPath, { withFileTypes: true }).sort((a, b) =>
-    a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+  const realDir = assertContainedRealPath(
+    realRoot,
+    dirPath,
+    toPosix(relative(realRoot, dirPath)),
   );
-  for (const entry of entries) {
-    const full = join(dirPath, entry.name);
-    const realEntry = assertContainedRealPath(
-      realRoot,
-      full,
-      toPosix(relative(realRoot, full)),
+  if (visitedRealDirs.has(realDir)) {
+    throw new GroveError(
+      GROVE_ERROR_CODES.PATH_ESCAPE,
+      `Directory symlink cycle detected at ${toPosix(relative(realRoot, dirPath))}`,
+      { field: "path" },
     );
-    const st = statSync(realEntry);
-    if (st.isDirectory()) {
-      collectFilesRecursive(realRoot, full, results);
-    } else if (st.isFile()) {
-      results.push(full);
+  }
+  visitedRealDirs.add(realDir);
+  try {
+    const entries = readdirSync(dirPath, { withFileTypes: true }).sort(
+      (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+    );
+    for (const entry of entries) {
+      const full = join(dirPath, entry.name);
+      const rel = toPosix(relative(realRoot, full));
+      const realEntry = assertContainedRealPath(realRoot, full, rel);
+      const st = statSync(realEntry);
+      if (st.isDirectory()) {
+        if (visitedRealDirs.has(realEntry)) {
+          throw new GroveError(
+            GROVE_ERROR_CODES.PATH_ESCAPE,
+            `Directory symlink cycle detected at ${rel}`,
+            { field: "path" },
+          );
+        }
+        collectFilesRecursive(realRoot, full, results, visitedRealDirs);
+      } else if (st.isFile()) {
+        results.push(full);
+      }
     }
+  } finally {
+    visitedRealDirs.delete(realDir);
   }
 }
 

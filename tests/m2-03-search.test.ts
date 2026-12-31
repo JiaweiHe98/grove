@@ -24,6 +24,7 @@ import type {
   ScopedBlockMapShard,
   StaticDiscoveryManifest,
 } from "../core/index.js";
+import { findSearchHighlightRange } from "../reader/index.js";
 import {
   articleMatchesFilters,
   extractArticleIdFromUrl,
@@ -1011,5 +1012,83 @@ describe("M2-03 static search index, frozen F03 v1.0.1, negative controls, and H
         (h) => h.articleId === "kb-aperture" && h.matchKind === "alias",
       ),
     ).toBe(false);
+  });
+
+  test("handles Unicode surrogate pairs (CJK Ext B 𠮷, math ℝ/𝕏) in search ranking and NFD combining marks in highlighting", () => {
+    const unicodeEnv = {
+      libraryId: "lib-alpha",
+      scopeId: "scope-unicode",
+      buildId: "build-unicode",
+    };
+    const articles: Record<string, BlockMapArticleEntry> = {
+      "kb-unicode-ext": {
+        articleId: "kb-unicode-ext",
+        title: "Unicode Boundary Test",
+        route: "/a/kb-unicode-ext/",
+        language: "zh-CN",
+        categoryPath: "math",
+        tags: ["unicode"],
+        directoryPrefixes: ["math"],
+        contentVersion: `sha256:${"c".repeat(64)}`,
+        textVersion: "grove-text-v1",
+        blocks: [
+          {
+            blockId: "blk-u1",
+            kind: "paragraph",
+            order: 0,
+            headingPath: [],
+            headingAnchor: "",
+            isCollapsed: false,
+            codePointLength: 31,
+            text: "测验 𠮷野家、ℝ 空间、以及 𝕏 变换与 cafe\u0301 笔记。",
+          },
+        ],
+      },
+    };
+
+    const emptyAliases: ScopedAliasesPayload = {
+      schemaVersion: 1,
+      libraryId: unicodeEnv.libraryId,
+      scopeId: unicodeEnv.scopeId,
+      buildId: unicodeEnv.buildId,
+      entries: [],
+    };
+
+    // Surrogate-pair CJK Ext B (𠮷) and math symbols (ℝ, 𝕏) in body blocks exercise containsWholeOrCjk.
+    for (const q of ["𠮷", "𠮷野家", "ℝ", "𝕏", "𠮷野家、ℝ"]) {
+      const res = rankSearchResults({
+        query: q,
+        mode: "default",
+        candidatePages: [{ url: "/a/kb-unicode-ext/" }],
+        envelope: unicodeEnv,
+        articles,
+        aliasPayload: emptyAliases,
+        requestId: 1,
+        expectedContext: { ...unicodeEnv, latestRequestId: 1 },
+      });
+      expect(res.hits.length).toBeGreaterThanOrEqual(1);
+      expect(res.hits[0]?.articleId).toBe("kb-unicode-ext");
+      expect(res.hits[0]?.blockId).toBe("blk-u1");
+    }
+
+    // NFD source text (`e` + `\u0301`) must match NFC exact query `é` and keep combining mark inside folded `<mark>`.
+    const nfdText = "Un cafe\u0301 re\u0301sume\u0301 en France";
+    const exactRange = findSearchHighlightRange(nfdText, "café");
+    expect(exactRange).not.toBeNull();
+    expect(nfdText.slice(exactRange!.start, exactRange!.end)).toBe(
+      "cafe\u0301",
+    );
+
+    const foldedRange = findSearchHighlightRange(nfdText, "resume");
+    expect(foldedRange).not.toBeNull();
+    expect(nfdText.slice(foldedRange!.start, foldedRange!.end)).toBe(
+      "re\u0301sume\u0301",
+    );
+
+    const extRange = findSearchHighlightRange("前缀 𠮷野家 后缀", "𠮷野");
+    expect(extRange).not.toBeNull();
+    expect("前缀 𠮷野家 后缀".slice(extRange!.start, extRange!.end)).toBe(
+      "𠮷野",
+    );
   });
 });

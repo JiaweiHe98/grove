@@ -97,6 +97,7 @@ export {
   operationLockKey,
   resolveLockPath,
   sortNoteLockTargets,
+  unlinkIfSameIdentity,
   withLock,
   withOrderedLocks,
   type AcquiredLock,
@@ -198,4 +199,4 @@ export {
   type PersonalReaderAssets,
 } from "./html-compose.js";
 
-export { SseHub } from "./sse.js";
+export { SseHub, type SseHubOptions } from "./sse.js";

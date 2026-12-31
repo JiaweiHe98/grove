@@ -58,20 +58,56 @@ function readScopedFacets(): SearchFacets {
  * Safely appends original-spelling text with literal query highlights via DOM
  * text nodes (never `innerHTML`), preserving diacritics and Unicode sequences.
  */
-function appendHighlightedText(
-  container: HTMLElement,
+function iterGraphemes(text: string): Array<{
+  readonly segment: string;
+  readonly start: number;
+  readonly end: number;
+}> {
+  if (typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
+    const out: Array<{ segment: string; start: number; end: number }> = [];
+    for (const part of segmenter.segment(text)) {
+      out.push({
+        segment: part.segment,
+        start: part.index,
+        end: part.index + part.segment.length,
+      });
+    }
+    return out;
+  }
+  const out: Array<{ segment: string; start: number; end: number }> = [];
+  for (let i = 0; i < text.length;) {
+    const start = i;
+    const cp = text.codePointAt(i)!;
+    i += cp > 0xffff ? 2 : 1;
+    while (i < text.length) {
+      const nextCp = text.codePointAt(i)!;
+      const step = nextCp > 0xffff ? 2 : 1;
+      const ch = text.slice(i, i + step);
+      if (!/\p{M}/u.test(ch)) break;
+      i += step;
+    }
+    out.push({ segment: text.slice(start, i), start, end: i });
+  }
+  return out;
+}
+
+/**
+ * Locates the exact-NFC or accent-folded match range in `originalText` using
+ * grapheme clusters so NFD combining marks (`e` + `\u0301`) match NFC queries
+ * (`é`) and stay intact inside `<mark>` during folded highlighting.
+ */
+export function findSearchHighlightRange(
   originalText: string,
   query: string,
-): void {
+): { readonly start: number; readonly end: number } | null {
   const trimmed = query.trim();
-  if (!trimmed || !originalText) {
-    container.textContent = originalText;
-    return;
-  }
+  if (!trimmed || !originalText) return null;
 
-  // Locate exact-NFC match first, then accent-folded fallback, mapping back to original slices.
   const exactNeedle = normalizeExact(trimmed);
   const foldedNeedle = normalizeFolded(trimmed);
+  const graphemes = iterGraphemes(originalText);
+
   const findRange = (
     folded: boolean,
   ): { readonly start: number; readonly end: number } | null => {
@@ -80,17 +116,15 @@ function appendHighlightedText(
     let mapped = "";
     const starts: number[] = [];
     const ends: number[] = [];
-    for (let i = 0; i < originalText.length;) {
-      const cp = originalText.codePointAt(i)!;
-      const step = cp > 0xffff ? 2 : 1;
-      const ch = originalText.slice(i, i + step);
-      const norm = folded ? normalizeFolded(ch) : normalizeExact(ch);
+    for (const g of graphemes) {
+      const norm = folded
+        ? normalizeFolded(g.segment)
+        : normalizeExact(g.segment);
       for (let j = 0; j < norm.length; j++) {
-        starts.push(i);
-        ends.push(i + step);
+        starts.push(g.start);
+        ends.push(g.end);
       }
       mapped += norm;
-      i += step;
     }
     const idx = mapped.indexOf(needle);
     if (idx === -1) return null;
@@ -100,7 +134,15 @@ function appendHighlightedText(
     return { start, end };
   };
 
-  const range = findRange(false) ?? findRange(true);
+  return findRange(false) ?? findRange(true);
+}
+
+function appendHighlightedText(
+  container: HTMLElement,
+  originalText: string,
+  query: string,
+): void {
+  const range = findSearchHighlightRange(originalText, query);
   if (!range) {
     container.textContent = originalText;
     return;

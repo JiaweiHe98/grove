@@ -11,6 +11,7 @@ import {
   startStaticServer,
 } from "./harness.js";
 import { buildStrategyIndex, closePagefind } from "./pagefind-strategies.js";
+import { resolveBrowserExecutable } from "../playwright-launch.js";
 
 describe("M0-05 Pagefind 1.6.0 feasibility (Strategy A unified-zh vs Strategy B per-language)", () => {
   test(
@@ -87,7 +88,13 @@ describe("M0-05 Pagefind 1.6.0 feasibility (Strategy A unified-zh vs Strategy B 
         );
 
         server = await startStaticServer(workDir);
-        browser = await chromium.launch();
+        const executablePath = resolveBrowserExecutable(
+          "chromium",
+          chromium.executablePath(),
+        );
+        browser = await chromium.launch(
+          executablePath ? { executablePath } : {},
+        );
         const page = await browser.newPage();
         await page.goto(`${server.url}/`);
 

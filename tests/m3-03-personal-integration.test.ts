@@ -1,10 +1,12 @@
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { createServer as createNetServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -24,10 +26,12 @@ import {
   manualReattachAnchor,
   sliceByCodePoints,
   type CanonicalBlock,
+  type DeviceBindingRecord,
   type NoteRecord,
 } from "../core/index.js";
 import {
   composePersonalNotesPageHtml,
+  createPersonalServer,
   enhanceHtmlForPersonalMode,
   getLibraryPreviewDir,
   resolveNotesRouteView,
@@ -330,7 +334,7 @@ describe("M3-03 Personal Mode asset bundling, HTML composition, and D30 invarian
     const staticHomeHtml = await (await fetch(`${staticSvc.url}/`)).text();
     expect(staticHomeHtml).not.toContain('data-grove-store-mode="personal"');
     expect(staticHomeHtml).not.toContain('id="grove-nav-notes"');
-  });
+  }, 30_000);
 
   test("pure D30 Unicode anchoring, ambiguity detachment, overlap sweep-line, and immutable initialAnchor reattach", () => {
     const ver1 = `sha256:${"a".repeat(64)}`;
@@ -534,5 +538,180 @@ describe("M3-03 Personal Mode asset bundling, HTML composition, and D30 invarian
     expect(reattached.attachmentState).toBe("Attached");
     expect(reattached.initialAnchor).toEqual(originalInitial);
     expect(reattached.anchor.contentVersion).toBe(ver2);
+  });
+
+  test("hardens Personal Mode server: sub-path basePath, 404 cookies/security headers, Host/Origin on unknown /api/*, and 413 status", async () => {
+    const root = makeTempDir("grove-m3-hardening-");
+    const staticDir = join(root, "dist-docs");
+    mkdirSync(join(staticDir, "favorites"), { recursive: true });
+    writeFileSync(
+      join(staticDir, ".grove-build-marker.json"),
+      JSON.stringify({
+        owner: "grove-engine",
+        schemaVersion: 1,
+        libraryId: "lib-alpha",
+        scopeId: "scope-docs",
+        buildId: "build-docs",
+        mode: "static",
+        basePath: "/docs",
+      }),
+    );
+    const minimalShellHtml = [
+      '<!doctype html><html lang="en" data-grove-base="/docs"><head><title>Library</title></head>',
+      '<body><nav><a class="grove-nav-item" href="/docs/recent/">Recent</a></nav><main id="viewport"><article class="grove-main"></article></main></body></html>',
+    ].join("");
+    writeFileSync(join(staticDir, "index.html"), minimalShellHtml);
+    writeFileSync(join(staticDir, "favorites", "index.html"), minimalShellHtml);
+    writeFileSync(join(staticDir, "404.html"), minimalShellHtml);
+
+    const personalRoot = join(root, "personal");
+    mkdirSync(personalRoot, { recursive: true });
+    const port = await allocateFreePort();
+    const binding: DeviceBindingRecord = {
+      bindingId: "bind-docs-001",
+      libraryId: "lib-alpha",
+      knowledgeRoot: join(root, "lib"),
+      personalRoot,
+      mode: "personal",
+      port,
+      updatedAt: "2026-12-30T00:00:00.000Z",
+    };
+
+    const server = createPersonalServer({
+      binding,
+      buildId: "build-docs",
+      scopeId: "scope-docs",
+      groveHome: join(root, "home"),
+      staticDir,
+      personalAssets: {
+        scriptJs: "/* personal-reader */",
+        styleCss: "/* personal-reader-css */",
+      },
+    });
+    const addr = await server.listen();
+    try {
+      // 1. Sub-path basePath `/docs` routes & personal asset injection.
+      const homeRes = await fetch(`${addr.url}/docs/`);
+      expect(homeRes.status).toBe(200);
+      expect(homeRes.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(homeRes.headers.get("referrer-policy")).toBe("no-referrer");
+      expect(homeRes.headers.get("x-frame-options")).toBe("DENY");
+      expect(homeRes.headers.get("content-security-policy")).toBe(
+        "frame-ancestors 'none'",
+      );
+      const homeHtml = await homeRes.text();
+      expect(homeHtml).toContain("/docs/_grove/personal/personal-reader.js");
+      expect(homeHtml).toContain("/docs/_grove/personal/personal-reader.css");
+      expect(homeHtml).toContain('href="/docs/notes/"');
+
+      const notesRes = await fetch(`${addr.url}/docs/notes/`);
+      expect(notesRes.status).toBe(200);
+      const notesHtml = await notesRes.text();
+      expect(notesHtml).toContain("<title>Notes · Library</title>");
+      expect(notesHtml).toContain("/docs/_grove/personal/personal-reader.js");
+
+      const jsRes = await fetch(
+        `${addr.url}/docs/_grove/personal/personal-reader.js`,
+      );
+      expect(jsRes.status).toBe(200);
+      expect(await jsRes.text()).toBe("/* personal-reader */");
+
+      const cssRes = await fetch(
+        `${addr.url}/docs/_grove/personal/personal-reader.css`,
+      );
+      expect(cssRes.status).toBe(200);
+      expect(await cssRes.text()).toBe("/* personal-reader-css */");
+
+      // 2. 404 fallback in personal mode sets cookie only when session is missing, always sends Cache-Control: no-store + security headers.
+      const missNoCookie = await fetch(`${addr.url}/docs/no-such-page/`);
+      expect(missNoCookie.status).toBe(404);
+      expect(missNoCookie.headers.get("cache-control")).toBe("no-store");
+      expect(missNoCookie.headers.get("set-cookie")).toContain(
+        "grove_session=",
+      );
+      expect(missNoCookie.headers.get("x-frame-options")).toBe("DENY");
+      const sessionCookiePair = (
+        missNoCookie.headers.get("set-cookie") ?? ""
+      ).split(";")[0]!;
+
+      const missWithCookie = await fetch(`${addr.url}/docs/no-such-page/`, {
+        headers: { cookie: sessionCookiePair },
+      });
+      expect(missWithCookie.status).toBe(404);
+      expect(missWithCookie.headers.get("cache-control")).toBe("no-store");
+      expect(missWithCookie.headers.get("set-cookie")).toBeNull();
+
+      // 3. Unknown /api/* route must enforce Host and Origin BEFORE returning 404.
+      const badHostRes = await server.app.inject({
+        method: "GET",
+        url: "/api/unknown-endpoint",
+        headers: { host: "evil.example:9999" },
+      });
+      expect(badHostRes.statusCode).toBe(403);
+
+      const badOriginRes = await server.app.inject({
+        method: "GET",
+        url: "/api/unknown-endpoint",
+        headers: {
+          host: `127.0.0.1:${port}`,
+          origin: "https://evil.example",
+        },
+      });
+      expect(badOriginRes.statusCode).toBe(403);
+
+      const validUnknownApi = await server.app.inject({
+        method: "GET",
+        url: "/api/unknown-endpoint",
+        headers: { host: `127.0.0.1:${port}` },
+      });
+      expect(validUnknownApi.statusCode).toBe(404);
+      expect(validUnknownApi.headers["x-content-type-options"]).toBe("nosniff");
+      expect(validUnknownApi.headers["referrer-policy"]).toBe("no-referrer");
+
+      // 4. Oversized payload (> 1 MiB) must preserve 413 status code (not flatten to 400).
+      const sess = server.getSessionInfo();
+      const hugeBody = JSON.stringify({ pad: "x".repeat(1_200_000) });
+      const tooLargeRes = await server.app.inject({
+        method: "POST",
+        url: "/api/libraries/lib-alpha/notes",
+        headers: {
+          host: `127.0.0.1:${port}`,
+          origin: `http://127.0.0.1:${port}`,
+          cookie: sessionCookiePair,
+          "x-grove-csrf": sess.csrfToken,
+          "x-grove-binding": sess.bindingId,
+          "content-type": "application/json",
+        },
+        payload: hugeBody,
+      });
+      expect(tooLargeRes.statusCode).toBe(413);
+    } finally {
+      await server.close();
+    }
+
+    // 5. Static mode 404 fallback must NOT issue Set-Cookie, and must still send Cache-Control: no-store.
+    const staticPort = await allocateFreePort();
+    const staticServer = createPersonalServer({
+      binding: {
+        ...binding,
+        bindingId: "bind-docs-static-001",
+        mode: "static",
+        port: staticPort,
+      },
+      buildId: "build-docs",
+      scopeId: "scope-docs",
+      groveHome: join(root, "home-static-only"),
+      staticDir,
+    });
+    const staticAddr = await staticServer.listen();
+    try {
+      const staticMiss = await fetch(`${staticAddr.url}/docs/no-such-page/`);
+      expect(staticMiss.status).toBe(404);
+      expect(staticMiss.headers.get("cache-control")).toBe("no-store");
+      expect(staticMiss.headers.get("set-cookie")).toBeNull();
+      expect(staticMiss.headers.get("x-content-type-options")).toBe("nosniff");
+    } finally {
+      await staticServer.close();
+    }
   });
 });

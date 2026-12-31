@@ -9,6 +9,7 @@ import {
   type MotionScenarioRunResult,
   type SyntheticFixtureServer,
 } from "./browser-harness.js";
+import { resolveBrowserExecutable } from "../playwright-launch.js";
 
 const CORE_VIEWPORTS = [
   { width: 1440, height: 900, label: "desktop" },
@@ -119,7 +120,7 @@ afterAll(async () => {
 
 for (const spec of browserSpecs) {
   describe(`motion harness (${spec.name})`, () => {
-    let browser: Browser;
+    let browser: Browser | undefined;
     let environment: MotionEnvironmentInfo;
     const stableRecords: {
       scenarioId: string;
@@ -137,11 +138,16 @@ for (const spec of browserSpecs) {
     let timeoutRecord: BrowserSummary["timeout"] | undefined;
 
     beforeAll(async () => {
-      browser = await spec.engine.launch(
-        spec.name === "chromium"
-          ? { ignoreDefaultArgs: ["--hide-scrollbars"] }
-          : {},
+      const executablePath = resolveBrowserExecutable(
+        spec.name,
+        spec.engine.executablePath(),
       );
+      browser = await spec.engine.launch({
+        ...(spec.name === "chromium"
+          ? { ignoreDefaultArgs: ["--hide-scrollbars"] }
+          : {}),
+        ...(executablePath ? { executablePath } : {}),
+      });
       environment = recordEnvironmentInfo(spec.name, browser.version());
     }, 30_000);
 
@@ -163,11 +169,13 @@ for (const spec of browserSpecs) {
           timeout: timeoutRecord,
         });
       }
-      await browser.close();
+      if (browser !== undefined) {
+        await browser.close();
+      }
     }, 30_000);
 
     test("passes stable theme toggle across core viewports and light/dark themes at nonzero scroll", async () => {
-      const page = await browser.newPage();
+      const page = await browser!.newPage();
       page.setDefaultTimeout(10_000);
       try {
         for (const viewport of CORE_VIEWPORTS) {
@@ -324,7 +332,7 @@ for (const spec of browserSpecs) {
     }, 30_000);
 
     test("fails injected 24 CSS px Y-axis jump and return while preserving peak and neighbors", async () => {
-      const page = await browser.newPage();
+      const page = await browser!.newPage();
       page.setDefaultTimeout(10_000);
       try {
         const viewport = CORE_VIEWPORTS[0];
@@ -413,7 +421,7 @@ for (const spec of browserSpecs) {
     }, 30_000);
 
     test("fails when frames are dropped or sampling is interrupted", async () => {
-      const page = await browser.newPage();
+      const page = await browser!.newPage();
       page.setDefaultTimeout(10_000);
       try {
         const viewport = CORE_VIEWPORTS[0];
@@ -466,7 +474,7 @@ for (const spec of browserSpecs) {
     }, 30_000);
 
     test("fails when a main-thread long task drops real frames even with interrupted=false", async () => {
-      const page = await browser.newPage();
+      const page = await browser!.newPage();
       page.setDefaultTimeout(10_000);
       try {
         const viewport = CORE_VIEWPORTS[0];
@@ -526,7 +534,7 @@ for (const spec of browserSpecs) {
     }, 30_000);
 
     test("fails when async completion signal times out", async () => {
-      const page = await browser.newPage();
+      const page = await browser!.newPage();
       page.setDefaultTimeout(10_000);
       try {
         const viewport = CORE_VIEWPORTS[0];

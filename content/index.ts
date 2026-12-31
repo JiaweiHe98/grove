@@ -1,9 +1,11 @@
 export {
   checkKnowledgeLibrary,
+  checkPublishedLibraryForBuild,
   type CheckIssue,
   type CheckKnowledgeLibraryOptions,
   type CheckLibraryResult,
   type CheckScope,
+  type PublishedBuildCheckResult,
 } from "./checker.js";
 
 export {

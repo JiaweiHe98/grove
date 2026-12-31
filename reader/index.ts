@@ -53,7 +53,11 @@ export {
   type CopyAndFootnoteController,
 } from "./copy-and-footnotes.js";
 
-export { bindSearchUi, type SearchUiController } from "./search-ui.js";
+export {
+  bindSearchUi,
+  findSearchHighlightRange,
+  type SearchUiController,
+} from "./search-ui.js";
 
 export {
   bindLocalFindUi,

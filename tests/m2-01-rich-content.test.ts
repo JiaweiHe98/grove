@@ -526,6 +526,87 @@ describe("M2-01 rich content, safety, and D17/D37 reading budgets", () => {
     expect(paintClean).toContain('stroke="url(#ok)"');
   });
 
+  test("hardens SVG sanitizer against style breakout, CSS escapes, global CSS leaks, SMIL, and quoted '>' attrs", () => {
+    // 1. Case-insensitive, entity-encoded, and nested </style> breakout attempts.
+    const styleBreakout = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">',
+      "<style>text{fill:#111}&lt;/STYLE&gt;&lt;script&gt;alert(1)&lt;/script&gt;</style>",
+      "<style>text{fill:#222}</STYLE><script>alert(2)</script></style>",
+      "<style>text{fill:#333}&lt;/st&lt;/style&gt;yle&gt;&lt;script&gt;alert(3)&lt;/script&gt;</style>",
+      "</svg>",
+    ].join("");
+    const breakoutViolations = validateSvgSafety(styleBreakout, "breakout.svg");
+    expect(
+      breakoutViolations.some(
+        (v) => v.includes("</style>") || v.includes("<script>"),
+      ),
+    ).toBe(true);
+    const breakoutClean = sanitizeSvg(styleBreakout, {
+      scopeClass: "grove-mermaid-svg",
+    });
+    expect(breakoutClean.toLowerCase()).not.toContain("<script");
+    expect(breakoutClean.toLowerCase()).not.toContain("</style><script");
+    // Ensure every emitted <style> has a matching </style> and no stray </style> tags.
+    const openStyleCount = (breakoutClean.match(/<style>/g) ?? []).length;
+    const closeStyleCount = (breakoutClean.match(/<\/style>/g) ?? []).length;
+    expect(openStyleCount).toBe(closeStyleCount);
+
+    // 2. CSS backslash escapes (\75 rl, @\69 mport, expr\65 ssion) and global selector leakage.
+    const cssEscapeAndLeak = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">',
+      "<style>@\\69 mport 'https://evil.example/a.css'; body { background: \\75 rl(https://evil.example/x.png); } a, * { color: red; } .node { fill: #fff; } @media (prefers-color-scheme: dark) { rect { fill: #000; } }</style>",
+      '<rect width="10" height="10" style="background: \\75 rl(https://evil.example/inline.png); width: expr\\65 ssion(alert(1));" />',
+      "</svg>",
+    ].join("");
+    const cssViolations = validateSvgSafety(cssEscapeAndLeak, "css-escape.svg");
+    expect(cssViolations.some((v) => v.includes("@import"))).toBe(true);
+    expect(cssViolations.some((v) => v.includes("url()"))).toBe(true);
+    expect(cssViolations.some((v) => v.includes("inline style"))).toBe(true);
+
+    const cssClean = sanitizeSvg(cssEscapeAndLeak, {
+      scopeClass: "grove-mermaid-svg",
+    });
+    expect(cssClean).not.toContain("evil.example");
+    expect(cssClean.toLowerCase()).not.toContain("@import");
+    expect(cssClean.toLowerCase()).not.toContain("expression(");
+    // All selectors must be scoped under .grove-mermaid-svg so body/a/* cannot leak globally.
+    expect(cssClean).toContain(".grove-mermaid-svg body");
+    expect(cssClean).toContain(".grove-mermaid-svg a");
+    expect(cssClean).toContain(".grove-mermaid-svg *");
+    expect(cssClean).toContain(".grove-mermaid-svg .node");
+    expect(cssClean).toContain(".grove-mermaid-svg rect");
+    expect(cssClean).not.toMatch(/style="[^"]*evil\.example/i);
+
+    // 3. SMIL elements (<set>, <animate>, <animateTransform>) rejected by allowlist.
+    const smilSvg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">',
+      '<set attributeName="href" to="javascript:alert(1)" />',
+      '<animate attributeName="x" from="0" to="10" dur="1s" />',
+      '<rect width="10" height="10" />',
+      "</svg>",
+    ].join("");
+    const smilViolations = validateSvgSafety(smilSvg, "smil.svg");
+    expect(smilViolations.some((v) => v.includes("<set>"))).toBe(true);
+    expect(smilViolations.some((v) => v.includes("<animate>"))).toBe(true);
+    const smilClean = sanitizeSvg(smilSvg);
+    expect(smilClean).not.toMatch(/<set\b/i);
+    expect(smilClean).not.toMatch(/<animate\b/i);
+    expect(smilClean).toContain("<rect");
+
+    // 4. Quoted attribute containing `>` followed by event handler.
+    const gtAttrSvg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40">',
+      '<rect aria-label="a > b" onload="alert(1)" width="10" height="10" />',
+      "</svg>",
+    ].join("");
+    const gtViolations = validateSvgSafety(gtAttrSvg, "gt-attr.svg");
+    expect(gtViolations.some((v) => v.includes("'onload'"))).toBe(true);
+    const gtClean = sanitizeSvg(gtAttrSvg);
+    expect(gtClean).not.toMatch(/onload/i);
+    expect(gtClean).toContain('aria-label="a &gt; b"');
+    expect(gtClean).toContain('width="10"');
+  });
+
   test("enforces strict F10 safety rejections outside code spans/fences", () => {
     const badSamples = [
       "<script>alert(1)</script>",

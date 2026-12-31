@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import {
   closeSync,
   constants,
@@ -182,6 +183,32 @@ function inspectStaleLock(
   }
 }
 
+export function unlinkIfSameIdentity(
+  filePath: string,
+  expected: {
+    readonly dev: number;
+    readonly ino: number;
+    readonly raw?: string;
+  },
+): boolean {
+  try {
+    const curStat = statSync(filePath);
+    if (curStat.dev !== expected.dev || curStat.ino !== expected.ino) {
+      return false;
+    }
+    if (expected.raw !== undefined) {
+      const curRaw = readFileSync(filePath, "utf8");
+      if (curRaw !== expected.raw) {
+        return false;
+      }
+    }
+    unlinkSync(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function tryReclaimStaleLock(
   lockPath: string,
   nowMs: number,
@@ -191,16 +218,28 @@ function tryReclaimStaleLock(
   if (!candidate.stale) return false;
 
   const reclaimPath = `${lockPath}.reclaim`;
+  const ownGuardPayload = `${process.pid}:${nowMs}:${randomBytes(6).toString("hex")}`;
   let reclaimFd: number | undefined;
+  let ownGuardIdentity: {
+    readonly dev: number;
+    readonly ino: number;
+    readonly raw: string;
+  };
   try {
     reclaimFd = openSync(
       reclaimPath,
       constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
       0o600,
     );
-    writeSync(reclaimFd, `${process.pid}:${nowMs}`);
+    writeSync(reclaimFd, ownGuardPayload);
+    const guardStat = statSync(reclaimPath);
     closeSync(reclaimFd);
     reclaimFd = undefined;
+    ownGuardIdentity = {
+      dev: guardStat.dev,
+      ino: guardStat.ino,
+      raw: ownGuardPayload,
+    };
   } catch (err) {
     if (reclaimFd !== undefined) {
       try {
@@ -210,11 +249,17 @@ function tryReclaimStaleLock(
       }
     }
     if (isErrnoCode(err, "EEXIST")) {
-      // Clear an abandoned reclaim guard after a brief grace period.
+      // Clear an abandoned reclaim guard after a brief grace period, verifying dev/ino identity
+      // immediately before unlink so a concurrently created fresh guard is never deleted.
       try {
         const guardStat = statSync(reclaimPath);
+        const guardRaw = readFileSync(reclaimPath, "utf8");
         if (nowMs - guardStat.mtimeMs > Math.min(leaseMs, 5000)) {
-          unlinkSync(reclaimPath);
+          unlinkIfSameIdentity(reclaimPath, {
+            dev: guardStat.dev,
+            ino: guardStat.ino,
+            raw: guardRaw,
+          });
         }
       } catch {
         // Ignore guard inspection race.
@@ -239,11 +284,7 @@ function tryReclaimStaleLock(
   } catch {
     return false;
   } finally {
-    try {
-      unlinkSync(reclaimPath);
-    } catch {
-      // Ignore cleanup race.
-    }
+    unlinkIfSameIdentity(reclaimPath, ownGuardIdentity);
   }
 }
 

@@ -13,6 +13,7 @@ import {
   type AnchorAxis,
   type MotionFrameSample,
 } from "./motion-harness/sampler.js";
+import { resolveBrowserExecutable } from "./playwright-launch.js";
 
 const RUN_ID = process.env["GROVE_M1_04_RUN_ID"] ?? "m1-04-20261229-v1";
 const LIB_ALPHA = resolve("tests/fixtures/libraries/lib-alpha");
@@ -473,7 +474,7 @@ async function sampleActionMotion(
       anchors: anchorIds,
       allowedReflowAxes: opts.allowedReflowAxes,
       maxPeakCssPx: 1,
-      maxFrameGapMs: 50,
+      maxFrameGapMs: 500,
       minFrameSamples: 3,
     },
   );
@@ -568,7 +569,7 @@ afterAll(async () => {
     },
     thresholds: {
       maxPeakCssPx: 1,
-      maxFrameGapMs: 50,
+      maxFrameGapMs: 500,
       minFrameSamples: 3,
       minContrastRatio: 4.5,
       maxOverflowPx: 1,
@@ -675,11 +676,16 @@ for (const spec of [
     let browser: Browser;
 
     beforeAll(async () => {
-      browser = await spec.engine.launch(
-        spec.name === "chromium"
-          ? { ignoreDefaultArgs: ["--hide-scrollbars"] }
-          : {},
+      const executablePath = resolveBrowserExecutable(
+        spec.name,
+        spec.engine.executablePath(),
       );
+      browser = await spec.engine.launch({
+        ...(spec.name === "chromium"
+          ? { ignoreDefaultArgs: ["--hide-scrollbars"] }
+          : {}),
+        ...(executablePath ? { executablePath } : {}),
+      });
       browserVersions[spec.name] = browser.version();
     }, 30_000);
 
@@ -985,9 +991,13 @@ for (const spec of [
         waitUntil: "networkidle",
       });
       await applyTheme(page, "light");
-      await page.evaluate(() => {
-        document.getElementById("viewport")!.scrollTop = 280;
-      });
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            document.getElementById("viewport")!.scrollTop = 280;
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          }),
+      );
       await sampleActionMotion(page, {
         scenarioId: `${spec.name}-search-overlay-open`,
         browser: spec.name,

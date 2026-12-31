@@ -1,0 +1,33 @@
+# Build outputs, caches, and lockfiles
+node_modules/
+dist/
+.astro/
+build/astro/.astro/
+coverage/
+test-results/
+playwright-report/
+.pnpm-store/
+pnpm-lock.yaml
+*.tsbuildinfo
+.grove-build-*
+
+# Local scratch and visual artifacts
+.local/
+visual-runs/
+visual-baselines/
+
+# Generated synthetic fixture corpora (content & manifests are checksum-locked)
+tests/fixtures/libraries/
+tests/fixtures/personal/
+
+# Astro templates (no prettier-plugin-astro installed)
+*.astro
+
+# Prose documentation, plans, skills, and changelog (preserve hand-crafted markdown layout)
+AGENTS.md
+README.md
+CHANGELOG.md
+docs/
+plans/
+skills/
+.agents/

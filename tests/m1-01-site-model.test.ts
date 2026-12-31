@@ -23,6 +23,8 @@ import {
   HISTORY_OMITTED_MESSAGE,
   buildScopedSiteModel,
   loadKnowledgeLibrary,
+  parseImageDimensions,
+  splitFrontmatter,
 } from "../content/index.js";
 
 const FIXTURES_DIR = resolve("tests/fixtures/libraries");
@@ -498,5 +500,104 @@ describe("M1-01 scope-aware page models, sharding, coordinates, and targets", ()
       join(symLib, "content", "escape.md"),
     );
     expect(() => loadKnowledgeLibrary(symLib)).toThrow(GroveError);
+  });
+
+  test("parses JPEG/WebP/GIF dimensions, rejects internal directory symlink cycles, and accepts EOF frontmatter", () => {
+    // 1. GIF89a 320x240
+    const gif = Buffer.alloc(10);
+    gif.write("GIF89a", 0, "ascii");
+    gif.writeUInt16LE(320, 6);
+    gif.writeUInt16LE(240, 8);
+    expect(parseImageDimensions(gif, "diagram.gif")).toEqual({
+      width: 320,
+      height: 240,
+    });
+
+    // 2. JPEG SOF0 (640x480) and SOF2 progressive (800x600)
+    const makeJpeg = (sofMarker: number, w: number, h: number): Buffer => {
+      const buf = Buffer.alloc(2 + 2 + 4 + 2 + 9 + 2);
+      let p = 0;
+      buf[p++] = 0xff;
+      buf[p++] = 0xd8; // SOI
+      buf[p++] = 0xff;
+      buf[p++] = 0xe0; // APP0 dummy
+      buf.writeUInt16BE(4, p);
+      p += 4;
+      buf[p++] = 0xff;
+      buf[p++] = sofMarker;
+      buf.writeUInt16BE(9, p);
+      buf[p + 2] = 8; // precision
+      buf.writeUInt16BE(h, p + 3);
+      buf.writeUInt16BE(w, p + 5);
+      p += 9;
+      buf[p++] = 0xff;
+      buf[p] = 0xd9; // EOI
+      return buf;
+    };
+    expect(parseImageDimensions(makeJpeg(0xc0, 640, 480), "photo.jpg")).toEqual(
+      { width: 640, height: 480 },
+    );
+    expect(parseImageDimensions(makeJpeg(0xc2, 800, 600), "prog.jpeg")).toEqual(
+      { width: 800, height: 600 },
+    );
+
+    // 3. WebP VP8, VP8L, VP8X
+    const vp8 = Buffer.alloc(30);
+    vp8.write("RIFF", 0, "ascii");
+    vp8.write("WEBP", 8, "ascii");
+    vp8.write("VP8 ", 12, "ascii");
+    vp8[23] = 0x9d;
+    vp8[24] = 0x01;
+    vp8[25] = 0x2a;
+    vp8.writeUInt16LE(512, 26);
+    vp8.writeUInt16LE(256, 28);
+    expect(parseImageDimensions(vp8, "lossy.webp")).toEqual({
+      width: 512,
+      height: 256,
+    });
+
+    const vp8l = Buffer.alloc(25);
+    vp8l.write("RIFF", 0, "ascii");
+    vp8l.write("WEBP", 8, "ascii");
+    vp8l.write("VP8L", 12, "ascii");
+    vp8l[20] = 0x2f;
+    const packed = ((128 - 1) & 0x3fff) | (((64 - 1) & 0x3fff) << 14);
+    vp8l.writeUInt32LE(packed >>> 0, 21);
+    expect(parseImageDimensions(vp8l, "lossless.webp")).toEqual({
+      width: 128,
+      height: 64,
+    });
+
+    const vp8x = Buffer.alloc(30);
+    vp8x.write("RIFF", 0, "ascii");
+    vp8x.write("WEBP", 8, "ascii");
+    vp8x.write("VP8X", 12, "ascii");
+    const wMinus1 = 1024 - 1;
+    const hMinus1 = 768 - 1;
+    vp8x[24] = wMinus1 & 0xff;
+    vp8x[25] = (wMinus1 >> 8) & 0xff;
+    vp8x[26] = (wMinus1 >> 16) & 0xff;
+    vp8x[27] = hMinus1 & 0xff;
+    vp8x[28] = (hMinus1 >> 8) & 0xff;
+    vp8x[29] = (hMinus1 >> 16) & 0xff;
+    expect(parseImageDimensions(vp8x, "extended.webp")).toEqual({
+      width: 1024,
+      height: 768,
+    });
+
+    // 4. Internal directory symlink cycle must throw GroveError (not RangeError stack overflow).
+    const loopLib = writeMinimalLibrary(makeTempDir("grove-symlink-loop-"));
+    const subDir = join(loopLib, "content", "nested");
+    mkdirSync(subDir, { recursive: true });
+    symlinkSync(subDir, join(subDir, "self-loop"));
+    expect(() => loadKnowledgeLibrary(loopLib)).toThrow(GroveError);
+
+    // 5. Frontmatter closed with `---` at EOF without trailing newline.
+    const eofParsed = splitFrontmatter(
+      "---\nid: kb-eof\ntitle: EOF Only\n---",
+      "content/eof.md",
+    );
+    expect(eofParsed.data).toEqual({ id: "kb-eof", title: "EOF Only" });
+    expect(eofParsed.body).toBe("");
   });
 });

@@ -52,14 +52,85 @@ function serializeLifecycleEvent(event: SseLifecycleEvent): string {
   }
 }
 
+export interface SseHubOptions {
+  readonly maxClients?: number;
+  readonly heartbeatIntervalMs?: number;
+}
+
+const DEFAULT_MAX_SSE_CLIENTS = 32;
+const DEFAULT_HEARTBEAT_INTERVAL_MS = 25_000;
+
 /**
  * Manages same-origin SSE streams pushing only non-private lifecycle events.
+ * Enforces a bounded client cap and periodic `: keepalive` heartbeats so
+ * half-open sockets are detected and cleaned up.
  */
 export class SseHub {
   private readonly clients = new Set<SseClient>();
+  private readonly maxClients: number;
+  private readonly heartbeatIntervalMs: number;
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+
+  constructor(options: SseHubOptions = {}) {
+    this.maxClients = Math.max(
+      1,
+      options.maxClients ?? DEFAULT_MAX_SSE_CLIENTS,
+    );
+    this.heartbeatIntervalMs =
+      options.heartbeatIntervalMs ?? DEFAULT_HEARTBEAT_INTERVAL_MS;
+  }
 
   get clientCount(): number {
     return this.clients.size;
+  }
+
+  get hasActiveHeartbeat(): boolean {
+    return this.heartbeatTimer !== null;
+  }
+
+  private pruneClosedClients(): void {
+    for (const client of [...this.clients]) {
+      if (client.res.writableEnded || client.res.destroyed) {
+        this.clients.delete(client);
+      }
+    }
+    if (this.clients.size === 0) {
+      this.stopHeartbeat();
+    }
+  }
+
+  private ensureHeartbeat(): void {
+    if (this.heartbeatTimer !== null || this.heartbeatIntervalMs <= 0) {
+      return;
+    }
+    this.heartbeatTimer = setInterval(() => {
+      this.sendHeartbeat();
+    }, this.heartbeatIntervalMs);
+    this.heartbeatTimer.unref?.();
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatTimer !== null) {
+      clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
+    }
+  }
+
+  sendHeartbeat(): void {
+    for (const client of [...this.clients]) {
+      if (client.res.writableEnded || client.res.destroyed) {
+        this.clients.delete(client);
+        continue;
+      }
+      try {
+        client.res.write(": keepalive\n\n");
+      } catch {
+        this.clients.delete(client);
+      }
+    }
+    if (this.clients.size === 0) {
+      this.stopHeartbeat();
+    }
   }
 
   register(input: {
@@ -69,15 +140,34 @@ export class SseHub {
     readonly buildId: string;
     readonly scopeId: string;
   }): () => void {
+    this.pruneClosedClients();
+
+    while (this.clients.size >= this.maxClients) {
+      const oldest = this.clients.values().next().value;
+      if (!oldest) break;
+      this.clients.delete(oldest);
+      try {
+        if (!oldest.res.writableEnded && !oldest.res.destroyed) {
+          oldest.res.end();
+        }
+      } catch {
+        // Ignore close errors on evicted client.
+      }
+    }
+
     const client: SseClient = {
       res: input.res,
       bindingId: input.bindingId,
       libraryId: input.libraryId,
     };
     this.clients.add(client);
+    this.ensureHeartbeat();
 
     const cleanup = (): void => {
       this.clients.delete(client);
+      if (this.clients.size === 0) {
+        this.stopHeartbeat();
+      }
     };
     input.res.once("close", cleanup);
     input.res.once("error", cleanup);
@@ -90,7 +180,11 @@ export class SseHub {
       scopeId: input.scopeId,
     });
     if (!input.res.writableEnded && !input.res.destroyed) {
-      input.res.write(readyChunk);
+      try {
+        input.res.write(readyChunk);
+      } catch {
+        cleanup();
+      }
     }
 
     return cleanup;
@@ -109,6 +203,9 @@ export class SseHub {
         this.clients.delete(client);
       }
     }
+    if (this.clients.size === 0) {
+      this.stopHeartbeat();
+    }
   }
 
   revokeAll(bindingId: string, libraryId: string, reason = "rebound"): void {
@@ -120,6 +217,7 @@ export class SseHub {
     });
     const open = [...this.clients];
     this.clients.clear();
+    this.stopHeartbeat();
     for (const client of open) {
       if (client.res.writableEnded || client.res.destroyed) {
         continue;
@@ -136,6 +234,7 @@ export class SseHub {
   closeAll(): void {
     const open = [...this.clients];
     this.clients.clear();
+    this.stopHeartbeat();
     for (const client of open) {
       if (client.res.writableEnded || client.res.destroyed) {
         continue;

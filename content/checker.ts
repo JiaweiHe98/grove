@@ -35,6 +35,7 @@ import {
   parseImageDimensions,
   splitFrontmatter,
   type LoadedAssetFile,
+  type LoadedKnowledgeLibrary,
   type RawArticleSource,
 } from "./loader.js";
 import {
@@ -1889,4 +1890,68 @@ export function checkKnowledgeLibrary(
     warnings: publishedAnalysis.warnings,
     blockers: publishedAnalysis.blockers,
   };
+}
+
+export interface PublishedBuildCheckResult {
+  readonly check: CheckLibraryResult;
+  readonly library?: LoadedKnowledgeLibrary;
+}
+
+/**
+ * Validates the published library once and builds a reusable `LoadedKnowledgeLibrary`
+ * from the same snapshot analysis so `buildStaticSite` avoids re-traversing disk,
+ * re-parsing frontmatter/JSON records, and re-hashing assets.
+ */
+export function checkPublishedLibraryForBuild(
+  libraryDir: string,
+): PublishedBuildCheckResult {
+  const absRoot = resolve(libraryDir);
+  const diskSnapshot = buildDiskSnapshot(libraryDir);
+  const publishedAnalysis = analyzeSnapshot(diskSnapshot);
+  const check: CheckLibraryResult = {
+    ok: publishedAnalysis.blockers.length === 0,
+    scope: "published",
+    libraryId: publishedAnalysis.libraryId,
+    checkedArticles: publishedAnalysis.checkedArticles,
+    warnings: publishedAnalysis.warnings,
+    blockers: publishedAnalysis.blockers,
+  };
+
+  if (
+    !check.ok ||
+    publishedAnalysis.config === null ||
+    diskSnapshot.realRootDir === null
+  ) {
+    return { check };
+  }
+
+  const articles = [...publishedAnalysis.articlesByPath.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, summary]) => summary.source);
+
+  const changeBatches = [...publishedAnalysis.changeBatchesByPath.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, batch]) => batch);
+
+  const sectionMappingsByArticleId = new Map<string, SectionMappingEntry[]>();
+  for (const mapping of publishedAnalysis.identities?.sectionMappings ?? []) {
+    const list = sectionMappingsByArticleId.get(mapping.articleId) ?? [];
+    list.push(mapping);
+    sectionMappingsByArticleId.set(mapping.articleId, list);
+  }
+
+  const library: LoadedKnowledgeLibrary = {
+    rootDir: absRoot,
+    realRootDir: diskSnapshot.realRootDir,
+    config: publishedAnalysis.config,
+    articles,
+    identities: publishedAnalysis.identities,
+    translations: publishedAnalysis.translations,
+    changeBatches,
+    exceptionsByArticleId: publishedAnalysis.exceptionsByArticleId,
+    assetByRelativePath: publishedAnalysis.assetsByPath,
+    sectionMappingsByArticleId,
+  };
+
+  return { check, library };
 }

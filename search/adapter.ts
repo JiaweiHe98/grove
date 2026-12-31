@@ -123,8 +123,9 @@ function containsWholeOrCjk(haystack: string, needle: string): boolean {
   if (isPurelyCjk(needle)) {
     return haystack.includes(needle);
   }
-  const firstChar = needle[0]!;
-  const lastChar = needle[needle.length - 1]!;
+  const codePoints = [...needle];
+  const firstChar = codePoints[0]!;
+  const lastChar = codePoints[codePoints.length - 1]!;
   const startNeedsBoundary =
     /[\p{L}\p{N}]/u.test(firstChar) && !/\p{Script=Han}/u.test(firstChar);
   const endNeedsBoundary =
@@ -599,11 +600,9 @@ function generationKey(ctx: {
 }
 
 function defaultImportPagefind(url: string): Promise<PagefindBrowserModule> {
-  // Prevent static bundlers from attempting to inline runtime _grove/pagefind/pagefind.js.
-  const dynamicImport = new Function("u", "return import(u)") as (
-    u: string,
-  ) => Promise<PagefindBrowserModule>;
-  return dynamicImport(url);
+  // Prevent static bundlers from attempting to inline runtime _grove/pagefind/pagefind.js
+  // without relying on `new Function` (incompatible with strict CSP without 'unsafe-eval').
+  return import(/* @vite-ignore */ url) as Promise<PagefindBrowserModule>;
 }
 
 /**

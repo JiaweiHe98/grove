@@ -151,6 +151,35 @@ function formatSessionCookie(token: string): string {
   return `${SESSION_COOKIE_NAME}=${token}; HttpOnly; SameSite=Strict; Path=/`;
 }
 
+function normalizeServerBasePath(raw: string | undefined): string {
+  if (!raw) return "";
+  const trimmed = raw.trim().replace(/\/+$/, "");
+  if (!trimmed || trimmed === "/") return "";
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+}
+
+function readStaticBasePath(dir: string | undefined): string {
+  if (!dir || !existsSync(dir)) return "";
+  const candidates = [
+    join(dir, ".grove-build-marker.json"),
+    join(dir, "_grove", "manifest.json"),
+  ];
+  for (const candidate of candidates) {
+    if (!existsSync(candidate)) continue;
+    try {
+      const parsed = JSON.parse(readFileSync(candidate, "utf8")) as {
+        basePath?: unknown;
+      };
+      if (typeof parsed.basePath === "string") {
+        return normalizeServerBasePath(parsed.basePath);
+      }
+    } catch {
+      // Ignore unreadable metadata and try next candidate.
+    }
+  }
+  return "";
+}
+
 function statusCodeForError(err: GroveError): number {
   switch (err.code) {
     case GROVE_ERROR_CODES.INVALID_NOTE:
@@ -379,6 +408,36 @@ export function createPersonalServer(
     bodyLimit: 1024 * 1024,
   });
 
+  app.addHook("onSend", async (_req, reply, payload) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("Referrer-Policy", "no-referrer");
+    const contentType = String(
+      reply.getHeader("content-type") ?? "",
+    ).toLowerCase();
+    if (contentType.startsWith("text/html")) {
+      reply.header("X-Frame-Options", "DENY");
+      reply.header("Content-Security-Policy", "frame-ancestors 'none'");
+    }
+    return payload;
+  });
+
+  let activeBasePath = readStaticBasePath(staticDir);
+
+  function getActiveBasePath(): string {
+    if (activeBasePath === "" && staticDir !== undefined) {
+      activeBasePath = readStaticBasePath(staticDir);
+    }
+    return activeBasePath;
+  }
+
+  function hasActiveSessionCookie(req: FastifyRequest): boolean {
+    const cookieHeader = readSingleHeader(req.headers, "cookie");
+    const cookieVal = readCookieValue(cookieHeader, SESSION_COOKIE_NAME);
+    return (
+      cookieVal !== undefined && safeEqualString(cookieVal, activeSessionToken)
+    );
+  }
+
   function expectedHosts(): ReadonlySet<string> {
     const port = activeBinding.port;
     return new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
@@ -596,10 +655,16 @@ export function createPersonalServer(
       statusCandidate >= 400 &&
       statusCandidate < 500
     ) {
-      return reply.code(400).send({
+      const message =
+        statusCandidate === 413
+          ? "Request payload too large"
+          : statusCandidate === 415
+            ? "Unsupported media type"
+            : "Invalid request payload";
+      return reply.code(statusCandidate).send({
         error: {
           code: GROVE_ERROR_CODES.INVALID_NOTE,
-          message: "Invalid request payload",
+          message,
         },
       });
     }
@@ -942,6 +1007,8 @@ export function createPersonalServer(
   // --- Static site fallback (when staticDir is configured) ---
 
   app.setNotFoundHandler(async (req, reply) => {
+    assertHostAndOrigin(req, false);
+
     const rawUrl = req.url.split("?")[0] ?? "/";
     if (rawUrl.startsWith("/api/")) {
       reply.header("Cache-Control", "no-store");
@@ -954,6 +1021,7 @@ export function createPersonalServer(
     }
 
     if (staticDir === undefined || !existsSync(staticDir)) {
+      reply.header("Cache-Control", "no-store");
       return reply.code(404).send({
         error: {
           code: GROVE_ERROR_CODES.NOT_FOUND,
@@ -962,9 +1030,8 @@ export function createPersonalServer(
       });
     }
 
-    assertHostAndOrigin(req, false);
-
     if (req.method !== "GET" && req.method !== "HEAD") {
+      reply.header("Cache-Control", "no-store");
       return reply.code(405).send({
         error: {
           code: GROVE_ERROR_CODES.UNAUTHORIZED_ORIGIN,
@@ -973,11 +1040,48 @@ export function createPersonalServer(
       });
     }
 
+    const currentBasePath = getActiveBasePath();
     const usePersonalComposition =
       activeBinding.mode === "personal" && personalAssets !== undefined;
 
+    // Support prefixed Personal Mode reader assets when built with a non-root basePath.
+    if (currentBasePath !== "") {
+      if (rawUrl === `${currentBasePath}/_grove/personal/personal-reader.js`) {
+        reply.header("Cache-Control", "no-store");
+        if (!usePersonalComposition || personalAssets === undefined) {
+          return reply.code(404).send({
+            error: {
+              code: GROVE_ERROR_CODES.NOT_FOUND,
+              message: "Resource not found",
+            },
+          });
+        }
+        reply.header("Content-Type", "text/javascript; charset=utf-8");
+        return reply.code(200).send(personalAssets.scriptJs);
+      }
+      if (rawUrl === `${currentBasePath}/_grove/personal/personal-reader.css`) {
+        reply.header("Cache-Control", "no-store");
+        if (!usePersonalComposition || personalAssets === undefined) {
+          return reply.code(404).send({
+            error: {
+              code: GROVE_ERROR_CODES.NOT_FOUND,
+              message: "Resource not found",
+            },
+          });
+        }
+        reply.header("Content-Type", "text/css; charset=utf-8");
+        return reply.code(200).send(personalAssets.styleCss);
+      }
+      if (rawUrl === currentBasePath) {
+        const qs = req.url.includes("?")
+          ? req.url.slice(req.url.indexOf("?"))
+          : "";
+        return reply.redirect(`${currentBasePath}/${qs}`, 302);
+      }
+    }
+
     if (usePersonalComposition) {
-      const notesView = resolveNotesRouteView(rawUrl, "");
+      const notesView = resolveNotesRouteView(rawUrl, currentBasePath);
       if (notesView === "redirect-slash") {
         const qs = req.url.includes("?")
           ? req.url.slice(req.url.indexOf("?"))
@@ -997,7 +1101,7 @@ export function createPersonalServer(
           const composed = composePersonalNotesPageHtml(
             templateHtml,
             notesView,
-            "",
+            currentBasePath,
           );
           reply.header("Content-Type", "text/html; charset=utf-8");
           reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
@@ -1007,8 +1111,19 @@ export function createPersonalServer(
       }
     }
 
-    const resolved = resolveStaticFile(staticDir, rawUrl);
+    const staticUrlPath =
+      currentBasePath === ""
+        ? rawUrl
+        : rawUrl.startsWith(`${currentBasePath}/`)
+          ? rawUrl.slice(currentBasePath.length)
+          : null;
+
+    const resolved =
+      staticUrlPath === null
+        ? "not-found"
+        : resolveStaticFile(staticDir, staticUrlPath);
     if (resolved === "escape") {
+      reply.header("Cache-Control", "no-store");
       return reply.code(403).send({
         error: {
           code: GROVE_ERROR_CODES.PATH_ESCAPE,
@@ -1018,14 +1133,17 @@ export function createPersonalServer(
     }
 
     if (resolved === "not-found") {
+      reply.header("Cache-Control", "no-store");
       const fallback404 = join(staticDir, "404.html");
       if (existsSync(fallback404)) {
         const rawHtml = readFileSync(fallback404, "utf8");
         const html = usePersonalComposition
-          ? enhanceHtmlForPersonalMode(rawHtml, "")
+          ? enhanceHtmlForPersonalMode(rawHtml, currentBasePath)
           : rawHtml;
         reply.header("Content-Type", "text/html; charset=utf-8");
-        reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
+        if (activeBinding.mode === "personal" && !hasActiveSessionCookie(req)) {
+          reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
+        }
         return reply.code(404).send(html);
       }
       return reply.code(404).send({
@@ -1040,11 +1158,15 @@ export function createPersonalServer(
     const contentType = MIME_TYPES[ext] ?? "application/octet-stream";
     reply.header("Content-Type", contentType);
     if (resolved.isHtml) {
-      reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
+      if (activeBinding.mode === "personal") {
+        reply.header("Set-Cookie", formatSessionCookie(activeSessionToken));
+      }
       reply.header("Cache-Control", "no-store");
       if (usePersonalComposition) {
         const rawHtml = readFileSync(resolved.filePath, "utf8");
-        return reply.code(200).send(enhanceHtmlForPersonalMode(rawHtml, ""));
+        return reply
+          .code(200)
+          .send(enhanceHtmlForPersonalMode(rawHtml, currentBasePath));
       }
     }
     const content = readFileSync(resolved.filePath);
@@ -1113,7 +1235,10 @@ export function createPersonalServer(
       activeBinding = nextBinding;
       if (meta?.buildId !== undefined) buildId = meta.buildId;
       if (meta?.scopeId !== undefined) scopeId = meta.scopeId;
-      if (meta?.staticDir !== undefined) staticDir = meta.staticDir;
+      if (meta?.staticDir !== undefined) {
+        staticDir = meta.staticDir;
+        activeBasePath = readStaticBasePath(staticDir);
+      }
       if (meta && "personalAssets" in meta) {
         personalAssets = meta.personalAssets;
       }
@@ -1136,6 +1261,7 @@ export function createPersonalServer(
       if (meta.staticDir !== undefined) {
         staticDir = meta.staticDir;
       }
+      activeBasePath = readStaticBasePath(staticDir);
       sseHub.broadcast({
         type: "build-ready",
         bindingId: activeBinding.bindingId,

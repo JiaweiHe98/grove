@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { EventEmitter } from "node:events";
 import {
   cpSync,
   existsSync,
@@ -6,8 +7,11 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
+import type { ServerResponse } from "node:http";
 import { createServer as createNetServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,6 +31,8 @@ import {
   NotesService,
   resolveLockPath,
   sortNoteLockTargets,
+  SseHub,
+  unlinkIfSameIdentity,
   withOrderedLocks,
   type AtomicWriteHooks,
   type PersonalServer,
@@ -1380,5 +1386,98 @@ describe("M3-02 notes CRUD, views, drafts, favorites, reading state, and locks",
     // Replay returns the exact same record.
     const replayed = await crashingSvc.createNote(payload);
     expect(replayed.body.noteId).toBe("note-crash-1");
+  });
+
+  test("hardens SseHub maxClients cap & keepalive cleanup and protects .reclaim guard by dev/ino identity", async () => {
+    // 1. SseHub connection cap + heartbeat comments + dead socket pruning + timer cleanup.
+    class FakeSseResponse extends EventEmitter {
+      chunks: string[] = [];
+      writableEnded = false;
+      destroyed = false;
+      failOnWrite = false;
+      write(chunk: string): boolean {
+        if (this.failOnWrite) throw new Error("EPIPE");
+        this.chunks.push(chunk);
+        return true;
+      }
+      end(): this {
+        this.writableEnded = true;
+        this.emit("close");
+        return this;
+      }
+    }
+
+    const hub = new SseHub({ maxClients: 2, heartbeatIntervalMs: 25 });
+    const c1 = new FakeSseResponse();
+    const c2 = new FakeSseResponse();
+    const c3 = new FakeSseResponse();
+
+    hub.register({
+      res: c1 as unknown as ServerResponse,
+      bindingId: "bind-1",
+      libraryId: "lib-alpha",
+      buildId: "b1",
+      scopeId: "s1",
+    });
+    hub.register({
+      res: c2 as unknown as ServerResponse,
+      bindingId: "bind-1",
+      libraryId: "lib-alpha",
+      buildId: "b1",
+      scopeId: "s1",
+    });
+    expect(hub.clientCount).toBe(2);
+    expect(hub.hasActiveHeartbeat).toBe(true);
+
+    // Third client evicts oldest client (c1) so clientCount never exceeds maxClients.
+    hub.register({
+      res: c3 as unknown as ServerResponse,
+      bindingId: "bind-1",
+      libraryId: "lib-alpha",
+      buildId: "b1",
+      scopeId: "s1",
+    });
+    expect(hub.clientCount).toBe(2);
+    expect(c1.writableEnded).toBe(true);
+
+    // Heartbeat writes `: keepalive\n\n` and prunes broken sockets.
+    c2.failOnWrite = true;
+    hub.sendHeartbeat();
+    expect(hub.clientCount).toBe(1);
+    expect(c3.chunks.some((ch) => ch === ": keepalive\n\n")).toBe(true);
+
+    // Closing last client stops heartbeat timer cleanly.
+    c3.end();
+    expect(hub.clientCount).toBe(0);
+    expect(hub.hasActiveHeartbeat).toBe(false);
+
+    // 2. `.reclaim` guard dev/ino identity check prevents deleting a concurrently replaced guard.
+    const root = makeTempDir("grove-reclaim-race-");
+    const guardPath = join(root, "sample.lock.reclaim");
+    writeFileSync(guardPath, "1001:old-guard");
+    const oldStat = statSync(guardPath);
+
+    // Simulate concurrent reclaimer replacing the guard with a brand-new file (new inode / content).
+    unlinkSync(guardPath);
+    writeFileSync(guardPath, "2002:fresh-guard");
+
+    const removedStale = unlinkIfSameIdentity(guardPath, {
+      dev: oldStat.dev,
+      ino: oldStat.ino,
+      raw: "1001:old-guard",
+    });
+    expect(removedStale).toBe(false);
+    expect(existsSync(guardPath)).toBe(true);
+    expect(readFileSync(guardPath, "utf8")).toBe("2002:fresh-guard");
+
+    // Matching dev/ino + content removes the guard cleanly.
+    const freshStat = statSync(guardPath);
+    const removedFresh = unlinkIfSameIdentity(guardPath, {
+      dev: freshStat.dev,
+      ino: freshStat.ino,
+      raw: "2002:fresh-guard",
+    });
+    expect(removedFresh).toBe(true);
+    expect(existsSync(guardPath)).toBe(false);
   });
 });

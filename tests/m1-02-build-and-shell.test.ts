@@ -6,7 +6,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -15,6 +15,10 @@ import {
   verifyStaticOutputHygiene,
 } from "../build/index.js";
 import { runGroveCli } from "../cli/index.js";
+import {
+  checkPublishedLibraryForBuild,
+  loadKnowledgeLibrary,
+} from "../content/index.js";
 import { GroveError } from "../core/index.js";
 
 const FIXTURES_DIR = resolve("tests/fixtures/libraries");
@@ -196,5 +200,69 @@ describe("M1-02 minimal static grove build and output hygiene", () => {
     });
     expect(report.ok).toBe(false);
     expect(report.violations.length).toBeGreaterThanOrEqual(3);
+  });
+
+  test("verifyStaticOutputHygiene catches basePath /notes/ and homedir/engine-root leaks, and checkPublishedLibraryForBuild matches loadKnowledgeLibrary", () => {
+    const fakeSub = makeTempDir("grove-hygiene-sub-");
+    writeFileSync(
+      join(fakeSub, "index.html"),
+      '<a href="/docs/notes/">Notes</a>',
+    );
+    const subReport = verifyStaticOutputHygiene(fakeSub, {
+      forbiddenPaths: [],
+      basePath: "/docs",
+    });
+    expect(subReport.ok).toBe(false);
+    expect(
+      subReport.violations.some((v) =>
+        v.reason.includes("Personal notes link"),
+      ),
+    ).toBe(true);
+
+    // External https://example.com/notes/ must not trigger false positive.
+    const fakeExt = makeTempDir("grove-hygiene-ext-");
+    writeFileSync(
+      join(fakeExt, "index.html"),
+      '<a href="https://example.com/notes/">External notes</a>',
+    );
+    const extReport = verifyStaticOutputHygiene(fakeExt, {
+      forbiddenPaths: [],
+      basePath: "/docs",
+    });
+    expect(extReport.ok).toBe(true);
+
+    // Home directory and engine root absolute paths must be caught even with empty forbiddenPaths.
+    const fakeHome = makeTempDir("grove-hygiene-home-");
+    writeFileSync(
+      join(fakeHome, "index.html"),
+      `<p>Leaked ${homedir()}/something</p>`,
+    );
+    const homeReport = verifyStaticOutputHygiene(fakeHome, {
+      forbiddenPaths: [],
+    });
+    expect(homeReport.ok).toBe(false);
+
+    const fakeEngine = makeTempDir("grove-hygiene-engine-");
+    writeFileSync(
+      join(fakeEngine, "index.html"),
+      `<p>Leaked ${resolve(".")}/build/astro</p>`,
+    );
+    const engineReport = verifyStaticOutputHygiene(fakeEngine, {
+      forbiddenPaths: [],
+    });
+    expect(engineReport.ok).toBe(false);
+
+    // Shared check + load path produces the exact same articles and assets as loadKnowledgeLibrary.
+    const combined = checkPublishedLibraryForBuild(LIB_ALPHA);
+    expect(combined.check.ok).toBe(true);
+    expect(combined.library).toBeDefined();
+    const standalone = loadKnowledgeLibrary(LIB_ALPHA);
+    expect(combined.library!.config).toEqual(standalone.config);
+    expect(combined.library!.articles.map((a) => a.frontmatter.id)).toEqual(
+      standalone.articles.map((a) => a.frontmatter.id),
+    );
+    expect([...combined.library!.assetByRelativePath.keys()].sort()).toEqual(
+      [...standalone.assetByRelativePath.keys()].sort(),
+    );
   });
 });

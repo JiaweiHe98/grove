@@ -7,6 +7,7 @@ import { rankSearchResults } from "./adapter.js";
 import { buildCorpus } from "./corpus-builder.js";
 import { runBrowserStrategyQuery, startStaticServer } from "./harness.js";
 import { buildStrategyIndex, closePagefind } from "./pagefind-strategies.js";
+import { resolveBrowserExecutable } from "../playwright-launch.js";
 
 const LANDING_SCRIPT = `
 <script>
@@ -141,7 +142,13 @@ describe("M0-06 filters (D23), stale/cross-library isolation, and real DOM landi
         writeFileSync(join(alphaOut, "search-ui.html"), uiHtml, "utf8");
 
         server = await startStaticServer(workDir);
-        browser = await chromium.launch();
+        const executablePath = resolveBrowserExecutable(
+          "chromium",
+          chromium.executablePath(),
+        );
+        browser = await chromium.launch(
+          executablePath ? { executablePath } : {},
+        );
         const page = await browser.newPage({
           viewport: { width: 1280, height: 720 },
         });

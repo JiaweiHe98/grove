@@ -15,7 +15,7 @@ import {
   writeFileSync,
   writeSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as astroBuild } from "astro";
@@ -30,8 +30,7 @@ import {
 } from "../core/index.js";
 import {
   buildScopedSiteModel,
-  checkKnowledgeLibrary,
-  loadKnowledgeLibrary,
+  checkPublishedLibraryForBuild,
   sanitizeSvg,
 } from "../content/index.js";
 import { buildPagefindIndex } from "../search/index.js";
@@ -190,14 +189,20 @@ function collectUnusedPagefindBundles(
  * references, personal code paths, unused Pagefind UI bundles, or leaked machine
  * paths before publication.
  */
+const ENGINE_REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
 export function verifyStaticOutputHygiene(
   stagingDir: string,
-  options: { readonly forbiddenPaths: readonly string[] },
+  options: {
+    readonly forbiddenPaths: readonly string[];
+    readonly basePath?: string;
+  },
 ): OutputHygieneReport {
   const files: string[] = [];
   collectScannableFiles(stagingDir, files);
   const violations: { file: string; reason: string }[] = [];
   collectUnusedPagefindBundles(stagingDir, stagingDir, violations);
+  const normalizedBase = normalizeBasePath(options.basePath);
   const forbiddenPatterns = [
     {
       needle: "/api/libraries/",
@@ -216,6 +221,27 @@ export function verifyStaticOutputHygiene(
     { needle: "/notes/archive/", reason: "Personal archive route leaked" },
     { needle: 'href="/notes/"', reason: "Personal notes link leaked" },
   ];
+  if (normalizedBase) {
+    forbiddenPatterns.push({
+      needle: `href="${normalizedBase}/notes/"`,
+      reason: "Personal notes link leaked under basePath",
+    });
+  }
+  const subPathNotesHrefRe = /href=["']\/(?:[^"':\s]*\/)?notes\/["']/i;
+
+  const extraMachinePaths = new Set<string>([
+    ...options.forbiddenPaths,
+    homedir(),
+    ENGINE_REPO_ROOT,
+  ]);
+  try {
+    extraMachinePaths.add(realpathSync(ENGINE_REPO_ROOT));
+  } catch {
+    // Ignore if realpath unavailable.
+  }
+  const allForbiddenPaths = [...extraMachinePaths].filter(
+    (fp) => fp.length >= 4,
+  );
 
   // Reject any emitted notes/ directory or HTML route outright.
   if (existsSync(join(stagingDir, "notes"))) {
@@ -234,12 +260,25 @@ export function verifyStaticOutputHygiene(
         violations.push({ file: rel, reason: pat.reason });
       }
     }
-    for (const fp of options.forbiddenPaths) {
-      if (fp && fp.length >= 4 && text.includes(fp)) {
+    if (
+      subPathNotesHrefRe.test(text) &&
+      !violations.some(
+        (v) => v.file === rel && v.reason.startsWith("Personal notes link"),
+      )
+    ) {
+      violations.push({
+        file: rel,
+        reason: "Personal notes link leaked in static output",
+      });
+    }
+    for (const fp of allForbiddenPaths) {
+      if (text.includes(fp)) {
         violations.push({
           file: rel,
-          reason: "Absolute source directory path leaked in static output",
+          reason:
+            "Absolute machine or source directory path leaked in static output",
         });
+        break;
       }
     }
   }
@@ -346,8 +385,11 @@ function atomicSwapDirectory(stagingDir: string, outDir: string): void {
   }
 }
 
-async function withAstroBuildLock<T>(fn: () => Promise<T>): Promise<T> {
-  const lockKey = sha256Hex(resolve(process.cwd())).slice(0, 12);
+async function withAstroBuildLock<T>(
+  astroRoot: string,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const lockKey = sha256Hex(resolve(astroRoot)).slice(0, 12);
   const lockPath = join(tmpdir(), `grove-astro-build-${lockKey}.lock`);
   const deadline = Date.now() + 120_000;
   let ownRaw = "";
@@ -450,21 +492,17 @@ export async function buildStaticSite(
 ): Promise<BuildStaticSiteResult> {
   process.env["ASTRO_TELEMETRY_DISABLED"] = "1";
 
-  // Enforce full offline published validation before touching or staging output.
-  const check = checkKnowledgeLibrary({
-    libraryDir: options.libraryDir,
-    scope: "published",
-  });
-  if (!check.ok) {
-    const first = check.blockers[0]!;
+  // Enforce full offline published validation once and reuse the loaded library snapshot.
+  const { check, library } = checkPublishedLibraryForBuild(options.libraryDir);
+  if (!check.ok || library === undefined) {
+    const first = check.blockers[0];
     throw new GroveError(
-      first.code,
-      first.message,
-      first.path !== undefined ? { field: first.path } : undefined,
+      first?.code ?? GROVE_ERROR_CODES.INVALID_CONFIG,
+      first?.message ?? "Published library validation failed",
+      first?.path !== undefined ? { field: first.path } : undefined,
     );
   }
 
-  const library = loadKnowledgeLibrary(options.libraryDir);
   const normalizedBase = normalizeBasePath(options.basePath);
   const mode: PublicationScopeMode = options.mode ?? "full";
   const targetOut = assertSafeTargetDir(library.realRootDir, options.outDir);
@@ -491,7 +529,7 @@ export async function buildStaticSite(
   );
 
   try {
-    await withAstroBuildLock(() =>
+    await withAstroBuildLock(astroRoot, () =>
       astroBuild({
         configFile: false,
         root: astroRoot,
@@ -553,6 +591,7 @@ export async function buildStaticSite(
 
     const hygiene = verifyStaticOutputHygiene(stagingDir, {
       forbiddenPaths: [library.rootDir, library.realRootDir],
+      basePath: normalizedBase,
     });
     if (!hygiene.ok) {
       const first = hygiene.violations[0]!;
